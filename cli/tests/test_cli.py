@@ -32,11 +32,15 @@ def clean_output(text: str) -> str:
         (
             ("list",),
             (
-                "ls - List directory contents.",
-                "cd - Change directory.",
-                "pwd - Print working directory.",
-                "cat - Concatenate and display files.",
+                "Available Linux Commands:",
+                "ls - The `ls` command",
+                "Showing 20 of",
             ),
+            0,
+        ),
+        (
+            ("list", "--limit", "3"),
+            ("Available Linux Commands:", "ls - The `ls` command", "Showing 3 of"),
             0,
         ),
         (("version",), ("101-linux v", "0.1.0"), 0),
@@ -47,7 +51,7 @@ def clean_output(text: str) -> str:
             ("No such command", "Hint: Run 'cli.py --help' to see available commands."),
             2,
         ),
-        (("show", "ls"), ("ls", "List"), 0),
+        (("show", "LS"), ("Command: ls", "Source:", "001-the-ls-command.md"), 0),
         (("--verbose", "show", "ls"), ("[DEBUG] Showing details for command: ls"), 0),
         (("show", "grep"), ("searches",), 0),
         (

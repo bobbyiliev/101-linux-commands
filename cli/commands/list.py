@@ -1,35 +1,46 @@
 import typer
 
+from commands.command_index import load_commands
 from states.global_state import debug, verbose_flag
 
 app = typer.Typer(help="List common Linux commands with descriptions and examples.")
 
-# Define commands with description and example
-commands = [
-    {"name": "ls", "desc": "List directory contents.", "example": "ls -lah"},
-    {"name": "cd", "desc": "Change directory.", "example": "cd /home/user/Documents"},
-    {"name": "pwd", "desc": "Print working directory.", "example": "pwd"},
-    {
-        "name": "cat",
-        "desc": "Concatenate and display files.",
-        "example": "cat file.txt",
-    },
-    {"name": "mkdir", "desc": "Create a new directory.", "example": "mkdir new_folder"},
-]
+
+def _clean_description(description: str) -> str:
+    """Keep list output readable when descriptions come from markdown content."""
+    description = " ".join(description.split())
+    if len(description) <= 100:
+        return description
+    return f"{description[:97].rstrip()}..."
 
 
 @app.callback(invoke_without_command=True)
-def list_commands():
+def list_commands(
+    limit: int = typer.Option(
+        20,
+        "--limit",
+        "-n",
+        min=1,
+        help="Maximum number of commands to display.",
+    ),
+):
     """List available Linux commands with descriptions and examples."""
+    commands = load_commands()
     if verbose_flag["enabled"]:
         debug(f"Listing {len(commands)} commands")
 
     typer.echo("\nAvailable Linux Commands:\n")
-    for cmd in commands:
-        # Only one-line summary by default
-        typer.echo(f"{cmd['name']} - {cmd['desc']}")
+    for cmd in commands[:limit]:
+        typer.echo(f"{cmd['name']} - {_clean_description(cmd['description'])}")
 
-        # Extra details only if verbose
         if verbose_flag["enabled"]:
-            typer.echo(f"  Description: {cmd['desc']}")
-            typer.echo(f"  Example: {cmd['example']}\n")
+            if cmd.get("example"):
+                typer.echo(f"  Example: {cmd['example']}")
+            if cmd.get("source"):
+                typer.echo(f"  Source: {cmd['source']}")
+            typer.echo()
+
+    if len(commands) > limit:
+        typer.echo(
+            f"\nShowing {limit} of {len(commands)} commands. Use --limit to show more."
+        )

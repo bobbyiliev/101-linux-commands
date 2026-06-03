@@ -1,18 +1,10 @@
 [
   {
-    "name": "ebook",
-    "description": "This is an open-source eBook with 101 Linux commands that everyone should know. No matter if you are a DevOps/SysOps engineer, developer, or just a Linux enthusiast, you will most likely have to use the terminal at some point in your career.",
-    "usage": "",
-    "example": "",
-    "notes": "",
-    "source": "000-the-introduction-command.md"
-  },
-  {
     "name": "ls",
     "description": "The `ls` command lets you see the files and directories inside a specific directory *(current working directory by default)*. It normally lists the files and directories in ascending alphabetical order.",
     "usage": "\nls [-OPTION] [DIRECTORY_PATH]\n",
     "example": "ls",
-    "notes": "|**Short Flag**   |**Long Flag**   |**Description**   |\n|:---|:---|:---|\n|`-l`|<center>-</center>|Show results in long format|\n|`-S`|<center>-</center>|Sort results by file size|\n|`-t`|<center>-</center>|Sort results by modification time|\n|`-r`|`--reverse`|Show files and directories in reverse order *(descending alphabetical order)*|\n|`-a`|`--all`|Show all files, including hidden files *(file names which begin with a period `.`)*|\n|`-la`|<center>-</center>|Show long format files and directories including hidden files|\n|`-lh`|<center>-</center>|list long format files and directories with readable size|\n|`-A`|`--almost-all`|Shows all like `-a` but without showing `.`(current working directory) and `..` (parent directory)|\n|`-d`|`--directory`|Instead of listing the files and directories inside the directory, it shows any information about the directory itself, it can be used with `-l` to show long formatted information|\n|`-F`|`--classify`|Appends an indicator character to the end of each listed name, as an example: `/` character is appended after each directory name listed|\n|`-h`|`--human-readable`|like `-l` but displays file size in human-readable unit not in bytes|\n|`-i`|`--inode`|Display inode number for each file|\n|`-R`|`--recursive`|List subdirectories recursively|\n|`-1`|<center>-</center>|List one file per line|\n|`-c`|<center>-</center>|Sort by change time (when file metadata was last changed)|\n|`-u`|<center>-</center>|Sort by access time (when file was last accessed)|\n|`-X`|<center>-</center>|Sort alphabetically by file extension|\n|<center>-</center>|`--color=auto`|Colorize output to distinguish file types|\n|`-g`|<center>-</center>|Like `-l` but without showing owner|\n|`-o`|<center>-</center>|Like `-l` but without showing group|\n|`-C`|<center>-</center>|List entries by columns|\n|`-s`|<center>`--size`</center>|Print the allocated size of each file|\n|<center>-</center>|`--group-directories-first`|List directories before files|",
+    "notes": "|**Short Flag**   |**Long Flag**   |**Description**   |\n|:---|:---|:---|\n|`-l`|<center>-</center>|Show results in long format|\n|`-S`|<center>-</center>|Sort results by file size|\n|`-t`|<center>-</center>|Sort results by modification time|\n|`-r`|`--reverse`|Show files and directories in reverse order *(descending alphabetical order)*|\n|`-a`|`--all`|Show all files, including hidden files *(file names which begin with a period `.`)*|\n|`-la`|<center>-</center>|Show long format files and directories including hidden files|\n|`-lh`|<center>-</center>|List long format files and directories with readable size|\n|`-A`|`--almost-all`|Shows all like `-a` but without showing `.`(current working directory) and `..` (parent directory)|\n|`-d`|`--directory`|Instead of listing the files and directories inside the directory, it shows any information about the directory itself, it can be used with `-l` to show long formatted information|\n|`-F`|`--classify`|Appends an indicator character to the end of each listed name, as an example: `/` character is appended after each directory name listed|\n|`-h`|`--human-readable`|like `-l` but displays file size in human-readable unit not in bytes|\n|`-i`|`--inode`|Display inode number for each file|\n|`-R`|`--recursive`|List subdirectories recursively|\n|`-1`|<center>-</center>|List one file per line|\n|`-c`|<center>-</center>|Sort by change time (when file metadata was last changed)|\n|`-u`|<center>-</center>|Sort by access time (when file was last accessed)|\n|`-X`|<center>-</center>|Sort alphabetically by file extension|\n|<center>-</center>|`--color=auto`|Colorize output to distinguish file types|\n|`-g`|<center>-</center>|Like `-l` but without showing owner|\n|`-o`|<center>-</center>|Like `-l` but without showing group|\n|`-C`|<center>-</center>|List entries by columns|\n|`-s`|<center>`--size`</center>|Print the allocated size of each file|\n|<center>-</center>|`--group-directories-first`|List directories before files|",
     "source": "001-the-ls-command.md"
   },
   {
@@ -28,7 +20,7 @@
     "description": "---",
     "usage": "\ncat [OPTION] [FILE]...\n",
     "example": "",
-    "notes": "|**Short Flag**   |**Long Flag**   |**Description**   |\n|:---|:---|:---|\n|`-A`| `--show-all` |equivalent to -vET|\n|`-b`| `--number-nonblank` |number nonempty output lines, overrides -n|\n|`-e`|<center>-</center>| equivalent to -vE|\n|`-T`|<center>-</center>|Display tab separated lines in file opened with ```cat``` command.|\n|`-E`|<center>-</center>|To show $ at the end of each file.|\n|`-E`|<center>-</center>|Display file with line numbers.|\n|`-n`| `--number`|number all output lines|\n|`-s`| `--squeeze-blank`|suppress repeated empty output lines|\n|`-u`|<center>-</center>|(ignored)|\n|`-v`| `--show-nonprinting`|use ^ and M- notation, except for LFD and TAB|\n|<center>-</center>|`--help` |display this help and exit|\n|<center>-</center>|`--version`|output version information and exit|\n\n\n---\n\n\n# The `tac` command\n\n`tac` is a Linux command that allows you to view files line-by-line, beginning from the last line. (tac doesn't reverse the contents of each individual line, only the order in which the lines are presented.) It is named by analogy with `cat`.",
+    "notes": "|**Short Flag**   |**Long Flag**   |**Description**   |\n|:---|:---|:---|\n|`-A`| `--show-all` |equivalent to -vET|\n|`-b`| `--number-nonblank` |number nonempty output lines, overrides -n|\n|`-e`|<center>-</center>| equivalent to -vE|\n|`-T`|<center>-</center>|Display tab separated lines in file opened with ```cat``` command.|\n|`-E`|<center>-</center>|To show $ at the end of each file.|\n|`-n`| `--number`|number all output lines|\n|`-s`| `--squeeze-blank`|suppress repeated empty output lines|\n|`-u`|<center>-</center>|(ignored)|\n|`-v`| `--show-nonprinting`|use ^ and M- notation, except for LFD and TAB|\n|<center>-</center>|`--help` |display this help and exit|\n|<center>-</center>|`--version`|output version information and exit|\n\n\n---\n\n\n# The `tac` command\n\n`tac` is a Linux command that allows you to view files line-by-line, beginning from the last line. (tac doesn't reverse the contents of each individual line, only the order in which the lines are presented.) It is named by analogy with `cat`.",
     "source": "003-the-cat-tac-command.md"
   },
   {
@@ -60,7 +52,7 @@
     "description": "The `touch` command modifies a file's timestamps. If the file specified doesn't exist, an empty file with that name is created.",
     "usage": "",
     "example": "touch file.txt",
-    "notes": "WORD is `access`, `atime`, or `use`: equivalent to `-a`.; WORD is `modify` or `mtime`: equivalent to `-m`.",
+    "notes": "",
     "source": "007-the-touch-command.md"
   },
   {
@@ -152,7 +144,7 @@
     "source": "018-the-free-command.md"
   },
   {
-    "name": "command",
+    "name": "top/htop",
     "description": "`top` is the default command-line utility that comes pre-installed on Linux distributions and Unix-like operating systems. It is used for displaying information about the system and its top CPU-consuming processes as well as RAM usage.",
     "usage": "",
     "example": "",
@@ -496,7 +488,7 @@
     "source": "061-the-exit-command.md"
   },
   {
-    "name": "command",
+    "name": "diff/sdiff",
     "description": "This command is used to display the differences in the files by comparing the files line by line.",
     "usage": "\ndiff [options] File1 File2 \n",
     "example": "",
@@ -860,7 +852,7 @@
     "description": "The `grep` filter searches a file for a particular pattern of characters, and displays all lines that contain that pattern. grep stands for globally search for regular expression and print out. The pattern that is searched in the file is referred to as the regular expression.",
     "usage": "",
     "example": "grep -i \"KeY\" destination.txt",
-    "notes": "| **Short Flag** | **Long Flag**          | **Description**                                                                                 |\n| :------------- | :--------------------- | :---------------------------------------------------------------------------------------------- |\n| `-c`           | `--count`              | print a count of matching lines for each input file                                             |\n| `-h`           | `--no-filename`        | Display the matched lines, but do not display the filenames                                     |\n| `-i`           | `--ignore-case`        | Ignores, case for matching                                                                      |\n| `-l`           | `--files-with-matches` | Displays list of a filenames only.                                                              |\n| `-n`           | `--line-number`        | Display the matched lines and their line numbers.                                               |\n| `-v`           | `--invert-match`       | This prints out all the lines that do not matches the pattern                                   |\n| `-e`           | `--regexp=`            | Specifies expression with this option. Can use multiple times                                   |\n| `-f`           | `--file=`              | Takes patterns from file, one per line.                                                         |\n| `-F`           | `--fixed-strings=`     | Interpret patterns as fixed strings, not regular expressions.                                   |\n| `-E`           | `--extended-regexp`    | Treats pattern as an extended regular expression (ERE)                                          |\n| `-w`           | `--word-regexp`        | Match whole word                                                                                |\n| `-o`           | `--only-matching`      | Print only the matched parts of a matching line, with each such part on a separate output line. |\n|                | `--line-buffered`      | Force output to be line buffered.                                                               |",
+    "notes": "| **Short Flag** | **Long Flag**          | **Description**                                                                                 |\n| :------------- | :--------------------- | :---------------------------------------------------------------------------------------------- |\n| `-c`           | `--count`              | print a count of matching lines for each input file                                             |\n| `-h`           | `--no-filename`        | Display the matched lines, but do not display the filenames                                     |\n| `-i`           | `--ignore-case`        | Ignores, case for matching                                                                      |\n| `-l`           | `--files-with-matches` | Displays list of a filenames only.                                                              |\n| `-n`           | `--line-number`        | Display the matched lines and their line numbers.                                               |\n| `-v`           | `--invert-match`       | This prints out all the lines that do not matches the pattern                                   |\n| `-e`           | `--regexp=`            | Specifies expression with this option. Can use multiple times                                   |\n| `-f`           | `--file=`              | Takes patterns from file, one per line.                                                         |\n| `-F`           | `--fixed-strings=`     | Interpret patterns as fixed strings, not regular expressions.                                   |\n| `-E`           | `--extended-regexp`    | Treats pattern as an extended regular expression (ERE)                                          |\n| `-w`           | `--word-regexp`        | Match whole word                                                                                |\n| `-o`           | `--only-matching`      | Print only the matched parts of a matching line, with each such part on a separate output line. |\n|                | `--line-buffered`      | Force output to be line buffered.",
     "source": "107-the-grep-command.md"
   },
   {
@@ -936,7 +928,7 @@
     "source": "116-the-mount-command.md"
   },
   {
-    "name": "command",
+    "name": "nice/renice",
     "description": "The `nice/renice` commands is used to modify the priority of the program to be executed. The priority range is between -20 and 19 where 19 is the lowest priority.",
     "usage": "\nnice [  -Increment|  -n Increment ] Command [ Argument ... ]\n",
     "example": "nice -n 15 cc -c *.c &",
@@ -1256,7 +1248,7 @@
     "source": "156-the-dmesg-command.md"
   },
   {
-    "name": "expansion",
+    "name": "!!",
     "description": "The `!!` command is a bash history expansion feature that repeats the last command. It's part of a broader set of history expansion capabilities that allow you to quickly re-execute, modify, or reference previous commands. This is extremely useful for correcting mistakes, adding sudo, or repeating complex commands.",
     "usage": "",
     "example": "",
@@ -1288,9 +1280,9 @@
     "source": "160-the-cfdisk-command.md"
   },
   {
-    "name": "command",
+    "name": "ifplugstatus",
     "description": "The `ifplugstatus` command is a diagnostic utility used to check the **physical link status** of network interfaces on Linux systems. It reports whether an interface (such as eth0, enp0s3, or wlan0) has a network cable connected or not. This tool is particularly useful for troubleshooting wired network connectivity and detecting unplugged cables.",
-    "usage": "```bash",
+    "usage": "\nifplugstatus [options] [interface]\n",
     "example": "",
     "notes": "interface — the network interface to check (e.g., eth0, enp0s3, wlan0).; options — optional flags for customizing output.; link beat detected → cable is plugged in and active.; link beat not detected → cable is unplugged or inactive.; Interface Name: eth0, enp0s3, etc.; Link Status: Indicates whether a physical link (cable or signal) is present.; Works best with wired Ethernet interfaces.; Wireless interfaces may not always report link status accurately.; The tool is read-only — it does not modify system settings.; Lightweight and safe for use in both desktop and server environments.",
     "source": "161-the-ifplugstatus-command.md"
@@ -1305,18 +1297,10 @@
   },
   {
     "name": "nmtui",
-    "description": "The **`nmtui`** (Network Manager Text User Interface) command is a **menu-driven tool** for configuring network connections in Linux. It provides a simple, text-based interface to manage network settings such as Wi-Fi, Ethernet, hostname, and more — without using complex command-line options.",
-    "usage": "",
-    "example": "",
-    "notes": "View and edit **network connections**; **Activate or deactivate** interfaces; **Set or change** the system **hostname**; Connect to **Wi-Fi networks**; Manage **IPv4 / IPv6 settings**; Use the **arrow keys** or **Tab** to move between fields.  ; Press **Enter** to select.  ; Use **Spacebar** to toggle checkboxes or options.  ; Press **Esc** or select **Quit** to exit safely.; Changes made with `nmtui` are persistent across reboots.  ",
-    "source": "162-the-nmtui-command.md"
-  },
-  {
-    "name": "conclusion",
-    "description": "Congratulations! You've reached the end of the **101 Linux Commands eBook**. Throughout this journey, you've explored over 135 essential Linux commands that form the foundation of system administration, development, and everyday Linux usage.",
-    "usage": "",
-    "example": "",
-    "notes": "Navigation commands (`cd`, `ls`, `pwd`); File manipulation (`cp`, `mv`, `rm`, `mkdir`); Content viewing (`cat`, `head`, `tail`, `less`); Search and find operations (`find`, `grep`, `locate`); Process management (`ps`, `kill`, `top`, `htop`); User and group management (`useradd`, `usermod`, `chmod`, `chown`); System monitoring (`df`, `du`, `free`, `vmstat`); Service management (`systemctl`, `service`); Network configuration (`ip`, `ifconfig`, `netstat`); Remote access (`ssh`, `scp`, `rsync`)",
-    "source": "999-wrap-up.md"
+    "description": "The `nmtui` command opens NetworkManager's text user interface for configuring network connections in Linux. It is useful on servers and systems without a graphical desktop environment.",
+    "usage": "\nnmtui [command]\n",
+    "example": "nmtui",
+    "notes": "Use the arrow keys or `Tab` to move between fields.; Press `Enter` to select an option.; Press `Space` to toggle checkboxes or options.; Press `Esc` or select `Quit` to exit safely.",
+    "source": "163-the-nmtui-command.md"
   }
 ]

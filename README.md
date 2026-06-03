@@ -147,7 +147,7 @@ Visit our [Releases page](https://github.com/bobbyiliev/101-linux-commands/relea
 | [`cat`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/003-the-cat-tac-command.md) | `file`                                     | Print content                              |
 | [`tac`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/003-the-cat-tac-command.md) | `file`                                     | Print content inverted                     |
 | [`sort`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/059-the-sort-command.md)   | `file`                                     | Print sorted                               |
-|                                                                                                                 | `file -r -u`                               | Print sorted descending without dublicates |
+|                                                                                                                 | `file -r -u`                               | Print sorted descending without duplicates |
 | [`head`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/004-the-head-command.md)   | `-n10 file`                                | Print lines 5-10                           |
 | [`tail`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/005-the-tail-command.md)   | `-f file`                                  | Print new lines automatically              |
 | [`cut`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/098-the-cut-command.md)     | `-f -4,7-10,12,15- file`                   | Print selected fields (tab delimited)      |
@@ -171,9 +171,9 @@ Visit our [Releases page](https://github.com/bobbyiliev/101-linux-commands/relea
 |                                                                                                                 | `cfvj archiv.tar.bz2 file`       | Create bzip2 compressed archive                     |
 |                                                                                                                 | `cfvz archiv.tar.gz file`        | Create gzip compressed archive                      |
 |                                                                                                                 | `cfa archiv.tar.[komp] file`     | create compressed archive (auto type based on name) |
-| [`bzip2`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/069-the-bzip2-command.md) | `file1 file2`                    | Dateien (einzeln) komprimieren                      |
-|                                                                                                                 | `-d file1 file2`                 | Compress files (one at a time)                      |
-| [`gzip`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/015-the-gzip-command.md)   | `file1 file2`                    | Dateien (einzeln) komprimieren                      |
+| [`bzip2`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/069-the-bzip2-command.md) | `file1 file2`                    | Compress files individually                          |
+|                                                                                                                 | `-d file1 file2`                 | Decompress files individually                        |
+| [`gzip`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/015-the-gzip-command.md)   | `file1 file2`                    | Compress files individually                          |
 |                                                                                                                 | `-d file1 file2`                 | Decompress files                                    |
 
 ---
@@ -212,9 +212,9 @@ Creating physical partitions is **not required**! You can create PVs directly!
 |                                                                                                             | `-h`            |                                            |
 |                                                                                                             | `-?`            |                                            |
 | [`man`](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/024-the-man-command.md) | `<command>`     | Manual page of command                     |
-|                                                                                                             | `-k keyword`    | Search command by keyword (oder `apropos`) |
+|                                                                                                             | `-k keyword`    | Search command by keyword (or `apropos`)   |
 | `alias`                                                                                                     |                 | Show aliases                               |
-|                                                                                                             | `name='befehl'` | Create alias                               |
+|                                                                                                             | `name='command'` | Create alias                              |
 
 ---
 
@@ -685,11 +685,13 @@ Feel free to add new topics in case that you don't find one that you like from t
 
 - [dig](ebook/en/content/087-the-dig-command.md) - DNS lookup utility
 - [ifconfig](ebook/en/content/041-the-ifconfig-command.md) - configure network interface parameters
+- [ifplugstatus](ebook/en/content/161-the-ifplugstatus-command.md) - check network link status
 - [ip](ebook/en/content/042-the-ip-command.md) - perform network administration tasks
 - [iptables](ebook/en/content/066-the-iptables-command.md) - configure netfilter firewall
 - [lscpu](ebook/en/content/030-the-lscpu-command.md) - display CPU architecture information
 - [netstat](ebook/en/content/067-the-netstat-command.md) - show network status
 - [nmcli](ebook/en/content/148-the-nmcli-command.md) - NetworkManager command line interface
+- [nmtui](ebook/en/content/163-the-nmtui-command.md) - NetworkManager text user interface
 - [ping](ebook/en/content/085-the-ping-command.md) - check network connectivity
 - [traceroute](ebook/en/content/147-the-traceroute-command.md) - trace network path to destination
 - [ufw](ebook/en/content/146-the-ufw-command.md) - uncomplicated firewall
@@ -927,8 +929,9 @@ Feel free to add new topics in case that you don't find one that you like from t
 - [158-the-tty-command.md](ebook/en/content/158-the-tty-command.md)
 - [159-the-lspci-command.md](ebook/en/content/159-the-lspci-command.md)
 - [160-the-cfdisk-command.md](ebook/en/content/160-the-cfdisk-command.md)
-- [161-the-column-command.md](ebook/en/content/162-the-column-command.md)
-- [162-the-nmtui-command.md](ebook/en/content/161-the-nmtui-command.md)
+- [161-the-ifplugstatus-command.md](ebook/en/content/161-the-ifplugstatus-command.md)
+- [162-the-column-command.md](ebook/en/content/162-the-column-command.md)
+- [163-the-nmtui-command.md](ebook/en/content/163-the-nmtui-command.md)
 
 # 🔗Links
 

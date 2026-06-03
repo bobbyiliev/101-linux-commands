@@ -28,3 +28,12 @@ def test_generate_index_creates_file():
     assert any(
         (item.get("name") == "ls") or (item.get("name") == "cat") for item in data
     ), "Expected 'ls' or 'cat' in generated index"
+
+    names = {item.get("name") for item in data}
+    assert "ebook" not in names
+    assert "conclusion" not in names
+    assert "command" not in names
+    assert "top/htop" in names
+    assert "diff/sdiff" in names
+    assert "nice/renice" in names
+    assert "!!" in names

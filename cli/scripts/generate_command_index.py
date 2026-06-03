@@ -9,9 +9,10 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Dict, List, Optional
 
 
-def _extract_title(lines: list[str]) -> str | None:
+def _extract_title(lines: List[str]) -> Optional[str]:
     """Extract the first heading line starting with '#'."""
     for ln in lines:
         if ln.strip().startswith("#"):
@@ -19,11 +20,11 @@ def _extract_title(lines: list[str]) -> str | None:
     return None
 
 
-def _extract_command_name(title: str | None, path: Path) -> str:
+def _extract_command_name(title: Optional[str], path: Path) -> str:
     """Extract command name from title or fallback to filename pattern."""
     if title:
         # Try to infer command name from code span in title like `ls`
-        m = re.search(r"`([a-zA-Z0-9_\-]+)`", title)
+        m = re.search(r"`([a-zA-Z0-9_!./\-]+)`", title)
         if m:
             return m.group(1)
         # Fallback: take last token of title
@@ -39,7 +40,7 @@ def _extract_command_name(title: str | None, path: Path) -> str:
     return path.stem
 
 
-def _extract_description(lines: list[str]) -> str:
+def _extract_description(lines: List[str]) -> str:
     """Extract first paragraph after title."""
     try:
         idx = 0
@@ -124,7 +125,7 @@ def _extract_notes(text: str) -> str:
     return ""
 
 
-def extract_from_markdown(path: Path) -> dict:
+def extract_from_markdown(path: Path) -> Dict[str, str]:
     """Extract command information from a markdown file."""
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
@@ -159,6 +160,8 @@ def main() -> int:
 
     items = []
     for md in sorted(content_dir.glob("*.md")):
+        if md.name.startswith("000-") or md.name.startswith("999-"):
+            continue
         try:
             item = extract_from_markdown(md)
             items.append(item)

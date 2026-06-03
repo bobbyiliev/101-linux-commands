@@ -1,63 +1,17 @@
-import json
-from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 import typer
 
+from commands.command_index import CommandInfo, load_commands
 from states.global_state import debug, verbose_flag
 
 app = typer.Typer(help=("Search available commands by keyword (name or description)."))
 
 
-def _get_available_commands() -> List[Dict[str, str]]:
-    """
-    Return commands loaded from cli/data/commands.json if available, else fall back
-    to the mocked in-code list.
-    """
-    data_path = Path(__file__).parent.parent / "data" / "commands.json"
-    if data_path.exists():
-        try:
-            data = json.loads(data_path.read_text(encoding="utf-8"))
-            # normalize to list of dicts with name/description
-            return [
-                {
-                    "name": item.get("name", ""),
-                    "description": item.get("description", ""),
-                }
-                for item in data
-            ]
-        except Exception:
-            pass
-
-    # fallback mocked data
-    return [
-        {"name": "ls", "description": "List directory contents"},
-        {"name": "grep", "description": "Search for PATTERN in files"},
-        {
-            "name": "find",
-            "description": "Search for files in a directory hierarchy",
-        },
-        {
-            "name": "awk",
-            "description": "Pattern scanning and processing language",
-        },
-        {
-            "name": "cat",
-            "description": ("Concatenate files and print on the standard output"),
-        },
-        {"name": "head", "description": "Output the first part of files"},
-        {"name": "tail", "description": "Output the last part of files"},
-        {
-            "name": "sed",
-            "description": ("Stream editor for filtering and transforming text"),
-        },
-    ]
-
-
 def _search_commands(
     keyword: str,
-    commands: List[Dict[str, str]],
-) -> List[Dict[str, str]]:
+    commands: List[CommandInfo],
+) -> List[CommandInfo]:
     k = (keyword or "").strip().lower()
     if not k:
         return []
@@ -80,7 +34,7 @@ def search(
     Search available commands by keyword (matches command name or description).
     Example: python cli.py search grep
     """
-    results = _search_commands(keyword, _get_available_commands())
+    results = _search_commands(keyword, load_commands())
     if not results:
         typer.echo("No commands found.")
         raise typer.Exit(code=1)

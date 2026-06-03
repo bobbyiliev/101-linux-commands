@@ -1,4 +1,5 @@
 # Guidelines
+
 This file contains some information and guidelines for contributing to the project.
 
 ## Why?
@@ -6,37 +7,36 @@ With multiple writers, editors, and PRs, keeping everything consistent for the r
 otherwise, going from page to page can lead the reader into more confusion rather than quickly helping them learn and grow.
 
 ## The Guidelines
-*Obviously, this isn't a rulebook, and this itself should discuss everyone to ensure we get the best possible guidelines and design of the pages*
 
-I've used the LS command by ZeusDes and BobbyIliev as an example as it has good formatting and information.
+*Obviously, this isn't a rulebook, and this itself should be discussed by everyone to ensure we get the best possible guidelines and design of the pages.*
 
-Commands and Flags outside of code blocks should be "highlighted" with inline code, like so: \`ls`
+The `ls` command by ZeusDes and BobbyIliev is used as an example because it has good formatting and useful information.
 
-- The start of the document should contain "The 'X' command"
-- Below this, a summary of what the command does, followed by some code block examples
-- Next should be the syntax information, such as where flags, extra options, directories, and other information goes
-- Afterwards, a table of more flags, including the short flag, long flag and descriptions, should be included
-- Lastly, any more information can be included, such as video examples or interactive/useful sites.
+Commands and flags outside of code blocks should be highlighted with inline code, like so: `ls`.
+
+- The start of the document should contain "The `X` command".
+- Below this, add a short summary of what the command does, followed by code block examples.
+- Next, add syntax information, such as where flags, extra options, directories, and other arguments go.
+- Afterwards, include a table of common flags with the short flag, long flag, and description.
+- Lastly, include any extra information, such as videos, interactive tutorials, useful links, or safety notes.
 
 
 ## Example
 
-
-
 # The `ls` command
 
-The `ls` command lets you see the files and directories inside a Specific directory *(current working directory by default)*.
-It Normally Lists the files and directories in ascending alphabetical order.
+The `ls` command lets you see the files and directories inside a specific directory *(current working directory by default)*.
+It normally lists files and directories in ascending alphabetical order.
 
 ### Examples:
 
-1. To Show the files inside your current working directory:
+1. To show the files inside your current working directory:
 
 ```
 ls
 ```
 
-2. To Show the files and directory inside a specific directory:
+2. To show the files and directories inside a specific directory:
 
 ```
 ls {Directory_Path}
@@ -58,12 +58,12 @@ In this interactive tutorial, you will learn the different ways to use the `ls` 
 
 |**Short Flag**   |**Long Flag**   |**Description**   |
 |:---|:---|:---|
-|`-l`|<center>-</center>|Show Results in long format|
-|`-S`|<center>-</center>|Sort Results by file size|
-|`-t`|<center>-</center>|Sort Results by modification time|
-|`-r`|`--reverse`|Show files and directories in reverse order *(descending Alphabetical order)*|
-|`-a`|`--all`|Show all files, Including hidden files *(file names which begin with period `.`)*|
-|`-A`|`--almost-all`|Shows all like `-a` but without Showing `.`(Current Working Directory) and `..` (Parent Directory)|
-|`-d`|`--directory`|Instead of listing the files and directories inside the directory, It Shows information about the directory itself, Can be used with `-l` to show long formatted information|
+|`-l`|<center>-</center>|Show results in long format|
+|`-S`|<center>-</center>|Sort results by file size|
+|`-t`|<center>-</center>|Sort results by modification time|
+|`-r`|`--reverse`|Show files and directories in reverse order *(descending alphabetical order)*|
+|`-a`|`--all`|Show all files, including hidden files *(file names which begin with a period `.`)*|
+|`-A`|`--almost-all`|Shows all like `-a` but without showing `.` (current working directory) and `..` (parent directory)|
+|`-d`|`--directory`|Instead of listing the files and directories inside the directory, it shows information about the directory itself. It can be used with `-l` to show long format information|
 |`-F`|`--classify`|Appends an indicator character to the end of each listed name, as an example: `/` character is appended after each directory name listed|
-|`-h`|`--human-readable`|like `-l` but displays file size in human-readable unit not in bytes
+|`-h`|`--human-readable`|Like `-l`, but displays file sizes in human-readable units instead of bytes|

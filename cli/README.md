@@ -39,12 +39,16 @@ linux-cli --help
 
 Here are some examples of how to use the CLI:
 
-> Note: The `list`, `search`, and `show` commands are still under development.
+> Note: The `list`, `search`, and `show` commands use `cli/data/commands.json` when available.
 
 *   **List all commands:**
 
     ```bash
     linux-cli list
+    ```
+
+    ```bash
+    linux-cli list --limit 50
     ```
 
 *   **Search for a command:**
