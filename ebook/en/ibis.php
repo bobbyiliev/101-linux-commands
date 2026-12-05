@@ -27,6 +27,14 @@ return [
     ],
 
     /**
+     * Headings listed in the PDF table of contents and bookmarks.
+     * Each chapter title is an H1.
+     */
+    'toc_levels' => [
+        'H1' => 0,
+    ],
+
+    /**
      * The list of fonts to be used in the different themes.
      */
     'fonts' => [
