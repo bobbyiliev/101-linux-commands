@@ -19,6 +19,12 @@ on:
 permissions:
   contents: write
 
+# Builds for the same branch run one after the other, so two merges in a row
+# do not both try to push the generated files at the same time.
+concurrency:
+  group: ebook-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -81,6 +87,7 @@ jobs:
         # Only add eBook-related files, explicitly excluding cli directory
         git add ebook/en/export/ index.html
         git commit -m "🤖 Auto-update eBook files and GitHub Pages [skip ci]" || exit 0
+        git pull --rebase --strategy-option=theirs origin main
         git push
 
     - name: Create version tag (manual runs on main only)
