@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #0c0c0d; }
+  svg { display: block; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .sans { font-family: 'Inter', sans-serif; }
+</style>
+</head>
+<body>
+<svg width="1654" height="2339" viewBox="0 0 1654 2339" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.2" fill="#1c1c1e"/>
+    </pattern>
+    <radialGradient id="glow" cx="30%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#17171a"/>
+      <stop offset="1" stop-color="#0c0c0d"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1654" height="2339" fill="url(#glow)"/>
+  <rect width="1654" height="2339" fill="url(#dots)"/>
+
+  <!-- construction lines -->
+  <g stroke="#232326" stroke-width="2" stroke-dasharray="10 12" fill="none">
+    <line x1="0" y1="330" x2="1654" y2="330"/>
+    <line x1="0" y1="2010" x2="1654" y2="2010"/>
+    <line x1="96" y1="0" x2="96" y2="2339"/>
+    <line x1="1558" y1="0" x2="1558" y2="2339"/>
+    <line x1="0" y1="1180" x2="1654" y2="980"/>
+  </g>
+  <g stroke="#2e2e31" stroke-width="2.5" fill="none">
+    <path d="M86 330h20M96 320v20"/>
+    <path d="M1548 330h20M1558 320v20"/>
+    <path d="M86 2010h20M96 2000v20"/>
+    <path d="M1548 2010h20M1558 2000v20"/>
+  </g>
+
+  <!-- terminal window -->
+  <g stroke="#2c2c30" stroke-width="3" fill="none" transform="rotate(-4 830 700)">
+    <rect x="300" y="420" width="1180" height="640" rx="26"/>
+    <line x1="300" y1="500" x2="1480" y2="500"/>
+    <circle cx="350" cy="460" r="13"/>
+    <circle cx="395" cy="460" r="13"/>
+    <circle cx="440" cy="460" r="13"/>
+    <rect x="1300" y="445" width="140" height="30" rx="8"/>
+  </g>
+  <g class="mono" font-size="34" fill="#252528" transform="rotate(-4 830 700)">
+    <text x="345" y="575">$ ls -la /var/log</text>
+    <text x="345" y="630">$ grep -r "error" /var/log/syslog</text>
+    <text x="345" y="685">$ tar -czvf backup.tar.gz ~/projects</text>
+    <text x="345" y="740">$ sudo systemctl restart nginx</text>
+    <text x="345" y="795">$ df -h</text>
+    <text x="345" y="850">$ ssh alex@server</text>
+    <text x="345" y="905">$ chmod 755 deploy.sh</text>
+    <text x="345" y="960">$ _</text>
+  </g>
+
+  <!-- server rack -->
+  <g stroke="#2a2a2e" stroke-width="3" fill="none">
+    <rect x="1250" y="1240" width="300" height="560" rx="14"/>
+    <rect x="1280" y="1275" width="240" height="70" rx="6"/>
+    <rect x="1280" y="1365" width="240" height="70" rx="6"/>
+    <rect x="1280" y="1455" width="240" height="70" rx="6"/>
+    <rect x="1280" y="1545" width="240" height="70" rx="6"/>
+    <rect x="1280" y="1635" width="240" height="70" rx="6"/>
+    <path d="M1300 1310h90M1300 1400h90M1300 1490h90M1300 1580h90M1300 1670h90"/>
+    <line x1="1290" y1="1800" x2="1290" y2="1850"/>
+    <line x1="1510" y1="1800" x2="1510" y2="1850"/>
+  </g>
+  <g fill="#3a3a3f">
+    <circle cx="1490" cy="1310" r="7"/><circle cx="1490" cy="1400" r="7"/>
+    <circle cx="1490" cy="1490" r="7"/><circle cx="1490" cy="1580" r="7"/>
+    <circle cx="1490" cy="1670" r="7"/>
+  </g>
+  <circle cx="1460" cy="1310" r="7" fill="#e8a33d" opacity="0.55"/>
+
+  <!-- keyboard -->
+  <g stroke="#28282c" stroke-width="3" fill="none" transform="rotate(3 640 1760)">
+    <rect x="150" y="1640" width="1000" height="290" rx="22"/>
+    <g id="row">
+      <rect x="185" y="1672" width="62" height="48" rx="7"/>
+      <rect x="259" y="1672" width="62" height="48" rx="7"/>
+      <rect x="333" y="1672" width="62" height="48" rx="7"/>
+      <rect x="407" y="1672" width="62" height="48" rx="7"/>
+      <rect x="481" y="1672" width="62" height="48" rx="7"/>
+      <rect x="555" y="1672" width="62" height="48" rx="7"/>
+      <rect x="629" y="1672" width="62" height="48" rx="7"/>
+      <rect x="703" y="1672" width="62" height="48" rx="7"/>
+      <rect x="777" y="1672" width="62" height="48" rx="7"/>
+      <rect x="851" y="1672" width="62" height="48" rx="7"/>
+      <rect x="925" y="1672" width="62" height="48" rx="7"/>
+      <rect x="999" y="1672" width="118" height="48" rx="7"/>
+    </g>
+    <use href="#row" transform="translate(30 66)"/>
+    <use href="#row" transform="translate(60 132)"/>
+    <rect x="390" y="1866" width="460" height="44" rx="7"/>
+  </g>
+
+  <!-- label -->
+  <text class="mono" x="120" y="196" font-size="46" font-weight="500" fill="#e8a33d" letter-spacing="7">&gt;_ OPEN-SOURCE EBOOK</text>
+
+  <!-- title -->
+  <g class="sans" font-weight="700" font-size="238" letter-spacing="-3" word-spacing="18">
+    <text x="110" y="1000" fill="#f2efe8">101 Linux</text>
+    <text x="110" y="1250" fill="#e8a33d">Commands</text>
+  </g>
+
+  <!-- subtitle -->
+  <g class="sans" font-weight="300" font-size="76" fill="#c9c6bf">
+    <text x="118" y="1440">The Linux command line,</text>
+    <text x="118" y="1535">explained for beginners</text>
+  </g>
+
+  <!-- footer -->
+  <rect x="120" y="2070" width="1414" height="6" fill="#e8a33d"/>
+  <text class="mono" x="120" y="2190" font-size="50" fill="#a9a6a0" letter-spacing="2">Bobby Iliev · 2026 edition</text>
+</svg>
+</body>
+</html>
