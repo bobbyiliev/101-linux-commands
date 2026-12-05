@@ -1,280 +1,166 @@
 # The `time` command
 
-The `time` command is used to measure the execution time of programs and commands. It provides detailed information about how long a command takes to run, including user time, system time, and real (wall-clock) time.
+The `time` command runs another command and then shows how long it took.
+
+## What it does
+
+Put `time` in front of any command. The command runs as usual, and when it finishes, `time` prints three values:
+
+- `real`: the time that passed on the clock from start to end (also called wall-clock time).
+- `user`: the CPU time the command used for its own work.
+- `sys`: the CPU time the kernel used for the command, for example to read files or use the network.
+
+Use `time` to find out how long a script, a build or a backup takes, or to compare two ways of doing the same job.
+
+There are two versions of `time`. In Bash and Zsh, `time` is a keyword built into the shell, and that is the one you get when you type `time`. There is also a separate program, GNU time, at `/usr/bin/time`. It can show more details, such as memory use. On some systems you need to install it first: `sudo apt install time` on Ubuntu and Debian, or `sudo dnf install time` on Fedora and RHEL.
 
 ## Syntax
 
-```
-time [options] command [arguments]
-```
-
-## Types of Time Measurement
-
-### Real Time (Wall-clock time)
-- Total elapsed time from start to finish
-- Includes time spent waiting for I/O, other processes, etc.
-
-### User Time
-- Time spent executing user-level code
-- CPU time used by the process itself
-
-### System Time
-- Time spent in kernel mode
-- CPU time used for system calls
-
-## Output Format
-
-The standard output shows three measurements:
-```
-real    0m2.345s
-user    0m1.234s
-sys     0m0.567s
+```bash
+time [-p] COMMAND [ARGUMENTS]
+/usr/bin/time [OPTIONS] COMMAND [ARGUMENTS]
 ```
 
-## Options
+- `COMMAND` is the command to measure, with its own `ARGUMENTS`.
+- `OPTIONS` are options of GNU time. The shell keyword only knows `-p`.
 
-Some popular option flags include:
+## Common options
 
-```
--p          Use POSIX format output
--f format   Use custom format string
--o file     Write output to file instead of stderr
--a          Append to output file instead of overwriting
--v          Verbose output with detailed statistics
-```
+Only `-p` works with the shell keyword. The other options work only with `/usr/bin/time`.
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-p` | `--portability` | Prints the result in the standard POSIX format, in seconds |
+| `-v` | `--verbose` | Prints many details, such as the maximum memory used (GNU time) |
+| `-f` | `--format` | Sets your own output format, for example `-f "%E %M"` (GNU time) |
+| `-o` | `--output` | Writes the result to a file instead of the screen (GNU time) |
+| `-a` | `--append` | With `-o`, adds to the file instead of replacing it (GNU time) |
+| `-q` | `--quiet` | Does not report when the command fails or is killed (GNU time) |
 
 ## Examples
 
-1. Time a simple command
+### 1. Measure a command
 
 ```bash
-time ls -la
+time sleep 1
 ```
 
-2. Time a script execution
+Example output:
+
+```text
+real	0m1.003s
+user	0m0.000s
+sys	0m0.000s
+```
+
+`sleep` waits without using the CPU, so `real` is 1 second but `user` and `sys` are almost zero. This is the Bash output. Zsh shows the same values on one line.
+
+### 2. Measure a script
 
 ```bash
-time ./my_script.sh
+time ./backup.sh
 ```
 
-3. Time a compilation process
+Example output:
+
+```text
+real	0m42.318s
+user	0m6.912s
+sys	0m3.270s
+```
+
+Here `real` is much larger than `user` plus `sys`. The script spent most of its time waiting for the disk or the network, not using the CPU.
+
+### 3. Use the POSIX format
 
 ```bash
-time make all
+time -p sleep 0.5
 ```
 
-4. Time with POSIX format
+Example output:
+
+```text
+real 0.50
+user 0.00
+sys 0.00
+```
+
+This format shows plain seconds, which is easier to use in scripts.
+
+### 4. Measure several commands together
+
+Put the commands in parentheses (or braces) to measure them as one.
 
 ```bash
-time -p find /usr -name "*.txt"
+time (tar -czf docs.tar.gz Documents && ls -lh docs.tar.gz)
 ```
 
-5. Save timing information to file
+### 5. Show memory use and more details
 
 ```bash
-time -o timing.log -a make clean && make
+/usr/bin/time -v gzip -k bigfile.log
 ```
 
-6. Verbose timing information
+Example output (shortened):
+
+```text
+	Command being timed: "gzip -k bigfile.log"
+	User time (seconds): 1.84
+	System time (seconds): 0.11
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.98
+	Maximum resident set size (kbytes): 1808
+	Exit status: 0
+```
+
+`Maximum resident set size` is the most memory the command used at one time.
+
+### 6. Choose your own format
 
 ```bash
-time -v python large_calculation.py
+/usr/bin/time -f "Elapsed: %E  Max memory: %M KB" ls -R /usr/share > /dev/null
 ```
 
-## Advanced Usage
+Example output:
 
-1. Time multiple commands
+```text
+Elapsed: 0:00.41  Max memory: 3712 KB
+```
+
+Common format codes are `%E` (elapsed time), `%e` (elapsed seconds), `%U` (user time), `%S` (system time), `%M` (maximum memory in KB) and `%P` (CPU use in percent).
+
+### 7. Save the result to a file
 
 ```bash
-time (command1 && command2 && command3)
+/usr/bin/time -o timing.log -a ./backup.sh
 ```
 
-2. Time with custom format
+The result is added to the end of `timing.log`, so you can collect the times of many runs.
 
-```bash
-/usr/bin/time -f "Time: %E, Memory: %M KB" ./memory_intensive_program
-```
+## Tips and common mistakes
 
-3. Time and redirect output
+- `time` prints its result to standard error, not standard output. `time ls > out.txt` saves the list in the file, but still shows the time on the screen. To save the time of the keyword version, use `{ time ls; } 2> time.txt`.
+- `time -v ls` fails with `-v: command not found`, because the shell keyword does not know `-v`. Type the full path `/usr/bin/time -v` to use GNU time.
+- Run a measurement several times. The first run is often slower, because the files are not yet in the memory cache.
+- `user` plus `sys` can be larger than `real` when a program uses several CPU cores at the same time.
+- `time` in a pipeline measures the whole pipeline: `time sort big.txt | uniq` measures both `sort` and `uniq`.
 
-```bash
-time (find /usr -name "*.log" > found_logs.txt 2>&1)
-```
+## Try it yourself
 
-4. Compare execution times
+1. Run `time sleep 2` and check that `real` is about 2 seconds.
+2. Run `time find /usr -name "*.conf" > /dev/null` two times and compare the `real` values. The second run is usually faster, because the file information is cached.
+3. If `/usr/bin/time` is installed, run `/usr/bin/time -v ls` and find the line `Maximum resident set size`.
 
-```bash
-echo "Method 1:"
-time method1_script.sh
+## Going further
 
-echo "Method 2:"
-time method2_script.sh
-```
+- The Bash variable `TIMEFORMAT` changes the output of the keyword. For example, `TIMEFORMAT='%R seconds'` makes `time` print only the real time, such as `0.302 seconds`.
+- `type -a time` shows all versions of `time` on your system, for example `time is a shell keyword` and `time is /usr/bin/time`.
+- For careful benchmarks with many runs and statistics, look at the `hyperfine` tool.
 
-## Using GNU time (Advanced)
+## Related commands
 
-The GNU version of `time` (usually at `/usr/bin/time`) provides more detailed information:
-
-```bash
-/usr/bin/time -v command
-```
-
-This shows additional statistics like:
-- Maximum resident set size (memory usage)
-- Page faults
-- Context switches
-- File system inputs/outputs
-
-## Format Specifiers for GNU time
-
-```
-%E    Elapsed real time (wall clock time)
-%U    User CPU time
-%S    System CPU time
-%M    Maximum resident set size (KB)
-%P    Percentage of CPU used
-%X    Average size of shared text (KB)
-%D    Average size of unshared data (KB)
-%c    Number of voluntary context switches
-%w    Number of involuntary context switches
-%I    Number of file system inputs
-%O    Number of file system outputs
-```
-
-## Practical Examples
-
-1. Profile a Python script
-
-```bash
-time python -c "
-import time
-for i in range(1000000):
-    str(i)
-"
-```
-
-2. Compare different algorithms
-
-```bash
-echo "Bubble sort:"
-time ./bubble_sort < large_dataset.txt
-
-echo "Quick sort:"
-time ./quick_sort < large_dataset.txt
-```
-
-3. Time database operations
-
-```bash
-time mysql -u user -p database < complex_query.sql
-```
-
-4. Time network operations
-
-```bash
-time wget https://large-file.example.com/bigfile.zip
-```
-
-5. Time compression operations
-
-```bash
-echo "gzip compression:"
-time gzip -c large_file.txt > large_file.gz
-
-echo "bzip2 compression:"
-time bzip2 -c large_file.txt > large_file.bz2
-```
-
-6. Profile build processes
-
-```bash
-echo "Clean build timing:"
-time (make clean && make -j4)
-```
-
-## Understanding the Output
-
-Example output interpretation:
-```
-real    0m5.234s    # Total elapsed time (5.234 seconds)
-user    0m3.456s    # CPU time in user mode (3.456 seconds)
-sys     0m0.789s    # CPU time in system mode (0.789 seconds)
-```
-
-**Analysis:**
-- If `real` > `user` + `sys`: Process was I/O bound or waiting
-- If `real` ≈ `user` + `sys`: Process was CPU bound
-- If `user` >> `sys`: Process spent most time in user code
-- If `sys` >> `user`: Process made many system calls
-
-## Benchmarking Best Practices
-
-1. **Multiple runs**: Run several times and average results
-
-```bash
-for i in {1..5}; do
-    echo "Run $i:"
-    time ./program
-done
-```
-
-2. **Warm-up runs**: Do a few runs to warm up caches
-
-```bash
-# Warm-up
-./program > /dev/null 2>&1
-
-# Actual timing
-time ./program
-```
-
-3. **Consistent environment**: Control variables
-
-```bash
-# Clear caches
-sync && echo 3 > /proc/sys/vm/drop_caches
-
-# Run with consistent priority
-nice -n 0 time ./program
-```
-
-## Use Cases
-
-- **Performance optimization**: Identify slow operations
-- **Benchmarking**: Compare different implementations
-- **System analysis**: Understand resource usage patterns
-- **Build optimization**: Time compilation processes
-- **Script profiling**: Find bottlenecks in shell scripts
-- **Development**: Measure algorithm efficiency
-
-## Important Notes
-
-- Built-in `time` vs. `/usr/bin/time` may have different features
-- Results can vary between runs due to system load
-- I/O operations can significantly affect timing
-- Use multiple measurements for accurate benchmarking
-- Consider system caches when timing file operations
-
-## Combining with Other Tools
-
-1. With `nice` for priority control
-
-```bash
-time nice -n 10 ./cpu_intensive_task
-```
-
-2. With `timeout` for maximum runtime
-
-```bash
-time timeout 30s ./potentially_slow_command
-```
-
-3. With `strace` for system call analysis
-
-```bash
-time strace -c ./program 2> syscalls.log
-```
-
-The `time` command is essential for performance analysis, optimization, and understanding program behavior in Linux systems.
-
-For more details, check the manual: `man time`
+- `date`: shows the current date and time.
+- `timeout`: runs a command and stops it after a time limit.
+- `sleep`: waits for a number of seconds.
+- `top`: shows CPU and memory use of running processes.
+- `nice`: runs a command with a lower or higher priority.

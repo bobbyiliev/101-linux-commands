@@ -1,184 +1,136 @@
 # The `bg` command
 
-The `bg` command is used to put stopped jobs in the background, allowing them to continue running while you use the terminal for other tasks. It's part of the job control features in Unix-like shells.
+The `bg` command continues a stopped job in the background, so it keeps running while you use the terminal.
+
+## What it does
+
+When a command runs in the foreground, your terminal is busy until it finishes. If you press `Ctrl+Z`, the shell stops (pauses) the command and gives you the prompt back. The command is now a stopped job. `bg` tells it to continue, but in the background, as if you had started it with `&` at the end.
+
+Use `bg` when you start a long command and then notice that you want your terminal back, for example a large copy or a backup script. You do not have to cancel it and start again.
+
+With no argument, `bg` continues the current job (the one marked with `+` in the output of `jobs`). `bg` is built into the shell, and it works only in an interactive shell with job control, which is the normal case in a terminal.
 
 ## Syntax
 
+```bash
+bg [JOBSPEC...]
 ```
-bg [job_spec]
-```
 
-If no job specification is provided, `bg` operates on the current job (most recent job).
+- `JOBSPEC` is the job to continue, such as `%1`. If you leave it out, `bg` uses the current job. You can give several jobs at once.
 
-## Job Specifications
-
-You can refer to jobs using different formats:
-- `%1` - Job number 1
-- `%+` or `%%` - Current job (most recent)
-- `%-` - Previous job
-- `%string` - Job whose command line starts with string
-- `%?string` - Job whose command line contains string
+Common ways to name a job are `%1` (job number 1), `%%` (the current job), `%-` (the previous job) and `%cp` (the job whose command starts with `cp`). The `jobs` chapter explains these in more detail.
 
 ## Examples
 
-1. Put the current stopped job in background
+### 1. Move a stopped command to the background
+
+Start a long command, then press `Ctrl+Z`.
 
 ```bash
-bg
-```
-
-2. Put specific job in background
-
-```bash
-bg %1
-```
-
-3. Put multiple jobs in background
-
-```bash
-bg %1 %2 %3
-```
-
-## Complete Job Control Workflow
-
-Here's a typical workflow demonstrating `bg` usage:
-
-1. Start a long-running command
-
-```bash
-find / -name "*.log" > /tmp/findlogs.txt 2>/dev/null
-```
-
-2. Stop the job with Ctrl+Z
-
-```
-^Z
-[1]+  Stopped    find / -name "*.log" > /tmp/findlogs.txt 2>/dev/null
-```
-
-3. Check jobs
-
-```bash
-jobs
-```
-Output:
-```
-[1]+  Stopped    find / -name "*.log" > /tmp/findlogs.txt 2>/dev/null
-```
-
-4. Put the stopped job in background
-
-```bash
-bg %1
-```
-Output:
-```
-[1]+ find / -name "*.log" > /tmp/findlogs.txt 2>/dev/null &
-```
-
-5. Verify the job is running in background
-
-```bash
-jobs
-```
-Output:
-```
-[1]+  Running    find / -name "*.log" > /tmp/findlogs.txt 2>/dev/null &
-```
-
-## Practical Examples
-
-1. Working with a text editor
-
-```bash
-# Start editing a file
-vim myfile.txt
-
-# Stop with Ctrl+Z
-# Put it in background
-bg
-
-# Now you can run other commands while vim runs in background
-ls -la
-
-# Bring vim back to foreground when needed
-fg %1
-```
-
-2. Managing multiple background tasks
-
-```bash
-# Start several tasks and stop them
-ping google.com > /tmp/ping1.txt
-# Ctrl+Z
 sleep 300
-# Ctrl+Z
-tar czf backup.tar.gz /home/user/documents
-# Ctrl+Z
-
-# Check all stopped jobs
-jobs
-
-# Put all in background
-bg %1
-bg %2
-bg %3
-
-# Or put specific ones
-bg %ping    # Job starting with "ping"
 ```
 
-3. Starting command directly in background vs using bg
+Example output:
+
+```text
+^Z
+[1]+  Stopped                 sleep 300
+```
+
+Now continue it in the background:
 
 ```bash
-# Method 1: Start directly in background
-find /usr -name "*.conf" > /tmp/configs.txt &
-
-# Method 2: Start normally, stop, then background
-find /usr -name "*.conf" > /tmp/configs.txt
-# Ctrl+Z
 bg
 ```
 
-## Related Commands
+Example output:
 
-- `fg` - Bring job to foreground
-- `jobs` - List active jobs
-- `kill` - Terminate job
-- `nohup` - Run command immune to hangups
-- `disown` - Remove job from job table
+```text
+[1]+ sleep 300 &
+```
 
-## Use Cases
+`bg` prints the command with `&` at the end to show that it runs in the background now.
 
-- **Multitasking**: Run multiple tasks simultaneously
-- **Long processes**: Let time-consuming tasks run while working on other things
-- **Interactive programs**: Temporarily background editors or interactive tools
-- **Development**: Background compilation while coding
-- **System administration**: Background monitoring while performing other tasks
+### 2. Check the state with jobs
 
-## Important Notes
+```bash
+jobs
+```
 
-- Jobs put in background with `bg` are still attached to the terminal
-- If you close the terminal, background jobs may be terminated
-- Use `nohup` or `disown` for persistent background processes
-- Background jobs cannot read from stdin (keyboard input)
-- You can use `fg` to bring background jobs back to foreground
-- Background jobs continue to write to stdout/stderr unless redirected
+Example output:
 
-## Error Handling
+```text
+[1]+  Running                 sleep 300 &
+```
 
-If `bg` fails, common reasons include:
-- Job doesn't exist
-- Job is already running
-- Job cannot be put in background (some interactive programs)
+The job is `Running` again, and your prompt is free for other commands.
 
-## Tips
+### 3. Continue a specific job
 
-- Always check job status with `jobs` before and after using `bg`
-- Redirect output for background jobs to avoid cluttering the terminal
-- Use job control responsibly to avoid system resource issues
-- Consider using terminal multiplexers like `screen` or `tmux` for persistent sessions
+If you have several stopped jobs, give the job number.
 
-The `bg` command is essential for effective multitasking and job management in the shell environment.
+```bash
+jobs
+bg %2
+```
 
-For more details, check the manual: `help bg`
+Example output:
+
+```text
+[1]-  Stopped                 sleep 300
+[2]+  Stopped                 sleep 200
+[2]+ sleep 200 &
+```
+
+### 4. Continue several jobs at once
+
+```bash
+bg %1 %2
+```
+
+### 5. Continue a job by its command name
+
+```bash
+bg %sleep
+```
+
+If more than one job starts with `sleep`, Bash reports `ambiguous job spec`. Use the job number instead.
+
+### 6. Keep a long copy running and save its output
+
+A background job still writes to your terminal. When you know a command will take long, redirect its output from the start, then stop it and continue it in the background if you need the terminal.
+
+```bash
+cp -r ~/Videos /mnt/backup/ > copy.log 2>&1
+```
+
+Press `Ctrl+Z`, then run `bg`. When the copy is done, the shell prints a line such as `[1]+  Done` before your next prompt.
+
+## Tips and common mistakes
+
+- `bg` works only on stopped jobs. If the job already runs in the background, Bash reports `job 1 already in background`.
+- A background job cannot read from the keyboard. If it tries, the shell stops it again and `jobs` shows it as `Stopped (tty input)`. Bring it back with `fg` to answer it.
+- Programs that use the full screen, such as `vim`, `nano` or `top`, do not work in the background. Use `fg` to return to them.
+- Background jobs usually end when you close the terminal. To keep a job running after you log out, run `disown %1` after `bg`, or start the command with `nohup` next time.
+- If you start a command with `&`, you do not need `bg`. `bg` is for commands that you started in the foreground and then stopped.
+- In a script, there is no job control. `bg` fails with `no job control`.
+
+## Try it yourself
+
+1. Run `sleep 200`, press `Ctrl+Z`, then run `jobs` to see that it is `Stopped`.
+2. Run `bg` and then `jobs` again. The job is now `Running`.
+3. Start `sleep 100`, stop it with `Ctrl+Z`, and continue it with `bg %2`. End both jobs with `kill %1 %2`.
+
+## Going further
+
+- `kill -CONT %1` also continues a stopped job, but it does not update the shell's idea of where the job runs. `bg` is the clearer choice.
+- Terminal multiplexers such as `tmux` and `screen` let you leave whole terminal sessions running and come back to them later, even after you log out.
+
+## Related commands
+
+- `fg`: brings a job to the foreground.
+- `jobs`: lists the jobs of the current shell.
+- `wait`: waits until background jobs are finished.
+- `kill`: sends a signal to a job, for example to end it.
+- `disown`: removes a job from the job list, so it keeps running after you log out.
+- `nohup`: starts a command that keeps running after you log out.

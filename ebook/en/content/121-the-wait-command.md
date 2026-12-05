@@ -1,76 +1,169 @@
-# The `Wait` commands
+# The `wait` command
 
-The wait command is a shell builtin that pauses script execution until a specific background process, or all running child processes, have finished.
+The `wait` command pauses the shell until background jobs finish, and returns their exit status.
 
-Its primary purpose is to synchronize tasks, ensuring that a script doesn't continue to the next step until prerequisite background jobs are complete. A background process is a command that is run with an ampersand (&) at the end, which tells the shell to run it without waiting for it to finish.
+## What it does
+
+When you add `&` to the end of a command, the shell starts it in the background and goes on to the next command at once. This lets you run several tasks at the same time. `wait` is how you tell the shell to stop and wait until those tasks are done before it continues.
+
+`wait` is most useful in shell scripts. For example, a script can start three downloads in the background, run `wait`, and then process the downloaded files once all three are complete.
+
+With no argument, `wait` waits for all background jobs of the current shell and returns `0`. With a process ID (PID) or a job number, it waits for that job only and returns its exit status (`0` for success, another number for an error). `wait` is built into the shell, and it can only wait for jobs that this shell started.
 
 ## Syntax
 
 ```bash
-$ wait [PID]
+wait [OPTIONS] [ID...]
 ```
-[PID] - An optional Process ID to wait for. If no PID is given, wait will wait for all active child processes to complete.
+
+- `OPTIONS` change how `wait` works, for example `-n` to wait for only one job.
+- `ID` is a process ID, such as `4821`, or a job spec, such as `%1`. If you leave it out, `wait` waits for all background jobs.
+
+The special variable `$!` holds the process ID of the last command you started in the background. Save it in a variable to wait for that job later.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n` | | Waits until any one job finishes, and returns its exit status |
+| `-p` | | With `-n`, stores the ID of the job that finished in a variable |
+| `-f` | | Waits until the job ends, not only until it changes state (needs job control) |
 
 ## Examples
 
-### 1. Waiting for a Specific Process
-This example shows how to launch a single background process and wait for it specifically.
+### 1. Wait for all background jobs
 
-### Script:
+Create a script named `wait-all.sh`:
+
 ```bash
 #!/bin/bash
-echo "This process will run in the background..." &
-process_id=$!
-
-echo "Script is now waiting for process ID: $process_id"
-wait $process_id
-echo "Process $process_id has finished."
-echo "The script exited with status: $?"
-```
-### Explanation:
-
-* &: The ampersand runs the echo command in the background, allowing the script to immediately continue to the next line.
-
-* $!: This is a special shell variable that holds the Process ID (PID) of the most recently executed background command. We save it to the process_id variable.
-
-* wait $process_id: This is the key command. The script pauses here until the process with that specific ID is complete.
-
-* $?: This variable holds the exit status of the last command that finished. An exit status of 0 means success.
-
-
-### Output:
-
-```bash
-$ bash wait_example.sh
-Script is now waiting for process ID: 12345
-This process will run in the background...
-Process 12345 has finished.
-The script exited with status: 0
-```
-
-### 2. Waiting for All Background Processes
-This is the most common use case. Here, we launch several background tasks and then use a single wait command to pause until all of them are done.
-
-### Script:
-```bash
-#!/bin/bash
-
-echo "Starting multiple background jobs..."
+echo "Starting three tasks..."
 sleep 3 &
 sleep 1 &
 sleep 2 &
-
-echo "Waiting for all sleep commands to finish."
 wait
-echo "All jobs are done. Continuing with the rest of the script."
+echo "All tasks are done."
 ```
 
-### Output:
+Run it:
 
 ```bash
-$ bash wait_all_example.sh
-Starting multiple background jobs...
-Waiting for all sleep commands to finish.
-(after about 3 seconds)
-All jobs are done. Continuing with the rest of the script.
+bash wait-all.sh
 ```
+
+Example output:
+
+```text
+Starting three tasks...
+All tasks are done.
+```
+
+The second line appears after about 3 seconds, when the slowest task is done. The three tasks run at the same time, so the script takes 3 seconds instead of 6.
+
+### 2. Wait for one process and check its result
+
+```bash
+#!/bin/bash
+tar -czf backup.tar.gz Documents &
+backup_pid=$!
+
+echo "Backup is running with PID $backup_pid"
+wait "$backup_pid"
+echo "Backup finished with status $?"
+```
+
+Example output:
+
+```text
+Backup is running with PID 4821
+Backup finished with status 0
+```
+
+`$?` holds the exit status of the last command, here `wait`. Because `wait` returns the status of the job, `0` means that `tar` was successful.
+
+### 3. Wait for a job by its job number
+
+In an interactive shell, you can use the job numbers that `jobs` shows.
+
+```bash
+sleep 10 &
+wait %1
+```
+
+Example output:
+
+```text
+[1] 5120
+[1]+  Done                    sleep 10
+```
+
+The prompt comes back when the job is done.
+
+### 4. React when the first job finishes
+
+`wait -n` returns as soon as any one job is done. With `-p`, it also tells you which one.
+
+```bash
+#!/bin/bash
+sleep 3 &
+sleep 1 &
+wait -n -p done_pid
+echo "First job finished: PID $done_pid, status $?"
+wait
+```
+
+Example output:
+
+```text
+First job finished: PID 4822, status 0
+```
+
+The last `wait` makes sure the script does not exit before the other job is done.
+
+### 5. Stop the script if any task failed
+
+`wait` with one ID returns that job's status, so you can check each task.
+
+```bash
+#!/bin/bash
+./build-frontend.sh & pid1=$!
+./build-backend.sh & pid2=$!
+
+failed=0
+wait "$pid1" || failed=1
+wait "$pid2" || failed=1
+
+if [ "$failed" -ne 0 ]; then
+    echo "A build failed."
+    exit 1
+fi
+echo "Both builds succeeded."
+```
+
+## Tips and common mistakes
+
+- `wait` with no ID always returns `0`, even if a job failed. To check for errors, wait for each process ID on its own, as in example 5.
+- `wait` only works for children of the current shell. For any other process, Bash reports `wait: pid 99999 is not a child of this shell` and returns `127`.
+- Save `$!` right after the `&` command. The next background command replaces its value.
+- Commands in a pipeline that ends with `&` count as one job. `$!` holds the PID of the last command in that pipeline.
+- Do not start too many background jobs at once, for example inside a loop over thousands of files. Each one uses memory and CPU time.
+- `wait -p` needs Bash 5.1 or newer. Run `bash --version` to check your version.
+
+## Try it yourself
+
+1. In your terminal, run `sleep 5 &` and then `wait`. The prompt comes back after about 5 seconds.
+2. Run `(sleep 2; exit 3) &` and then `wait $!; echo $?`. The output is `3`, the exit status of the background job.
+3. Save example 1 as `wait-all.sh` and time it with `time bash wait-all.sh`. It takes about 3 seconds, not 6.
+
+## Going further
+
+- `xargs -P 4` and GNU `parallel` run many tasks with a limit on how many run at once.
+- In a script, `trap 'kill $(jobs -p)' EXIT` ends all background jobs when the script exits early.
+
+## Related commands
+
+- `jobs`: lists the jobs of the current shell.
+- `bg`: continues a stopped job in the background.
+- `fg`: brings a job to the foreground.
+- `kill`: sends a signal to a job or process.
+- `sleep`: pauses for a number of seconds. It is useful for testing `wait`.
