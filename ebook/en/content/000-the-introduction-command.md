@@ -1,52 +1,84 @@
-# 101 Linux commands Open-source eBook
+# 101 Linux Commands
 
-This is an open-source eBook with 101 Linux commands that everyone should know. No matter if you are a DevOps/SysOps engineer, developer, or just a Linux enthusiast, you will most likely have to use the terminal at some point in your career.
+This free, open-source ebook explains the Linux commands you use every day. It is written for people who are new to Linux and the command line. If you are a developer, a system administrator, a DevOps engineer or a student, you will use the terminal sooner or later, and this book helps you get started.
 
-## Hacktoberfest
+## How to use this book
 
-This eBook is made possible thanks to [Hacktoberfest](https://hacktoberfest.digitalocean.com/) and the open source community!
+Each chapter covers one command and has the same parts:
 
-## About me
+- **What it does**: what the command is for and when you would use it.
+- **Syntax**: how to write the command.
+- **Common options**: a table of the options you will use most.
+- **Examples**: numbered examples, from simple to more advanced, with example output.
+- **Tips and common mistakes**: things that often confuse beginners.
+- **Try it yourself**: a few small exercises.
+- **Related commands**: other commands that do similar jobs or work well together.
 
-My name is Bobby Iliev, and I have been working as a Linux DevOps Engineer since 2014. I am an avid Linux lover and supporter of the open-source movement philosophy. I am always doing that which I cannot do in order that I may learn how to do it, and I believe in sharing knowledge.
+You do not have to read the chapters in order. Start with the commands you need, such as `ls`, `cd`, `cp` and `mv`, and come back to the others later.
 
-I think it's essential always to keep professional and surround yourself with good people, work hard, and be nice to everyone. You have to perform at a consistently higher level than others. That's the mark of a true professional.
+Commands are shown in code blocks like this:
 
-For more information, please visit my blog at [https://bobbyiliev.com](https://bobbyiliev.com), follow me on Twitter [@bobbyiliev_](https://twitter.com/bobbyiliev_) and [YouTube](https://www.youtube.com/channel/UCQWmdHTeAO0UvaNqve9udRw).
+```bash
+ls -l
+```
+
+The output of a command, when shown, is in a separate block under the words "Example output". Your output will look a little different, because your files, users and system are different.
+
+## Practice safely
+
+The best way to learn is to type the commands yourself. Some commands, for example `rm`, `mkfs` or `fdisk`, can delete data. Their chapters have clear warnings, and the exercises only use files that you create.
+
+If you want a separate machine to practice on, you can:
+
+- run Linux in a virtual machine on your computer, for example with VirtualBox
+- use Windows Subsystem for Linux (WSL) on Windows
+- create a small Linux server in the cloud, for example on [DigitalOcean](https://m.do.co/c/2a9bba940f39) with this referral link
+
+## The book in your terminal
+
+The `l101` command line tool contains the whole book. You can read a chapter, search for a command or test yourself without leaving the terminal:
+
+```bash
+pipx install "git+https://github.com/bobbyiliev/101-linux-commands#subdirectory=cli"
+l101 ls
+l101 search disk space
+```
+
+## About the author
+
+My name is Bobby Iliev. I have worked as a Linux DevOps engineer since 2014. I love Linux and open source, and I believe in sharing knowledge.
+
+You can find my blog at [bobbyiliev.com](https://bobbyiliev.com), and follow me on Twitter [@bobbyiliev_](https://twitter.com/bobbyiliev_) and [YouTube](https://www.youtube.com/channel/UCQWmdHTeAO0UvaNqve9udRw).
+
+## Sponsors
+
+### DevOps Daily
+
+[DevOps Daily](https://devops-daily.com/) has hands-on DevOps tutorials, interactive simulators, quizzes, exercises and a weekly newsletter. It covers Docker, Kubernetes, Terraform, CI/CD and more, and is a good next step after this book.
 
 ### DigitalOcean
 
-DigitalOcean is a cloud services platform delivering the simplicity developers love and businesses trust to run production applications at scale.
-
-It provides highly available, secure, and scalable compute, storage, and networking solutions that help developers build great software faster.
-
-Founded in 2012 with offices in New York and Cambridge, MA, DigitalOcean offers transparent and affordable pricing, an elegant user interface, and one of the largest libraries of open source resources available.
-
-For more information, please visit [https://www.digitalocean.com](https://www.digitalocean.com) or follow [@digitalocean](https://twitter.com/digitalocean) on Twitter.
-
-If you are new to DigitalOcean, you can create an account and start your own servers with this referral link:
+DigitalOcean is a cloud platform where you can create Linux servers, databases and storage. If you are new to DigitalOcean, you can create an account and start your own servers with this referral link:
 
 [Sign up for DigitalOcean](https://m.do.co/c/2a9bba940f39)
 
 ### DevDojo
 
-The DevDojo is a resource to learn all things web development and web design. Learn on your lunch break or wake up and enjoy a cup of coffee with us to learn something new.
-
-Join this developer community, and we can all learn together, build together, and grow together.
+The DevDojo is a place to learn web development and web design, and to share what you build with other developers.
 
 [Join DevDojo](https://devdojo.com?ref=bobbyiliev)
 
-For more information, please visit [https://www.devdojo.com](https://www.devdojo.com?ref=bobbyiliev) or follow [@thedevdojo](https://twitter.com/thedevdojo) on Twitter.
+## Hacktoberfest and contributors
 
-## Ebook Generation Tool
+This ebook started during [Hacktoberfest](https://hacktoberfest.com/), and many people from the open source community have added chapters, examples and fixes since then. Thank you to everyone who contributed.
 
-This ebook was generated by [Ibis Next](https://github.com/Hi-Folks/ibis-next) developed by [Roberto Butti](https://github.com/roberto-butti), forked from the original [Ibis](https://github.com/themsaid/ibis/) by [Mohamed Said](https://github.com/themsaid).
+## Ebook generation tool
 
-Ibis Next is a PHP tool that helps you write eBooks in markdown and supports generating PDF, EPUB, and HTML formats.
+This ebook is generated with [Ibis Next](https://github.com/Hi-Folks/ibis-next), developed by [Roberto Butti](https://github.com/roberto-butti) and based on the original [Ibis](https://github.com/themsaid/ibis/) by [Mohamed Said](https://github.com/themsaid). Ibis Next is a PHP tool that turns Markdown into PDF, EPUB and HTML.
 
-## Book Cover
+## Book cover
 
-The cover for this ebook was created by [Suhail Kakar](https://twitter.com/SuhailKakar).
+The cover of the earlier editions was created by [Suhail Kakar](https://twitter.com/SuhailKakar).
 
 ## License
 
