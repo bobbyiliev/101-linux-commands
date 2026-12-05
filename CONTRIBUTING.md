@@ -9,6 +9,10 @@ To request us to review changes that you create, you will need to create a pull 
 Creating a pull request is described in
  [this tutorial](https://www.digitalocean.com/community/tutorials/how-to-create-a-pull-request-on-github).
 
+### Writing or updating a chapter
+
+Every command chapter follows the same structure and writing style. Read [Guidelines.md](Guidelines.md) before you start, and use the [`ls` chapter](ebook/en/content/001-the-ls-command.md) as an example.
+
 ### File Location/Types
 
 ### [`ebook`](./ebook)
