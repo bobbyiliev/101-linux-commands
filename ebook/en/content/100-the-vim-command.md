@@ -1,170 +1,159 @@
 # The `vim` command
 
-The [vim](https://www.vim.org/) is a text editor for Unix that comes with Linux, BSD, and macOS. It is known to be fast and powerful, partly because it is a small program that can run in a terminal (although it has a graphical interface). 
-Vim text editor is developed by [Bram Moolenaar](https://en.wikipedia.org/wiki/Bram_Moolenaar). It supports most file types and the vim editor is also known as a programmer's editor. It is mainly because it can be managed entirely without menus or a mouse with a keyboard.
+The `vim` command opens Vim, a text editor in the terminal that you control completely with the keyboard.
 
-**Note:** Do not confuse `vim` with `vi`. `vi`, which stands for "Visual", is a text editor that was developed by [Bill Joy](https://en.wikipedia.org/wiki/Bill_Joy) in 1976. `vim` stands for "Vi Improved", and is an improved clone of the `vi` editor.
+## What it does
 
-### The most searched question about ```vim``` :
-``How to exit vim editor?``
+Vim ("Vi IMproved") is a newer version of the classic `vi` editor. A version of `vi` or `vim` is installed on almost every Linux system, including small servers, so it helps to know the basics even if you prefer another editor.
 
-The most searched question about vim editor looks very funny but it's true that the new user gets stuck at the very beginning when using vim editor.
+Vim works differently from most editors. It has modes, and the keys you press do different things in each mode. When Vim starts, you are in Normal mode, where letters are commands and not text. This is why new users often cannot type or exit. The modes you need first are:
 
-The command to save the file and exit vim editor: ```:wq``` or ```:x```
+- **Normal mode**: for moving around and running commands such as delete, copy and paste. Press `Esc` to come back to this mode from any other mode.
+- **Insert mode**: for typing text. Press `i` in Normal mode to start it. The bottom line shows `-- INSERT --`.
+- **Command-line mode**: for commands such as save and quit. Press `:` in Normal mode. The cursor moves to the bottom line, where you type the command and press `Enter`.
+- **Visual mode**: for selecting text. Press `v` in Normal mode.
 
-The command to exit vim editor without saving the file: ```:q!```
+When you run `vim FILE`, Vim opens the file. If it does not exist, Vim creates it when you save. On Ubuntu and Debian, install the full version with `sudo apt install vim`. On Fedora and RHEL, use `sudo dnf install vim-enhanced`.
 
-#### Fun reading:
-Here's a [survey](https://stackoverflow.blog/2017/05/23/stack-overflow-helping-one-million-developers-exit-vim/) for the same question, look at this and do not think to quit the vim editor.
+## Syntax
 
-### Installation:
-First check if vim is already installed or not, enter the following command:
-```
-vim --version
-```
-If it is already installed it will show its version, else we can run the below commands for the installations:
-
-On Ubuntu/Debian:
-
-```
-sudo apt-get install vim
+```bash
+vim [OPTIONS] [FILE...]
 ```
 
-On Arch:
+- `OPTIONS` change how Vim starts, for example in read-only mode.
+- `FILE` is the file to open or create. You can open several files.
 
-```
-sudo pacman -S vim
-```
+## Common options
 
-On CentOS/Fedora:
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `+NUM` | | Starts with the cursor on line `NUM` |
+| `+` | | Starts with the cursor on the last line |
+| `+/TEXT` | | Starts with the cursor on the first line that contains `TEXT` |
+| `-R` | | Opens the file in read-only mode |
+| `-o` | | Opens several files in windows above each other |
+| `-O` | | Opens several files in windows side by side |
+| `-p` | | Opens several files in tabs |
+| `-d` | | Compares two or more files and shows the differences (diff mode) |
+| `-n` | | Does not use a swap file |
+| `-r` | | Lists swap files, or recovers a file after a crash when you give a file name |
+| | `--clean` | Starts without your personal settings and plugins |
+| `-h` | `--help` | Shows the help message |
 
-```
-sudo yum install vim
-```
-If you want to use advanced features on CentOS/Fedora, you'll need to install enhanced vim editor, to do this run the following command:
+## Examples
 
-```
-sudo yum install -y vim-enhanced
-```
+### 1. Open a file, type text, save and quit
 
-On macOS:
-
-```
-brew install vim
-```
-
-### Syntax:
-
-```
-vim [FILE_PATH/FILE_NAME]
-```
-
-### Examples:
-
-1. To open the file named "demo.txt" from your current directory:
-
-```
-vim demo.txt
+```bash
+vim notes.txt
 ```
 
-2. To open the file in a specific directory:
+Then:
 
-```
-vim {File_Path/filename}
-```
+1. Press `i` to go to Insert mode.
+2. Type your text.
+3. Press `Esc` to go back to Normal mode.
+4. Type `:wq` and press `Enter` to save and quit.
 
-3. To open the file starting on a specific line in the file:
+### 2. Save, quit, or quit without saving
 
-```
-vim {File_Path/filename} +LINE_NUMBER
-```
-### Modes in vim editor: 
-There are some arguments as to how many modes that vim has, but the modes you're most likely to use are ```command mode``` and ```insert mode```. These [modes](https://www.freecodecamp.org/news/vim-editor-modes-explained/) will allow you to do just about anything you need, including creating your document, saving your document, and doing advanced editing, including taking advantage of search and replace functions.
+Type these commands in Normal mode (press `Esc` first if you are not sure which mode you are in), then press `Enter`.
 
-### Workflow of `vim` editor:
-1. Open a new or existing file with ```vim filename```.
-2. Type ```i``` to switch into insert mode so that you can start editing the file.
-3. Enter or modify the text of your file.
-4. When you're done, press the ```Esc``` key to exit insert mode and back to command mode.
-5. Type :w or :wq to save the file or save and exit from the file respectively.
-
-### Navigate in vim
-Some common commands:
-
-- `j` : move down one line
-- `k` : move up one line
-- `h` : Move left one character
-- `l` : move right one character
-- `w` : move forward one word
-- `b` : move backward one word
-- `e` : Move to the end of your word
-- `0` : move to begining of line
-- `$` : move to end of line
-- `gg` : go to begining of file
-- `G` : go to end of file
-- `:linenumber` : go to a specific line number
-
-### Copy, Paste and Delete
-1. Copy(Yank):
-Copying in vim is called "yanking":
-
-- `yy` : yank (copy) the current line
-- `2yy` : yank 2 lines
-- `y$` : yank from cursor to end of line
-- `y^` : yank from cursor to begining of line
-- `yw` : yank one word
-- `y}` : yank until end of paragraph
-
-2. Paste:
-
-- `p` : paste after the cursor
-- `P` : paste before the cursor
-
-3. Delete:
-
-- `x` : delete a single character
-- `dd` : delete the whole current line
-- `2dd` : delete 2 lines (or use any number `n dd`)
-- `d$` : delete from cursor to end of line
-- `d^` : delete from cursor to begining of line
-- `dG` : delete from cursor to end of file
-- `dgg`:  delete from cursor to begining of file
-- `dw` : delete from cursor to end of word
-- `di"` : delete inside double quotes
-- `diw` : delete inner word (without spaces)
-- `dip` : delete inner paragraph (no newline)
-
-### Selection (visual mode)
-
-- `v` : start character-wise selection
-- `V` : start line-wise selection
-- `ctrl + v`  : start block-wise selection
-
-### Interactive training
-
-In this interactive tutorial, you will learn the different ways to use the `vim` command:
-
-[The Open vim Tutorial](https://www.openvim.com/)
-
-### Additional Flags and their Functionalities:
-
-|**Flags/Options**  |<center>**Description**</center>   |
+| Command | What it does |
 |:---|:---|
-|`-e`|Start in Ex mode (see [Ex-mode](http://vimdoc.sourceforge.net/htmldoc/intro.html#Ex-mode))|
-|`-R`|Start in read-only mode|
-|`-R`|Start in read-only mode|
-|`-g`|Start the [GUI](http://vimdoc.sourceforge.net/htmldoc/gui.html#GUI)|
-|`-eg`|Start the GUI in Ex mode|
-|`-Z`|Like "vim", but in restricted mode|
-|`-d`|Start in diff mode [diff-mode](http://vimdoc.sourceforge.net/htmldoc/diff.html#diff-mode)|
-|`-h`|Give usage (help) message and exit|
-|`+NUMBER`|Open a file and place the cursor on the line number specified by NUMBER|
+| `:w` | Saves the file |
+| `:q` | Quits. Fails if there are unsaved changes |
+| `:wq` or `:x` | Saves and quits |
+| `:q!` | Quits and throws away all unsaved changes |
 
-### Read more about vim: 
+If Vim shows `E37: No write since last change (add ! to override)`, you tried `:q` with unsaved changes. Use `:wq` to save or `:q!` to discard them.
 
-vim can not be learned in a single day, use in day-to-day tasks to get hands-on in vim editor.
+### 3. Start typing in different places
 
-To learn more about ```vim``` follow the given article:
+In Normal mode, these keys switch to Insert mode:
 
-[Article By Daniel Miessler](https://danielmiessler.com/study/vim/) 
+- `i`: before the cursor.
+- `a`: after the cursor.
+- `A`: at the end of the line.
+- `o`: on a new line below the current line.
+- `O`: on a new line above the current line.
 
+### 4. Move around the file
+
+Use these keys in Normal mode. The arrow keys also work.
+
+- `h`, `j`, `k`, `l`: left, down, up, right.
+- `w` and `b`: forward and back one word.
+- `0` and `$`: start and end of the line.
+- `gg` and `G`: first and last line of the file.
+- `:25` and `Enter`: go to line 25.
+
+### 5. Delete, copy and paste
+
+In Normal mode:
+
+- `x`: deletes the character under the cursor.
+- `dd`: deletes (cuts) the current line. `3dd` deletes three lines.
+- `dw`: deletes to the start of the next word.
+- `yy`: copies the current line. In Vim, copying is called "yanking".
+- `p`: pastes after the cursor, or below the current line for whole lines.
+- `u`: undoes the last change. `Ctrl+r` redoes it.
+
+### 6. Search and replace
+
+In Normal mode, type `/` and the text you are looking for, then press `Enter`:
+
+```text
+/error
+```
+
+Press `n` to go to the next match and `N` to go to the previous one. To replace every `http` with `https` in the whole file, type:
+
+```text
+:%s/http/https/g
+```
+
+### 7. Open a file at a specific line
+
+```bash
+vim +42 script.sh
+```
+
+This is useful when an error message tells you the line number.
+
+### 8. Edit a system file
+
+```bash
+sudo vim /etc/hosts
+```
+
+Files in `/etc` belong to root. Without `sudo`, Vim opens the file in read-only mode and you see `E45: 'readonly' option is set` when you try to save.
+
+## Tips and common mistakes
+
+- If you are lost, press `Esc` two times. This always brings you back to Normal mode. Then type `:q!` and press `Enter` to quit without saving.
+- Vim commands are case sensitive. `o` and `O` do different things.
+- If you open a file and see a message about a swap file (`.swp`), Vim was probably closed without saving, or the file is open in another window. Press `R` to recover the changes, or `E` to edit the file anyway.
+- On a minimal system, only `vi` may be installed. The basic keys in this chapter work the same in `vi`.
+- Some programs, such as `crontab -e` and `git commit`, open Vim by default. Now you know how to save (`:wq`) and quit (`:q!`).
+
+## Try it yourself
+
+1. Run `vimtutor`. It is a 30-minute lesson that comes with Vim and teaches the basics step by step.
+2. Run `vim practice.txt`, type two lines in Insert mode, and save with `:wq`.
+3. Open the file again, delete the first line with `dd`, undo it with `u`, and quit with `:q!`.
+
+## Going further
+
+- Put your settings in `~/.vimrc`. For example, `set number` shows line numbers and `syntax on` turns on colors.
+- `:set paste` before you paste text from outside Vim keeps the indentation correct in older versions.
+- `:help` opens the built-in manual. Type `:q` to close it.
+- [vim.org](https://www.vim.org/) is the official Vim website, with documentation and downloads.
+
+## Related commands
+
+- `nano`: a simpler terminal editor that shows its shortcuts on the screen.
+- `vimtutor`: starts the interactive Vim lesson.
+- `vimdiff`: compares files side by side, the same as `vim -d`.
+- `less`: shows a file one screen at a time without editing it.
