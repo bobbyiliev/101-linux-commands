@@ -1,414 +1,183 @@
 # The `ufw` command
 
-UFW (Uncomplicated Firewall) is a user-friendly command-line frontend for managing iptables firewall rules on Ubuntu and other Debian-based systems. It provides a simple way to configure firewall rules without dealing with complex iptables syntax.
+The `ufw` command manages a firewall on Linux with short, readable rules such as `ufw allow 22/tcp`.
+
+## What it does
+
+UFW means Uncomplicated Firewall. It is the default firewall tool on Ubuntu. It creates the `iptables` (or nftables) rules for you, so you do not need to learn their longer syntax.
+
+A firewall decides which network traffic may reach your computer. With `ufw`, you set a default policy (for example "block all incoming traffic") and then add rules for the services you want to allow, such as SSH or a web server. Rules are kept after a restart.
+
+`ufw` is installed on Ubuntu but turned off (inactive) by default. On Debian, install it with `sudo apt install ufw`. Fedora and RHEL use `firewalld` and the `firewall-cmd` tool instead. All `ufw` commands that change or show the firewall need `sudo`.
 
 ## Syntax
 
-```
-ufw [options] command [parameters]
+```bash
+sudo ufw [--dry-run] COMMAND [ARGUMENTS]
 ```
 
-## Installation
+- `COMMAND` is what you want to do, such as `enable`, `allow`, `deny` or `status`.
+- `ARGUMENTS` describe the rule. The short form is `PORT[/PROTOCOL]`, for example `80/tcp`. The long form is `from ADDRESS to any port PORT`.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `enable` | | Turns the firewall on and starts it at every boot |
+| `disable` | | Turns the firewall off |
+| `status` | | Shows whether the firewall is active and lists the rules. Add `verbose` or `numbered` for more detail |
+| `allow RULE` | | Adds a rule that allows matching traffic |
+| `deny RULE` | | Adds a rule that blocks matching traffic without an answer |
+| `reject RULE` | | Adds a rule that blocks matching traffic and sends an error back |
+| `limit RULE` | | Allows traffic but blocks an address that opens 6 or more connections in 30 seconds |
+| `delete RULE` | | Deletes a rule, by repeating it or by its number |
+| `insert NUM RULE` | | Adds a rule at position `NUM` instead of at the end |
+| `default POLICY DIRECTION` | | Sets the default policy (`allow`, `deny` or `reject`) for `incoming`, `outgoing` or `routed` traffic |
+| `reset` | | Turns the firewall off and deletes all rules |
+| | `--dry-run` | Shows what would change without changing anything |
+
+## Examples
+
+### 1. Check the status
 
 ```bash
-# Ubuntu/Debian
-sudo apt update && sudo apt install ufw
-
-# Check if UFW is installed
-which ufw
-```
-
-## Basic Commands
-
-### Enable/Disable UFW
-
-```bash
-# Enable UFW
-sudo ufw enable
-
-# Disable UFW
-sudo ufw disable
-
-# Check UFW status
-sudo ufw status
-sudo ufw status verbose
-sudo ufw status numbered
-```
-
-## Basic Rules
-
-### Allow/Deny Traffic
-
-1. **Allow specific ports**
-
-```bash
-# Allow SSH (port 22)
-sudo ufw allow 22
-sudo ufw allow ssh
-
-# Allow HTTP (port 80)
-sudo ufw allow 80
-sudo ufw allow http
-
-# Allow HTTPS (port 443)
-sudo ufw allow 443
-sudo ufw allow https
-
-# Allow custom port
-sudo ufw allow 8080
-```
-
-2. **Deny specific ports**
-
-```bash
-# Deny port 80
-sudo ufw deny 80
-
-# Deny SSH from specific IP
-sudo ufw deny from 192.168.1.100 to any port 22
-```
-
-3. **Allow/Deny by service name**
-
-```bash
-# Allow common services
-sudo ufw allow ssh
-sudo ufw allow http
-sudo ufw allow https
-sudo ufw allow ftp
-sudo ufw allow smtp
-```
-
-## Advanced Rules
-
-### Port Ranges
-
-```bash
-# Allow port range
-sudo ufw allow 1000:2000/tcp
-sudo ufw allow 1000:2000/udp
-
-# Allow specific protocol
-sudo ufw allow 53/udp  # DNS
-sudo ufw allow 53/tcp  # DNS over TCP
-```
-
-### IP Address Rules
-
-1. **Allow/Deny specific IP addresses**
-
-```bash
-# Allow from specific IP
-sudo ufw allow from 192.168.1.100
-
-# Deny from specific IP
-sudo ufw deny from 192.168.1.50
-
-# Allow subnet
-sudo ufw allow from 192.168.1.0/24
-```
-
-2. **Allow IP to specific port**
-
-```bash
-# Allow specific IP to SSH
-sudo ufw allow from 192.168.1.100 to any port 22
-
-# Allow subnet to web server
-sudo ufw allow from 10.0.0.0/8 to any port 80
-```
-
-### Interface-specific Rules
-
-```bash
-# Allow on specific interface
-sudo ufw allow in on eth0 to any port 80
-
-# Allow out on specific interface
-sudo ufw allow out on eth1 to any port 443
-```
-
-## Rule Management
-
-### List Rules
-
-```bash
-# Show status and rules
-sudo ufw status
-
-# Show numbered rules
-sudo ufw status numbered
-
-# Show verbose status
 sudo ufw status verbose
 ```
 
-### Delete Rules
+Example output:
 
-```bash
-# Delete by rule number
-sudo ufw delete 3
-
-# Delete by specifying the rule
-sudo ufw delete allow 80
-sudo ufw delete allow from 192.168.1.100
+```text
+Status: inactive
 ```
 
-### Insert Rules
+After you turn the firewall on, the output also shows the default policies and the rules:
 
-```bash
-# Insert rule at specific position
-sudo ufw insert 1 allow from 192.168.1.0/24
+```text
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), deny (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere
+22/tcp (v6)                ALLOW IN    Anywhere (v6)
 ```
 
-## Default Policies
+### 2. Allow SSH, then turn on the firewall
+
+On a remote server, always allow SSH before you turn on the firewall. Otherwise the firewall blocks your own connection.
 
 ```bash
-# Set default policies
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-sudo ufw default deny forward
-
-# Check current defaults
-sudo ufw status verbose
-```
-
-## Application Profiles
-
-### List Available Profiles
-
-```bash
-# List application profiles
-sudo ufw app list
-
-# Show profile info
-sudo ufw app info OpenSSH
-sudo ufw app info "Apache Full"
-```
-
-### Use Application Profiles
-
-```bash
-# Allow application
-sudo ufw allow OpenSSH
-sudo ufw allow "Apache Full"
-sudo ufw allow "Nginx Full"
-
-# Common application profiles
-sudo ufw allow "OpenSSH"
-sudo ufw allow "Apache"
-sudo ufw allow "Apache Secure"
-sudo ufw allow "Nginx HTTP"
-sudo ufw allow "Nginx HTTPS"
-sudo ufw allow "Nginx Full"
-```
-
-## Logging
-
-```bash
-# Enable logging
-sudo ufw logging on
-
-# Set log level
-sudo ufw logging low
-sudo ufw logging medium
-sudo ufw logging high
-
-# Disable logging
-sudo ufw logging off
-
-# View logs
-sudo tail -f /var/log/ufw.log
-```
-
-## Reset and Reload
-
-```bash
-# Reset all rules to default
-sudo ufw --force reset
-
-# Reload UFW
-sudo ufw reload
-```
-
-## Common Use Cases
-
-### 1. Basic Web Server Setup
-
-```bash
-# Allow SSH, HTTP, and HTTPS
-sudo ufw allow ssh
-sudo ufw allow http
-sudo ufw allow https
+sudo ufw allow 22/tcp
 sudo ufw enable
 ```
 
-### 2. Database Server (MySQL)
+Example output:
 
-```bash
-# Allow MySQL only from application servers
-sudo ufw allow from 192.168.1.10 to any port 3306
-sudo ufw allow from 192.168.1.11 to any port 3306
+```text
+Rules updated
+Rules updated (v6)
+Command may disrupt existing ssh connections. Proceed with operation (y|n)? y
+Firewall is active and enabled on system startup
 ```
 
-### 3. Development Server
+By default, `ufw` blocks all incoming traffic and allows all outgoing traffic, so only SSH can now reach the server. If your SSH server uses another port, allow that port instead. You can also use the service name with `sudo ufw allow ssh` or, on Ubuntu, the profile name with `sudo ufw allow OpenSSH`.
+
+### 3. Allow a web server
 
 ```bash
-# Allow common development ports
-sudo ufw allow 3000  # Node.js
-sudo ufw allow 8000  # Django
-sudo ufw allow 5000  # Flask
-sudo ufw allow 4200  # Angular
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
 ```
 
-### 4. Mail Server
+`ufw` adds each rule for IPv4 and IPv6.
+
+### 4. Allow a port only from one network
 
 ```bash
-# Allow mail server ports
-sudo ufw allow smtp      # Port 25
-sudo ufw allow 587/tcp   # SMTP submission
-sudo ufw allow 993/tcp   # IMAPS
-sudo ufw allow 995/tcp   # POP3S
+sudo ufw allow from 192.168.1.0/24 to any port 3306
 ```
 
-### 5. DNS Server
+This lets computers on your local network reach a MySQL database on port 3306, and blocks everyone else.
+
+### 5. Block one IP address
 
 ```bash
-# Allow DNS traffic
-sudo ufw allow 53/tcp
-sudo ufw allow 53/udp
+sudo ufw insert 1 deny from 203.0.113.45
 ```
 
-## Security Best Practices
+`insert 1` puts the rule at the top. `ufw` uses the first rule that matches, so a `deny` rule added at the end has no effect on ports that an earlier rule already allows.
 
-### 1. Principle of Least Privilege
-
-```bash
-# Start with deny all
-sudo ufw default deny incoming
-sudo ufw default allow outgoing
-
-# Only allow what's needed
-sudo ufw allow ssh
-sudo ufw allow from 192.168.1.0/24 to any port 80
-```
-
-### 2. Limit SSH Access
-
-```bash
-# Limit SSH attempts (6 attempts in 30 seconds)
-sudo ufw limit ssh
-
-# Allow SSH only from specific networks
-sudo ufw allow from 192.168.1.0/24 to any port 22
-sudo ufw deny ssh
-```
-
-### 3. Monitor and Log
-
-```bash
-# Enable logging
-sudo ufw logging medium
-
-# Monitor logs
-sudo tail -f /var/log/ufw.log | grep DPT
-```
-
-## Troubleshooting
-
-### 1. Check Current Rules
+### 6. Delete a rule by its number
 
 ```bash
 sudo ufw status numbered
-sudo iptables -L -n
 ```
 
-### 2. Test Connections
+Example output:
+
+```text
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere
+[ 2] 80/tcp                     ALLOW IN    Anywhere
+[ 3] 3306                       ALLOW IN    192.168.1.0/24
+[ 4] 22/tcp (v6)                ALLOW IN    Anywhere (v6)
+[ 5] 80/tcp (v6)                ALLOW IN    Anywhere (v6)
+```
+
+Then delete the rule you want:
 
 ```bash
-# Test if port is accessible
-telnet your-server-ip 80
-nc -zv your-server-ip 22
+sudo ufw delete 2
 ```
 
-### 3. Debug UFW
+Example output:
+
+```text
+Deleting:
+ allow 80/tcp
+Proceed with operation (y|n)? y
+Rule deleted
+```
+
+The numbers change after each delete, so run `sudo ufw status numbered` again before you delete another rule. You can also delete a rule by repeating it: `sudo ufw delete allow 80/tcp`.
+
+### 7. Protect SSH from password guessing
 
 ```bash
-# Dry run (show what would happen)
-sudo ufw --dry-run allow 80
-
-# Check UFW version
-ufw --version
+sudo ufw limit 22/tcp
 ```
 
-## Advanced Configuration
+`limit` allows SSH but blocks an address for a while if it opens 6 or more connections within 30 seconds.
 
-### 1. Custom Rules File
+## Tips and common mistakes
 
-```bash
-# Edit UFW rules directly
-sudo vim /etc/ufw/user.rules
-sudo vim /etc/ufw/user6.rules
-```
+- A wrong rule on a remote server can lock you out of SSH, and you then need console access (for example from your hosting provider's web panel) to fix it. Always run `sudo ufw allow 22/tcp` (or your SSH port) before `sudo ufw enable`, and check it with `sudo ufw status` before you log out.
+- `sudo ufw reset` deletes all rules. When you turn the firewall on again, it blocks SSH unless you allow it first.
+- Rules are checked from top to bottom and the first match wins. Use `insert` for rules that must come before others.
+- Docker changes `iptables` rules on its own. Ports published by Docker containers can be reachable even when `ufw` should block them.
+- Do not use `ufw` and `firewalld` on the same system.
 
-### 2. Rate Limiting
+## Try it yourself
 
-```bash
-# Limit connections per IP
-sudo ufw limit ssh
-sudo ufw limit 80/tcp
-```
+1. Run `sudo ufw status verbose` and check whether the firewall is active.
+2. Run `sudo ufw --dry-run allow 8080/tcp` and read the rules it would add, without changing anything.
+3. On a test machine, allow port 8080, find it with `sudo ufw status numbered`, then delete it.
 
-### 3. Port Forwarding
+## Going further
 
-```bash
-# Enable IP forwarding
-echo 'net.ipv4.ip_forward=1' | sudo tee -a /etc/ufw/sysctl.conf
+- `sudo ufw app list` lists application profiles, such as `OpenSSH` or `Nginx Full`. Packages install these profiles in `/etc/ufw/applications.d/`. Use `sudo ufw app info "Nginx Full"` to see which ports a profile opens.
+- `sudo ufw allow 6000:6007/tcp` allows a range of ports. A range needs a protocol.
+- `sudo ufw logging medium` logs more traffic. Read the log in `/var/log/ufw.log` or with `sudo journalctl -k`.
+- `sudo ufw route allow ...` adds rules for traffic that passes through the computer, for example on a router.
 
-# Add NAT rules to /etc/ufw/before.rules
-```
+## Related commands
 
-## Integration with Services
-
-### 1. Docker Integration
-
-```bash
-# Allow Docker containers
-sudo ufw allow from 172.17.0.0/16
-
-# Block Docker bypass (in /etc/ufw/after.rules)
-```
-
-### 2. Fail2ban Integration
-
-```bash
-# UFW works with fail2ban
-sudo apt install fail2ban
-# Configure fail2ban to use UFW actions
-```
-
-## Important Notes
-
-- UFW is a frontend for iptables, not a replacement
-- Rules are processed in order (first match wins)
-- Default policies apply when no specific rule matches
-- UFW doesn't interfere with existing iptables rules by default
-- Always test rules before enabling in production
-- Keep SSH access rule before enabling UFW remotely
-
-## Quick Reference
-
-```bash
-# Essential commands
-sudo ufw enable                    # Enable firewall
-sudo ufw status                    # Check status
-sudo ufw allow 22                  # Allow SSH
-sudo ufw allow from 192.168.1.0/24 # Allow subnet
-sudo ufw delete 3                  # Delete rule #3
-sudo ufw reset                     # Reset all rules
-sudo ufw reload                    # Reload configuration
-```
-
-UFW provides an excellent balance between simplicity and functionality, making it ideal for system administrators who need effective firewall management without iptables complexity.
-
-For more details, check the manual: `man ufw`
+- `iptables`: the lower-level tool for the same firewall rules.
+- `firewall-cmd`: the firewall tool on Fedora and RHEL.
+- `ss`: shows which ports are open on your computer.
+- `nc`: tests whether a port can be reached.

@@ -1,86 +1,174 @@
 # The `ssh` command
 
-The `ssh` command in Linux stands for "Secure Shell". It is a protocol used to securely connect to a remote server/system. ssh is more secure in the sense that it transfers the data in encrypted form between the host and the client. ssh runs at TCP/IP port 22.
+The `ssh` command opens a secure, encrypted connection to a remote computer so you can run commands on it.
 
-### Examples:
+## What it does
 
-1. Use a Different Port Number for SSH Connection: 	
+`ssh` means Secure Shell. It connects you to another computer over the network and gives you a terminal on it, as if you were sitting in front of it. All data, including your password, is encrypted, so other people on the network cannot read it. This is the standard way to manage Linux servers.
 
-```
-ssh test.server.com -p 3322
-```
+The remote computer must run an SSH server (usually `sshd`, from the `openssh-server` package). By default, it listens on TCP port 22. You log in with a password or, more safely, with an SSH key (a pair of files: a private key that stays on your computer and a public key that you put on the server).
 
-2. -i ssh to remote server using a private key?
+If you leave out the user name, `ssh` uses the same user name you have on your own computer. When you are done, type `exit` or press `Ctrl+D` to close the connection.
 
-```
-ssh -i private.key user_name@host
-```
+## Syntax
 
-3. -l ssh specifying a different username
-
-```
-ssh -l alternative-username sample.ssh.com
+```bash
+ssh [OPTIONS] [USER@]HOST [COMMAND]
 ```
 
-### Syntax:
+- `USER` is the user name on the remote computer.
+- `HOST` is the host name or IP address of the remote computer.
+- `COMMAND` is optional. If you give it, `ssh` runs only this command on the remote computer, prints the output and closes the connection.
 
-```
-ssh user_name@host(IP/Domain_Name)
-```
-```
-ssh -i private.key user_name@host
-```
-```
-ssh sample.ssh.com  ls /tmp/doc
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-p PORT` | | Connects to `PORT` instead of port 22 |
+| `-i FILE` | | Uses the private key in `FILE` to log in |
+| `-l USER` | | Logs in as `USER`, the same as `USER@HOST` |
+| `-v` | | Shows debug messages. Use `-vv` or `-vvv` for more detail |
+| `-J HOST` | | Connects through a jump host (a server in the middle) |
+| `-L LOCAL:HOST:PORT` | | Forwards a port on your computer to `HOST:PORT` through the server |
+| `-N` | | Does not run a command. Use it with `-L` when you only need the port forward |
+| `-t` | | Forces a terminal, needed for interactive programs such as `top` in `COMMAND` |
+| `-C` | | Compresses the data, which can help on slow connections |
+| `-X` | | Lets you run graphical programs from the server on your screen (X11 forwarding) |
+| `-o OPTION` | | Sets an option from the SSH configuration file, for example `-o ConnectTimeout=5` |
+| `-V` | | Shows the version and exits |
+
+## Examples
+
+### 1. Connect to a server
+
+```bash
+ssh alex@203.0.113.10
 ```
 
+The first time you connect to a server, `ssh` asks you to confirm its identity:
 
-### Additional Flags and their Functionalities:
+```text
+The authenticity of host '203.0.113.10 (203.0.113.10)' can't be established.
+ED25519 key fingerprint is SHA256:4f2yR3vKk1q0x7cZtB9mG8w1hN5pLsQe2dUa6jYxVbE.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '203.0.113.10' (ED25519) to the list of known hosts.
+alex@203.0.113.10's password:
+```
 
-|**Flag**   |**Description**   |
-|:---|:---|
-|`-1`|Forces ssh to use protocol SSH-1 only.|
-|`-2`|Forces ssh to use protocol SSH-2 only.|
-|`-4`|Allows IPv4 addresses only.|
-|`-A`|Authentication agent connection forwarding is enabled..|
-|`-a`|Authentication agent connection forwarding is disabled.|
-|`-B bind_interface`|Bind to the address of bind_interface before attempting to connect to the destination host.  This is only useful on systems with more than one address.|
-|`-b bind_address`|Use bind_address on the local machine as the source address of the connection.  Only useful on systems with more than one address.
-|`-C`|Compresses all data (including stdin, stdout, stderr, and data for forwarded X11 and TCP connections) for a faster transfer of data.|
-|`-c cipher_spec`|Selects the cipher specification for encrypting the session.|
-|`-D [bind_address:]port`|Dynamic application-level port forwarding. This allocates a socket to listen to port on the local side. When a connection is made to this port, the connection is forwarded over the secure channel, and the application protocol is then used to determine where to connect to from the remote machine.|
-|`-E log_file`|Append debug logs instead of standard error.|
-|`-e escape_char`|Sets the escape character for sessions with a pty (default: ‘~’).  The escape character is only recognized at the beginning of a line.  The escape character followed by a dot (‘.’) closes the connection; followed by control-Z suspends the connection; and followed by itself sends the escape character once.  Setting the character to “none” disables any escapes and makes the session fully transparent.|
-|`-F configfile`|Specifies a per-user configuration file. The default for the per-user configuration file is ~/.ssh/config.|
-|`-f`|Requests ssh to go to background just before command execution.|
-|`-G`|Causes ssh to print its configuration after evaluating Host and Match blocks and exit.|
-|`-g`|Allows remote hosts to connect to local forwarded ports.|
-|`-I pkcs11`|Specify the PKCS#11 shared library ssh should use to communicate with a PKCS#11 token providing keys.|
-|`-i identity_file`|A file from which the identity key (private key) for public key authentication is read.|
-|`-J [user@]host[:port]`|Connect to the target host by first making a ssh connection to the pjump host[(/iam/jump-host) and then establishing a TCP forwarding to the ultimate destination from there.|
-|`-K`|Enables GSSAPI-based authentication and forwarding (delegation) of GSSAPI credentials to the server.|
-|`-k`|Disables forwarding (delegation) of GSSAPI credentials to the server.|
-|`-L [bind_address:]port:host:hostport`, `-L [bind_address:]port:remote_socket`, `-L local_socket:host:hostport`, `-L local_socket:remote_socket`|Specifies that connections to the given TCP port or Unix socket on the local (client) host are to be forwarded to the given host and port, or Unix socket, on the remote side.  This works by allocating a socket to listen to either a TCP port on the local side, optionally bound to the specified bind_address, or to a Unix socket.  Whenever a connection is made to the local port or socket, the connection is forwarded over the secure channel, and a connection is made to either host port hostport, or the Unix socket remote_socket, from the remote machine.|
-|`-l login_name`|Specifies the user to log in as on the remote machine.|
-|`-M`|Places the ssh client into “master” mode for connection sharing.  Multiple -M options places ssh into “master” mode but with confirmation required using ssh-askpass before each operation that changes the multiplexing state (e.g. opening a new session).|
-|`-m mac_spec`|A comma-separated list of MAC (message authentication code) algorithms, specified in order of preference.|
-|`-N`|Do not execute a remote command.  This is useful for just forwarding ports.|
-|`-n`|Prevents reading from stdin.|
-|`-O ctl_cmd`|Control an active connection multiplexing master process.  When the -O option is specified, the ctl_cmd argument is interpreted and passed to the master process.  Valid commands are: “check” (check that the master process is running), “forward” (request forwardings without command execution), “cancel” (cancel forwardings), “exit” (request the master to exit), and “stop” (request the master to stop accepting further multiplexing requests).|
-|`-o`|Can be used to give options in the format used in the configuration file.  This is useful for specifying options for which there is no separate command-line flag.|
-|`-p`, `--port PORT`|Port to connect to on the remote host.|
-|`-Q query_option`|Queries ssh for the algorithms supported for the specified version 2.  The available features are: cipher (supported symmetric ciphers), cipher-auth (supported symmetric ciphers that support authenticated encryption), help (supported query terms for use with the -Q flag), mac (supported message integrity codes), kex (key exchange algorithms), kex-gss (GSSAPI key exchange algorithms), key (keytypes), key-cert (certificate key types), key-plain (non-certificate key types), key-sig (all keytypes and signature algorithms), protocol-version (supported SSH protocol versions), and sig (supported signature algorithms).  Alternatively, any keyword from ssh_config(5) or sshd_config(5) thattakes an algorithm list may be used as an alias for the corresponding query_option.|
-|`-q`| Qiet mode. Causes most warning and diagnostic messages to be suppressed.|
-|`-R [bind_address:]port:host:hostport, -R [bind_address:]port:local_socket, -R remote_socket:host:hostport, -R remote_socket:local_socket, -R [bind_address:]port`|Specifies that connections to the given TCP port or Unix socket on the remote (server) host are to be forwarded to the local side.|
-|`-S ctl_path`|Specifies the location of a control socket for connection sharing, or the string “none” to disable connection sharing.|
-|`-s`|May be used to request invocation of a subsystem on the remote system.  Subsystems facilitate the use of SSH as a secure transport for other applications (e.g. sftp(1)).  The subsystem is specified as the remote command.|
-|`-T`| Disable pseudo-terminal allocation.|
-|`-t`|Force pseudo-terminal allocation.  This can be used to execute arbitrary screen-based programs on a remote machine, which can be very useful, e.g. when implementing menu services.  Multiple -t options force tty allocation, even if ssh has no local tty.
-|`-V`|Display the version number.|
-|`-v`|Verbose mode. It echoes everything it is doing while establishing a connection. It is very useful in the debugging of connection failures.|
-|`-W host:port`|Requests that standard input and output on the client be forwarded to host on port over the secure channel.  Implies -N, -T, ExitOnForwardFailure and ClearAllForwardings, though these can be overridden in the configuration file or using -o command line options.|
-|`-w local_tun[remote_tun]`|Requests tunnel device forwarding with the specified tun devices between the client (local_tun) and the server (remote_tun).	The devices may be specified by numerical ID or the keyword “any”, which uses the next available tunnel device.  If remote_tun is not specified, it defaults to “any”.	If the Tunnel directive is unset, it will be set to the default tunnel mode, which is “point-to-point”.  If a different Tunnel forwarding mode it desired, then it should be specified before -w.|
-|`-X`|Enables X11 forwarding (GUI Forwarding).|
-|`-x`|Disables X11 forwarding (GUI Forwarding).|
-|`-Y`|Enables trusted X11 Forwarding.|
-|`-y`|Send log information using the syslog system module.  By default this information is sent to stderr.|
+Type `yes`, then your password. `ssh` saves the server's key in `~/.ssh/known_hosts` and checks it on every later connection.
+
+### 2. Connect to another port
+
+```bash
+ssh -p 2222 alex@server.example.com
+```
+
+Use this when the SSH server does not listen on the default port 22.
+
+### 3. Run one command on the server
+
+```bash
+ssh alex@server.example.com 'df -h /'
+```
+
+Example output:
+
+```text
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        25G  6.1G   19G  25% /
+```
+
+`ssh` runs the command, prints the output and closes the connection. Put the command in quotes so your local shell does not change it first.
+
+### 4. Log in with an SSH key
+
+First, create a key pair on your own computer:
+
+```bash
+ssh-keygen -t ed25519
+```
+
+Then copy the public key to the server:
+
+```bash
+ssh-copy-id alex@server.example.com
+```
+
+From now on, `ssh alex@server.example.com` logs you in with the key. If your key is not in the default place (`~/.ssh/id_ed25519`), tell `ssh` where it is:
+
+```bash
+ssh -i ~/.ssh/work_key alex@server.example.com
+```
+
+### 5. Find out why a connection fails
+
+```bash
+ssh -v alex@server.example.com
+```
+
+Example output:
+
+```text
+debug1: Connecting to server.example.com [203.0.113.10] port 22.
+debug1: Connection established.
+debug1: Authenticating to server.example.com:22 as 'alex'
+debug1: Authentications that can continue: publickey,password
+debug1: Offering public key: /home/alex/.ssh/id_ed25519 ED25519 SHA256:...
+```
+
+The debug lines show each step: the connection, the server key check and which keys and login methods are tried.
+
+### 6. Reach a service on the server through a tunnel
+
+```bash
+ssh -N -L 8080:localhost:80 alex@server.example.com
+```
+
+While this runs, open `http://localhost:8080` on your computer to reach the web server on port 80 of the remote server. The traffic goes through the encrypted SSH connection. Press `Ctrl+C` to stop the tunnel.
+
+### 7. Connect through a jump host
+
+```bash
+ssh -J alex@bastion.example.com alex@10.0.0.5
+```
+
+`ssh` first connects to `bastion.example.com` and from there to the private address `10.0.0.5`. Companies often use a jump host (also called a bastion) to protect servers that are not on the internet.
+
+## Tips and common mistakes
+
+- If you see `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`, the server's key is different from the one you saved. This happens after a server is reinstalled, but it can also mean someone is intercepting your connection. If you know the server was reinstalled, remove the old key with `ssh-keygen -R HOST` and connect again.
+- `Permission denied (publickey)` means the server accepts only keys and did not accept yours. Check the user name and the key, and use `-v` to see which key was offered.
+- Your private key must only be readable by you. If the permissions are too open, `ssh` refuses to use it. Fix it with `chmod 600 ~/.ssh/id_ed25519`.
+- Never share your private key. Only the `.pub` file is safe to give to others.
+- `ssh` uses a small `-p` for the port. `scp` uses a capital `-P`.
+
+## Try it yourself
+
+1. Run `ssh -V` to see which version of OpenSSH you have.
+2. Run `ssh-keygen -t ed25519` and look at the two new files in `~/.ssh` with `ls -l ~/.ssh`.
+3. If the SSH server runs on your own computer, run `ssh localhost 'hostname; whoami'`.
+
+## Going further
+
+- Save settings for servers you use often in `~/.ssh/config`. After that, `ssh web` is enough:
+
+  ```text
+  Host web
+      HostName server.example.com
+      User alex
+      Port 2222
+      IdentityFile ~/.ssh/work_key
+  ```
+
+- `ssh -D 1080 HOST` starts a SOCKS proxy, so a browser can send its traffic through the server.
+- `ssh -R 9000:localhost:3000 HOST` does the opposite of `-L`. It makes a port on your computer reachable from the server.
+- Type `~.` at the start of a line to close a connection that no longer responds.
+
+## Related commands
+
+- `scp`: copies files between computers over SSH.
+- `rsync`: copies and syncs files over SSH, sending only the changes.
+- `ssh-keygen`: creates and manages SSH keys.
+- `ssh-copy-id`: copies your public key to a server.
+- `sftp`: transfers files over SSH with an interactive prompt.

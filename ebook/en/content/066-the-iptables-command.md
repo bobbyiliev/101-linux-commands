@@ -1,436 +1,178 @@
 # The `iptables` command
 
-The `iptables` command is a powerful firewall administration tool for Linux systems. It allows you to configure the Linux kernel firewall (netfilter) by setting up, maintaining, and inspecting the tables of IP packet filter rules.
+The `iptables` command shows and changes the firewall rules of the Linux kernel, which decide which network packets are allowed, blocked or changed.
+
+## What it does
+
+The Linux kernel has a built-in firewall called netfilter. `iptables` is the classic tool to manage its rules. Each rule says which packets it matches (for example "TCP packets to port 22") and what to do with them (for example "accept").
+
+Rules are grouped in chains. The three chains you use most are in the default `filter` table:
+
+- `INPUT`: packets that come in to your computer.
+- `OUTPUT`: packets that your computer sends out.
+- `FORWARD`: packets that pass through your computer to another one (for example on a router).
+
+The kernel checks the rules of a chain from top to bottom. The first rule that matches decides what happens, so the order of the rules matters. If no rule matches, the chain's default policy decides. The most common actions (targets) are `ACCEPT` (let the packet through), `DROP` (throw it away without an answer) and `REJECT` (throw it away and send an error back).
+
+All `iptables` commands need root rights. Rules you add are active right away but are lost after a restart unless you save them. On current systems, `iptables` uses the newer nftables system in the background (`iptables -V` shows `nf_tables`). For everyday use, simpler tools such as `ufw` (Ubuntu) and `firewall-cmd` (Fedora and RHEL) manage these rules for you.
 
 ## Syntax
 
+```bash
+sudo iptables [-t TABLE] COMMAND CHAIN [MATCHES] [-j TARGET]
 ```
-iptables [options] [chain] [rule-specification] [target]
-```
 
-## Basic Concepts
+- `TABLE` is the rule table. The default is `filter`. Others are `nat` (address translation) and `mangle` (changing packets).
+- `COMMAND` is what to do, for example `-A` to add a rule or `-L` to list rules.
+- `CHAIN` is the chain, such as `INPUT`.
+- `MATCHES` describe the packets, for example `-p tcp --dport 22`.
+- `TARGET` is the action, such as `ACCEPT`, `DROP` or `REJECT`.
 
-### Tables
-- **filter**: Default table for packet filtering (INPUT, OUTPUT, FORWARD)
-- **nat**: Network Address Translation (PREROUTING, POSTROUTING, OUTPUT)
-- **mangle**: Packet alteration (PREROUTING, POSTROUTING, INPUT, OUTPUT, FORWARD)
-- **raw**: Connection tracking exemption (PREROUTING, OUTPUT)
+## Common options
 
-### Chains
-- **INPUT**: Incoming packets to local system
-- **OUTPUT**: Outgoing packets from local system
-- **FORWARD**: Packets routed through the system
-- **PREROUTING**: Packets before routing decision
-- **POSTROUTING**: Packets after routing decision
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-L [CHAIN]` | `--list` | Lists the rules |
+| `-S [CHAIN]` | `--list-rules` | Lists the rules as the commands that create them |
+| `-A CHAIN` | `--append` | Adds a rule at the end of the chain |
+| `-I CHAIN [NUM]` | `--insert` | Inserts a rule at position `NUM` (default is 1, the top) |
+| `-D CHAIN RULE` | `--delete` | Deletes a rule, by its number or by repeating the rule |
+| `-P CHAIN TARGET` | `--policy` | Sets the default policy of a chain |
+| `-F [CHAIN]` | `--flush` | Deletes all rules in a chain, or in all chains |
+| `-p PROTOCOL` | `--protocol` | Matches a protocol, such as `tcp`, `udp` or `icmp` |
+| `--dport PORT` | | Matches a destination port. Use it after `-p tcp` or `-p udp` |
+| `-s ADDRESS` | `--source` | Matches the source address, such as `203.0.113.45` or `10.0.0.0/8` |
+| `-i INTERFACE` | `--in-interface` | Matches the interface the packet comes in on |
+| `-j TARGET` | `--jump` | Sets the action for matching packets |
 
-### Targets
-- **ACCEPT**: Allow the packet
-- **DROP**: Silently discard the packet
-- **REJECT**: Discard and send error message
-- **LOG**: Log the packet and continue processing
-- **DNAT**: Destination NAT
-- **SNAT**: Source NAT
-- **MASQUERADE**: Dynamic source NAT
+When you list rules, add `-n` (show numbers, not names), `-v` (show counters and interfaces) and `--line-numbers` (show the position of each rule).
 
-## Basic Commands
+## Examples
 
-### Listing Rules
+### 1. List the current rules
 
 ```bash
-# List all rules
-sudo iptables -L
-
-# List rules with line numbers
-sudo iptables -L --line-numbers
-
-# List rules in specific table
-sudo iptables -t nat -L
-sudo iptables -t mangle -L
-
-# Show packet and byte counters
-sudo iptables -L -v
-
-# Show rules in iptables-save format
-sudo iptables -S
+sudo iptables -L -n -v --line-numbers
 ```
 
-### Basic Rule Operations
+Example output:
+
+```text
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+num   pkts bytes target     prot opt in     out     source               destination
+```
+
+This system has no rules, and every chain has the policy `ACCEPT`, so all traffic is allowed.
+
+### 2. Allow SSH first
+
+If you work on a remote server, always allow SSH before you add any rule that blocks traffic:
 
 ```bash
-# Add rule to end of chain
 sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
-
-# Insert rule at specific position
-sudo iptables -I INPUT 1 -p tcp --dport 80 -j ACCEPT
-
-# Delete specific rule
-sudo iptables -D INPUT -p tcp --dport 22 -j ACCEPT
-
-# Delete rule by line number
-sudo iptables -D INPUT 3
-
-# Replace rule at specific position
-sudo iptables -R INPUT 1 -p tcp --dport 443 -j ACCEPT
 ```
 
-## Common Rule Examples
+If your SSH server uses another port, use that port number instead of `22`.
 
-### 1. Allow/Block Specific Ports
-
-```bash
-# Allow SSH (port 22)
-sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
-
-# Allow HTTP (port 80)
-sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
-
-# Allow HTTPS (port 443)
-sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
-
-# Block specific port
-sudo iptables -A INPUT -p tcp --dport 8080 -j DROP
-```
-
-### 2. Allow/Block by IP Address
+### 3. Allow local and reply traffic
 
 ```bash
-# Allow specific IP
-sudo iptables -A INPUT -s 192.168.1.100 -j ACCEPT
-
-# Block specific IP
-sudo iptables -A INPUT -s 192.168.1.50 -j DROP
-
-# Allow subnet
-sudo iptables -A INPUT -s 192.168.1.0/24 -j ACCEPT
-
-# Block IP range
-sudo iptables -A INPUT -m iprange --src-range 192.168.1.100-192.168.1.200 -j DROP
-```
-
-### 3. Allow/Block by Interface
-
-```bash
-# Allow traffic on loopback
 sudo iptables -A INPUT -i lo -j ACCEPT
-
-# Allow on specific interface
-sudo iptables -A INPUT -i eth0 -p tcp --dport 80 -j ACCEPT
-
-# Block on specific interface
-sudo iptables -A INPUT -i eth1 -j DROP
+sudo iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 ```
 
-## Advanced Rules
+The first rule allows traffic on the loopback interface (`lo`), which programs on your computer use to talk to each other. The second rule allows answers to connections that your computer started, for example the replies from a website you open.
 
-### 1. Stateful Connections
-
-```bash
-# Allow established and related connections
-sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Allow new connections on specific ports
-sudo iptables -A INPUT -m state --state NEW -p tcp --dport 22 -j ACCEPT
-```
-
-### 2. Rate Limiting
+### 4. Allow a web server
 
 ```bash
-# Limit SSH connections (6 per minute)
-sudo iptables -A INPUT -p tcp --dport 22 -m limit --limit 6/min -j ACCEPT
-
-# Limit ping requests
-sudo iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/sec -j ACCEPT
-```
-
-### 3. Time-based Rules
-
-```bash
-# Allow access during business hours
-sudo iptables -A INPUT -p tcp --dport 80 -m time --timestart 09:00 --timestop 17:00 -j ACCEPT
-
-# Allow access on weekdays
-sudo iptables -A INPUT -p tcp --dport 22 -m time --weekdays Mon,Tue,Wed,Thu,Fri -j ACCEPT
-```
-
-### 4. Multiport Rules
-
-```bash
-# Allow multiple ports
-sudo iptables -A INPUT -p tcp -m multiport --dports 22,80,443 -j ACCEPT
-
-# Block multiple ports
-sudo iptables -A INPUT -p tcp -m multiport --dports 135,445,1433 -j DROP
-```
-
-## NAT Configuration
-
-### 1. Source NAT (SNAT)
-
-```bash
-# Static SNAT
-sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j SNAT --to-source 203.0.113.1
-
-# Dynamic SNAT (Masquerading)
-sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
-```
-
-### 2. Destination NAT (DNAT)
-
-```bash
-# Port forwarding
-sudo iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80
-
-# Forward to different IP
-sudo iptables -t nat -A PREROUTING -d 203.0.113.1 -j DNAT --to-destination 192.168.1.100
-```
-
-## Policy Configuration
-
-### Default Policies
-
-```bash
-# Set default policies
-sudo iptables -P INPUT DROP
-sudo iptables -P FORWARD DROP
-sudo iptables -P OUTPUT ACCEPT
-
-# View current policies
-sudo iptables -L | grep "policy"
-```
-
-### Chain Management
-
-```bash
-# Create custom chain
-sudo iptables -N CUSTOM_CHAIN
-
-# Delete custom chain (must be empty)
-sudo iptables -X CUSTOM_CHAIN
-
-# Flush specific chain
-sudo iptables -F INPUT
-
-# Flush all chains
-sudo iptables -F
-```
-
-## Logging
-
-```bash
-# Log dropped packets
-sudo iptables -A INPUT -j LOG --log-prefix "DROPPED: " --log-level 4
-
-# Log before dropping
-sudo iptables -A INPUT -p tcp --dport 23 -j LOG --log-prefix "TELNET_ATTEMPT: "
-sudo iptables -A INPUT -p tcp --dport 23 -j DROP
-
-# View logs
-sudo tail -f /var/log/syslog | grep "DROPPED:"
-```
-
-## Common Firewall Configurations
-
-### 1. Basic Desktop Firewall
-
-```bash
-#!/bin/bash
-# Clear existing rules
-sudo iptables -F
-sudo iptables -X
-sudo iptables -t nat -F
-sudo iptables -t nat -X
-
-# Default policies
-sudo iptables -P INPUT DROP
-sudo iptables -P FORWARD DROP
-sudo iptables -P OUTPUT ACCEPT
-
-# Allow loopback
-sudo iptables -A INPUT -i lo -j ACCEPT
-
-# Allow established connections
-sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Allow SSH
-sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
-
-# Allow ping
-sudo iptables -A INPUT -p icmp --icmp-type echo-request -j ACCEPT
-```
-
-### 2. Web Server Firewall
-
-```bash
-#!/bin/bash
-# Basic web server configuration
-sudo iptables -F
-
-# Default policies
-sudo iptables -P INPUT DROP
-sudo iptables -P FORWARD DROP
-sudo iptables -P OUTPUT ACCEPT
-
-# Allow loopback and established connections
-sudo iptables -A INPUT -i lo -j ACCEPT
-sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Allow SSH (limit attempts)
-sudo iptables -A INPUT -p tcp --dport 22 -m limit --limit 6/min -j ACCEPT
-
-# Allow HTTP/HTTPS
 sudo iptables -A INPUT -p tcp --dport 80 -j ACCEPT
 sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
-
-# Allow ping
-sudo iptables -A INPUT -p icmp --icmp-type echo-request -j ACCEPT
 ```
 
-### 3. Router/Gateway Configuration
+### 5. Block everything else
+
+Check that the SSH rule from example 2 is in the list, then set the default policy of `INPUT` to `DROP`:
 
 ```bash
-#!/bin/bash
-# Enable IP forwarding
-echo 1 > /proc/sys/net/ipv4/ip_forward
-
-# NAT for internal network
-sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE
-
-# Allow forwarding for established connections
-sudo iptables -A FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Allow forwarding from internal network
-sudo iptables -A FORWARD -s 192.168.1.0/24 -j ACCEPT
+sudo iptables -L INPUT -n --line-numbers
+sudo iptables -P INPUT DROP
 ```
 
-## Persistence
+Now incoming packets that match none of the rules are dropped. Run `sudo iptables -L -n -v` again to see the policy and the counters for each rule.
 
-### 1. Save/Restore Rules
+### 6. Block one IP address
 
 ```bash
-# Save current rules
-sudo iptables-save > /etc/iptables/rules.v4
+sudo iptables -I INPUT 1 -s 203.0.113.45 -j DROP
+```
 
-# Restore rules
-sudo iptables-restore < /etc/iptables/rules.v4
+`-I INPUT 1` puts the rule at the top of the chain. If you used `-A`, the rule would be at the end, and the earlier `ACCEPT` rules for ports 22, 80 and 443 would still let this address in.
 
-# Install persistence package (Ubuntu/Debian)
+### 7. Delete a rule
+
+```bash
+sudo iptables -L INPUT -n --line-numbers
+sudo iptables -D INPUT 1
+```
+
+Example output of the first command:
+
+```text
+Chain INPUT (policy DROP)
+num  target     prot opt source               destination
+1    DROP       0    --  203.0.113.45         0.0.0.0/0
+2    ACCEPT     6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+3    ACCEPT     0    --  0.0.0.0/0            0.0.0.0/0
+4    ACCEPT     0    --  0.0.0.0/0            0.0.0.0/0            ctstate RELATED,ESTABLISHED
+5    ACCEPT     6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:80
+6    ACCEPT     6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:443
+```
+
+Find the number of the rule, then delete it with `-D`. The rules below it move up by one, so list them again before you delete another one.
+
+### 8. Save the rules
+
+Rules are lost after a restart. On Ubuntu and Debian, install the `iptables-persistent` package and save the rules:
+
+```bash
 sudo apt install iptables-persistent
+sudo netfilter-persistent save
 ```
 
-### 2. Automatic Loading
+The rules are saved in `/etc/iptables/rules.v4` and loaded again at boot. You can also save and load them by hand with `sudo iptables-save` and `sudo iptables-restore`.
 
-```bash
-# Create systemd service
-sudo vim /etc/systemd/system/iptables-restore.service
+## Tips and common mistakes
 
-[Unit]
-Description=Restore iptables firewall rules
-Before=network-pre.target
+- A wrong rule on a remote server can lock you out of SSH, and you then need console access (for example from your hosting provider's web panel) to fix it. Always allow SSH before you set the policy to `DROP` or add blocking rules.
+- `sudo iptables -F` deletes all rules but does not change the policy. If the `INPUT` policy is `DROP`, flushing the rules blocks everything, including your SSH session. Set `sudo iptables -P INPUT ACCEPT` first.
+- Rule order matters. A `DROP` rule at the end of the chain has no effect on packets that an earlier `ACCEPT` rule already matched.
+- `iptables` only handles IPv4. Use `ip6tables` with the same options for IPv6, or your server stays open over IPv6.
+- Do not mix `iptables` rules with `ufw` or `firewalld` on the same system. They overwrite each other's rules.
 
-[Service]
-Type=oneshot
-ExecStart=/sbin/iptables-restore /etc/iptables/rules.v4
+## Try it yourself
 
-[Install]
-WantedBy=multi-user.target
+1. Run `sudo iptables -L -n -v` and look at the policy of each chain.
+2. Run `sudo iptables -S` to see the rules in the same form you would type them.
+3. On a test machine (not a remote server), add a rule with `sudo iptables -A INPUT -p tcp --dport 8080 -j DROP`, find it with `--line-numbers`, then delete it with `-D`.
 
-# Enable service
-sudo systemctl enable iptables-restore.service
-```
+## Going further
 
-## Troubleshooting
+- `sudo iptables -t nat -A POSTROUTING -s 192.168.1.0/24 -o eth0 -j MASQUERADE` shares one internet connection with a local network (NAT). You also need to turn on IP forwarding with `sudo sysctl -w net.ipv4.ip_forward=1`.
+- `sudo iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 192.168.1.100:80` forwards a port to another computer.
+- `-m multiport --dports 22,80,443` matches several ports in one rule.
+- `-j LOG --log-prefix "DROPPED: "` writes matching packets to the kernel log. Read them with `sudo journalctl -k`.
+- `nft` is the tool for nftables, the newer firewall system that replaces `iptables`.
 
-### 1. Testing Rules
+## Related commands
 
-```bash
-# Test connectivity
-telnet target-ip port
-nc -zv target-ip port
-
-# Check if rule matches
-sudo iptables -L -v -n | grep "rule-description"
-
-# Monitor rule usage
-watch "sudo iptables -L -v -n"
-```
-
-### 2. Debugging
-
-```bash
-# Enable all logging temporarily
-sudo iptables -A INPUT -j LOG --log-prefix "INPUT: "
-sudo iptables -A OUTPUT -j LOG --log-prefix "OUTPUT: "
-sudo iptables -A FORWARD -j LOG --log-prefix "FORWARD: "
-
-# Monitor logs
-sudo tail -f /var/log/syslog | grep "INPUT:\|OUTPUT:\|FORWARD:"
-```
-
-### 3. Emergency Access
-
-```bash
-# Temporary rule to allow all (emergency)
-sudo iptables -I INPUT 1 -j ACCEPT
-
-# Flush all rules (removes all protection)
-sudo iptables -F
-sudo iptables -X
-sudo iptables -P INPUT ACCEPT
-sudo iptables -P OUTPUT ACCEPT
-sudo iptables -P FORWARD ACCEPT
-```
-
-## Security Best Practices
-
-### 1. Default Deny Policy
-
-```bash
-# Always start with deny-all policy
-sudo iptables -P INPUT DROP
-sudo iptables -P FORWARD DROP
-# Keep OUTPUT as ACCEPT for normal operation
-```
-
-### 2. Order Matters
-
-```bash
-# More specific rules should come first
-sudo iptables -I INPUT 1 -s 192.168.1.100 -p tcp --dport 22 -j ACCEPT
-sudo iptables -A INPUT -p tcp --dport 22 -j DROP
-```
-
-### 3. Rate Limiting Critical Services
-
-```bash
-# Protect SSH from brute force
-sudo iptables -A INPUT -p tcp --dport 22 -m recent --set --name SSH
-sudo iptables -A INPUT -p tcp --dport 22 -m recent --update --seconds 60 --hitcount 3 --name SSH -j DROP
-sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
-```
-
-## Performance Considerations
-
-```bash
-# Use connection tracking for better performance
-sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Place frequently matched rules first
-sudo iptables -I INPUT 1 -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-# Use specific matches to reduce processing
-sudo iptables -A INPUT -p tcp --dport 80 -s 192.168.1.0/24 -j ACCEPT
-```
-
-## Important Notes
-
-- Always test rules before making them permanent
-- Keep a way to access the system if rules block you out
-- Use specific protocols and ports rather than blanket rules
-- Monitor logs to understand traffic patterns
-- Document your firewall rules for future reference
-- Regular backup of working configurations
-- Consider using UFW for simpler firewall management
-
-The `iptables` command provides comprehensive firewall capabilities but requires careful planning and testing to avoid security issues or system lockouts.
-
-For more details, check the manual: `man iptables`
+- `ufw`: a simpler firewall tool, used on Ubuntu.
+- `firewall-cmd`: the firewall tool on Fedora and RHEL.
+- `ss`: shows which ports are open on your computer.
+- `nc`: tests whether a port can be reached.
