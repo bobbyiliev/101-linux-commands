@@ -1,532 +1,166 @@
-# The `!!` command (History Expansion)
+# The `!!` command
 
-The `!!` command is a bash history expansion feature that repeats the last command. It's part of a broader set of history expansion capabilities that allow you to quickly re-execute, modify, or reference previous commands. This is extremely useful for correcting mistakes, adding sudo, or repeating complex commands.
+The `!!` command repeats the last command you typed in the shell.
+
+## What it does
+
+`!!` (often read as "bang bang") is part of history expansion, a feature of Bash and Zsh. Before the shell runs a command line, it looks for words that start with `!` and replaces them with text from your command history. `!!` is replaced with the whole previous command.
+
+The most common use is `sudo !!`. If a command fails because it needs administrator rights, you type `sudo !!` instead of typing the whole command again. The shell first prints the expanded command, so you can see what it runs.
+
+Other forms reuse a command by its number or its first word, or take only some words from the last command. For example, `!$` is the last word of the previous command. History expansion works in interactive shells. It is turned off in scripts.
 
 ## Syntax
 
-```
+```bash
 !!
-!<event>
-!<string>
-!?<string>?
+!N
+!-N
+!STRING
+!?STRING?
+^OLD^NEW
 ```
 
-## Key Features
+- `!!` is the previous command.
+- `!N` is the command with number `N` in the output of `history`.
+- `!-N` is the command `N` lines back. `!-1` is the same as `!!`.
+- `!STRING` is the newest command that starts with `STRING`, for example `!ssh`.
+- `!?STRING?` is the newest command that contains `STRING`.
+- `^OLD^NEW` runs the previous command again with the first `OLD` replaced by `NEW`.
 
-- **Last Command Repetition**: Quickly re-run the previous command
-- **Command Modification**: Modify and re-execute previous commands
-- **Argument Extraction**: Extract specific arguments from previous commands
-- **Pattern Matching**: Find commands by pattern
-- **Time Saving**: Avoid retyping complex commands
+You can also take single words from the previous command:
 
-## Basic Usage
+- `!$` is the last word (usually the last argument).
+- `!^` is the first argument.
+- `!*` is all arguments.
+- `!:N` is word number `N`. Word `0` is the command name.
 
-### Simple History Expansion
+## Examples
+
+### 1. Repeat the last command
 
 ```bash
-# Run a command
-ls -la /home/user
-
-# Repeat the last command
 !!
-
-# Add sudo to the last command
-sudo !!
-
-# This is equivalent to:
-sudo ls -la /home/user
 ```
 
-### Common Scenarios
+Example output:
+
+```text
+echo hello world
+hello world
+```
+
+The first line is the command that `!!` expands to. The shell prints it, then runs it.
+
+### 2. Run the last command again with sudo
 
 ```bash
-# Forgot sudo
 apt update
-# Permission denied
-
-# Fix with sudo
 sudo !!
-# Executes: sudo apt update
-
-# Wrong directory
-cd /var/logs
-# No such file or directory
-
-# Fix the path
-cd /var/log
-# Then repeat with correct path
-!!
 ```
 
-## History Expansion Patterns
+Example output:
 
-### 1. Event Designators
-
-```bash
-# !! - Last command
-!!
-
-# !n - Command number n
-!123
-
-# !-n - nth command back
-!-2    # Two commands ago
-!-5    # Five commands ago
-
-# !string - Most recent command starting with 'string'
-!ls    # Last command starting with 'ls'
-!git   # Last command starting with 'git'
-
-# !?string? - Most recent command containing 'string'
-!?config?   # Last command containing 'config'
-!?file?     # Last command containing 'file'
+```text
+Reading package lists... Done
+E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)
+E: Unable to lock directory /var/lib/apt/lists/
+sudo apt update
+[sudo] password for alex: 
 ```
 
-### 2. Word Designators
+The first command fails because it needs root rights. `sudo !!` becomes `sudo apt update`.
+
+### 3. Reuse the last argument
 
 ```bash
-# Previous command: git commit -m "Fix bug" --amend
-
-# !^ - First argument
-echo !^        # echo commit
-
-# !$ - Last argument
-echo !$        # echo --amend
-
-# !* - All arguments
-echo !*        # echo commit -m "Fix bug" --amend
-
-# !:n - nth argument (0-based)
-echo !:0       # echo git
-echo !:1       # echo commit
-echo !:2       # echo -m
-
-# !:n-m - Range of arguments
-echo !:1-3     # echo commit -m "Fix bug"
+mkdir -p ~/projects/website
+cd !$
 ```
 
-### 3. Modifiers
+Example output:
 
-```bash
-# Previous command: ls /home/user/documents/file.txt
-
-# :h - Remove trailing pathname component (head)
-echo !!:h      # echo /home/user/documents
-
-# :t - Remove leading pathname components (tail)
-echo !!:t      # echo file.txt
-
-# :r - Remove trailing suffix
-echo !!:r      # echo /home/user/documents/file
-
-# :e - Remove all but trailing suffix
-echo !!:e      # echo txt
-
-# :s/old/new/ - Substitute first occurrence
-!!:s/user/admin/   # ls /home/admin/documents/file.txt
-
-# :gs/old/new/ - Global substitution
-!!:gs/o/0/         # ls /h0me/user/d0cuments/file.txt
+```text
+cd ~/projects/website
 ```
 
-## Practical Examples
+`!$` is replaced by `~/projects/website`, the last word of the `mkdir` command. You can also press `Alt+.` to insert the last argument while you type.
 
-### 1. Error Correction
+### 4. Run the newest command that starts with a word
 
 ```bash
-# Typo in command
-ct /etc/hosts
-# Command not found
+!ssh
+```
 
-# Correct and re-run
+Example output:
+
+```text
+ssh alex@192.168.1.20
+```
+
+This runs the last command that started with `ssh`, however long ago it was. Use `!ssh:p` to only print it without running it.
+
+### 5. Fix a typo in the last command
+
+```bash
+cat /etc/hots
+^hots^hosts
+```
+
+Example output (shortened):
+
+```text
+cat: /etc/hots: No such file or directory
 cat /etc/hosts
-
-# Then if you need to edit it
-sudo vi !!    # Becomes: sudo vi /etc/hosts
+127.0.0.1	localhost
+127.0.1.1	laptop
 ```
 
-### 2. Adding Missing Options
+`^hots^hosts` replaces the first `hots` with `hosts` and runs the command again.
+
+### 6. Run a command by its number
 
 ```bash
-# Run command without verbose
-tar -czf backup.tar.gz /home/user
-
-# Add verbose flag
-!!:s/-czf/-czvf/
-# Becomes: tar -czvf backup.tar.gz /home/user
-
-# Or simpler approach
-tar -czvf backup.tar.gz /home/user
+history 3
+!501
 ```
 
-### 3. File Operations
+Example output:
 
-```bash
-# Create file
-touch /tmp/test_file.txt
-
-# Edit the same file
-vi !!:$     # vi /tmp/test_file.txt
-
-# Copy to different location
-cp !!:$ /home/user/
-# Becomes: cp /tmp/test_file.txt /home/user/
-
-# Previous command: find /var/log -name "*.log" -size +10M
-# Copy found files
-cp !!:3 !!:4 !!:5 /backup/
-# Using specific arguments from find command
+```text
+  500  git pull
+  501  npm run build
+  502  history 3
+npm run build
 ```
 
-### 4. Directory Navigation
+## Tips and common mistakes
 
-```bash
-# Change to a directory
-cd /usr/local/bin
+- The command runs at once. Before you use `!!` or `!STRING` after a dangerous command (such as `rm`), check what it expands to. Add `:p` to print without running, for example `!rm:p`.
+- To make Bash always show the expanded command and wait for Enter, add `shopt -s histverify` to your `~/.bashrc`.
+- A `!` inside double quotes can cause the error `event not found`, for example `echo "Hi!there"`. Use single quotes (`echo 'Hi!there'`) or put a backslash before the `!`.
+- History expansion does not work in shell scripts. In a script, `!!` is plain text. Use variables instead.
+- If you never use history expansion and the `!` errors bother you, turn it off with `set +H`.
 
-# List contents
-ls !!:$     # ls /usr/local/bin
+## Try it yourself
 
-# Go back and then to related directory
-cd /usr/local/src
-# ... later ...
-cd !!:h/bin    # cd /usr/local/bin
-```
+1. Run `ls /etc/hostname`, then run `!!`. Check that the shell prints the command before the output.
+2. Run `cp /etc/hosts /tmp/hosts.bak`, then `ls -l !$`. The file `/tmp/hosts.bak` is listed.
+3. Run `!cp:p` to see your last `cp` command without running it.
 
-## Advanced History Expansion
+## Going further
 
-### 1. Complex Substitutions
+Modifiers change the word you take. Put them after a colon:
 
-```bash
-# Previous: rsync -av /home/user/docs/ backup@server:/backup/user/docs/
+- `!$:h` keeps the directory part of a path: `/usr/share/doc/bash/README.gz` becomes `/usr/share/doc/bash`.
+- `!$:t` keeps only the file name: `README.gz`.
+- `!$:r` removes the file extension: `/usr/share/doc/bash/README`.
+- `!!:s/old/new/` replaces the first `old`, and `!!:gs/old/new/` replaces every `old`.
+- `history -p '!!'` prints what an expansion would become, without running anything.
 
-# Change source directory
-!!:s/docs/pictures/
-# Becomes: rsync -av /home/user/pictures/ backup@server:/backup/user/docs/
+## Related commands
 
-# Change both source and destination
-!!:s/docs/pictures/:s/user\/docs/user\/pictures/
-# Global changes
-!!:gs/docs/pictures/
-```
-
-### 2. Combining with Other Features
-
-```bash
-# Previous: find /var/log -name "*.log" -type f -exec ls -l {} \;
-
-# Modify to use different action
-!!:s/-exec ls -l/-exec wc -l/
-# Count lines instead of listing
-
-# Extract just the find portion
-!:0-4    # find /var/log -name "*.log" -type f
-
-# Use arguments with different command
-grep "error" !!:3  # grep "error" "*.log"
-```
-
-### 3. Working with Multiple Commands
-
-```bash
-# Pipeline command
-ps aux | grep apache | grep -v grep
-
-# Modify the grep pattern
-!!:s/apache/nginx/
-# Becomes: ps aux | grep nginx | grep -v grep
-
-# Extract just part of pipeline
-!:0-2     # ps aux | grep apache
-
-# Add to existing pipeline
-!! | wc -l    # Count the results
-```
-
-## Interactive Features
-
-### 1. History Verification
-
-```bash
-# Enable history verification (before execution)
-set +H    # Disable history expansion
-set -H    # Enable history expansion
-
-# Show command before execution
-shopt -s histverify
-# Now !! will show the command and wait for Enter
-```
-
-### 2. History Search
-
-```bash
-# Ctrl+R - Reverse search
-# Type to search through history
-# Ctrl+R again to find previous matches
-
-# Search for specific command
-!?git commit?    # Find last command containing "git commit"
-!?ssh?           # Find last command containing "ssh"
-```
-
-## Configuration and Settings
-
-### 1. History Settings
-
-```bash
-# History size
-export HISTSIZE=1000        # Commands in memory
-export HISTFILESIZE=2000    # Commands in file
-
-# History control
-export HISTCONTROL=ignoreboth    # Ignore duplicates and spaces
-export HISTCONTROL=ignoredups    # Ignore duplicates only
-
-# History ignore patterns
-export HISTIGNORE="ls:cd:cd -:pwd:exit:date:* --help"
-
-# Timestamp in history
-export HISTTIMEFORMAT="%F %T "
-```
-
-### 2. History Expansion Settings
-
-```bash
-# Check if history expansion is enabled
-set +o | grep histexpand
-
-# Enable history expansion
-set -H
-# or
-set -o histexpand
-
-# Disable history expansion
-set +H
-# or
-set +o histexpand
-```
-
-## Safety and Best Practices
-
-### 1. Verification Before Execution
-
-```bash
-# Enable command verification
-shopt -s histverify
-
-# This makes !! show the command first, requiring Enter to execute
-
-# Check what command will be executed
-history | tail -1    # See last command
-echo !!             # See what !! would execute (without running it)
-```
-
-### 2. Safe Practices
-
-```bash
-# Be careful with destructive commands
-rm -rf /tmp/*
-# Don't blindly run !! after such commands
-
-# Use history to verify
-history | tail -5    # Check recent commands
-
-# For critical operations, type commands fully
-# Don't rely on history expansion for:
-# - rm commands
-# - chmod commands
-# - System configuration changes
-```
-
-### 3. Debugging
-
-```bash
-# See history expansion in action
-set -x    # Enable command tracing
-!!        # You'll see the expanded command
-set +x    # Disable tracing
-
-# Check history before using
-history 10    # Show last 10 commands
-!-2           # Run 2nd to last command
-```
-
-## Common Patterns and Shortcuts
-
-### 1. Frequent Combinations
-
-```bash
-# Add sudo to last command
-sudo !!
-
-# Redirect last command output
-!! > output.txt
-!! 2>&1 | tee log.txt
-
-# Background last command
-!! &
-
-# Time last command
-time !!
-
-# Run last command in different directory
-(cd /tmp && !!)
-```
-
-### 2. File and Directory Operations
-
-```bash
-# Previous: vi /etc/apache2/sites-available/default
-
-# Test the configuration
-apache2ctl -t
-
-# Copy the file
-cp !!:$ !!:$:r.backup    # cp /etc/apache2/sites-available/default /etc/apache2/sites-available/default.backup
-
-# Edit related file
-vi !!:h/sites-enabled/default    # vi /etc/apache2/sites-enabled/default
-```
-
-### 3. Network and System Commands
-
-```bash
-# Check service status
-systemctl status apache2
-
-# Restart if needed
-sudo !!:s/status/restart/    # sudo systemctl restart apache2
-
-# Check multiple services
-systemctl status nginx
-!!:s/nginx/mysql/           # systemctl status mysql
-!!:s/mysql/postgresql/      # systemctl status postgresql
-```
-
-## Integration with Scripts
-
-### 1. History in Scripts
-
-```bash
-#!/bin/bash
-# Note: History expansion doesn't work in scripts by default
-# Enable it explicitly if needed
-
-set -H    # Enable history expansion in script
-
-# Use variables instead of history expansion in scripts
-last_command="$1"
-echo "Re-running: $last_command"
-eval "$last_command"
-```
-
-### 2. Interactive Scripts
-
-```bash
-#!/bin/bash
-# Interactive script using history concepts
-
-while true; do
-    read -p "Command: " cmd
-
-    if [ "$cmd" = "!!" ]; then
-        echo "Re-running: $last_cmd"
-        eval "$last_cmd"
-    elif [ "$cmd" = "exit" ]; then
-        break
-    else
-        eval "$cmd"
-        last_cmd="$cmd"
-    fi
-done
-```
-
-## Alternatives and Related Commands
-
-### 1. fc (Fix Command)
-
-```bash
-# Edit last command in editor
-fc
-
-# Edit specific command number
-fc 123
-
-# List recent commands
-fc -l
-
-# Re-run range of commands
-fc -s 100 105
-```
-
-### 2. history command
-
-```bash
-# Show command history
-history
-
-# Show last 10 commands
-history 10
-
-# Execute specific command number
-!123
-
-# Search and execute
-history | grep git
-!456
-```
-
-## Troubleshooting
-
-### 1. History Expansion Not Working
-
-```bash
-# Check if enabled
-set +o | grep histexpand
-
-# Enable it
-set -H
-
-# Check in current shell
-echo $-    # Should contain 'H'
-```
-
-### 2. Unexpected Expansions
-
-```bash
-# Escape ! to prevent expansion
-echo "The price is \$5\!"
-
-# Use single quotes
-echo 'The price is $5!'
-
-# Disable temporarily
-set +H
-echo "Commands with ! work normally"
-set -H
-```
-
-### 3. Complex Command Issues
-
-```bash
-# For very complex commands, use variables
-complex_cmd="find /var/log -name '*.log' -exec grep 'error' {} \;"
-eval "$complex_cmd"
-
-# Then modify variable instead of using history expansion
-complex_cmd="${complex_cmd/error/warning}"
-eval "$complex_cmd"
-```
-
-## Important Notes
-
-- **Interactive Only**: History expansion primarily works in interactive shells
-- **Not in Scripts**: Usually disabled in scripts for safety
-- **Shell Specific**: This is a bash/zsh feature, not available in all shells
-- **Verification**: Use `histverify` option for safety with destructive commands
-- **Case Sensitive**: History expansion is case-sensitive
-- **Immediate Execution**: !! executes immediately; use caution with destructive commands
-
-The `!!` command and history expansion features are powerful tools for efficient command-line work, but they require understanding and careful use to avoid mistakes.
-
-For more details, check the bash manual: `man bash` (search for "History Expansion")
+- `history`: shows the list of earlier commands with their numbers.
+- `fc`: opens the last command in a text editor, so you can change it before you run it again.
+- `sudo`: runs a command as root. It is often used as `sudo !!`.
+- `alias`: creates short names for commands you type often.

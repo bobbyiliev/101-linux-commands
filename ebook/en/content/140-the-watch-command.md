@@ -1,186 +1,138 @@
 # The `watch` command
 
-The `watch` command is used to execute a command repeatedly at regular intervals and display the output. It's particularly useful for monitoring changes in system status, file contents, or command output over time.
+The `watch` command runs another command again and again at a fixed interval and shows its output full screen.
+
+## What it does
+
+Some information changes over time: free disk space, memory use, the files in a download folder, or the state of a service. Instead of typing the same command many times, you run it with `watch`. `watch` clears the screen, runs the command, shows the output, waits, and repeats.
+
+By default, `watch` runs the command every 2 seconds. The first line of the screen is a header with the interval, the command, the host name and the current time. `watch` keeps running until you press `Ctrl+C`.
+
+`watch` is part of the `procps` package (`procps-ng` on Fedora and RHEL), which is installed on almost every Linux system.
 
 ## Syntax
 
-```
-watch [options] command
+```bash
+watch [OPTIONS] COMMAND
 ```
 
-## Options
+- `OPTIONS` change the interval and the display.
+- `COMMAND` is the command to run. If it contains pipes (`|`), redirections or quotes, put the whole command in single quotes, for example `watch 'ls -l | wc -l'`.
 
-Some popular option flags include:
+## Common options
 
-```
--n [seconds]    Set update interval (default is 2 seconds)
--d              Highlight differences between updates
--t              Turn off header showing interval and command
--b              Beep if command has non-zero exit status
--e              Exit on error (non-zero exit status)
--g              Exit when output changes
--c              Interpret ANSI color sequences
--x              Pass command to shell with exec
--p              Precise timing mode
-```
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n` | `--interval` | Sets the time between runs in seconds, for example `-n 5` or `-n 0.5` |
+| `-d` | `--differences` | Highlights the parts of the output that changed since the last run |
+| `-t` | `--no-title` | Hides the header line |
+| `-g` | `--chgexit` | Exits when the output of the command changes |
+| `-e` | `--errexit` | Stops updating when the command fails (exits with a non-zero status), and exits after you press a key |
+| `-b` | `--beep` | Beeps when the command fails |
+| `-c` | `--color` | Shows the colors that the command prints |
+| `-p` | `--precise` | Tries to run the command at exact intervals |
+| `-x` | `--exec` | Runs the command directly instead of through `sh -c` |
 
 ## Examples
 
-1. Watch system uptime every 2 seconds (default)
+### 1. Watch memory use
 
 ```bash
-watch uptime
+watch free -h
 ```
 
-2. Watch disk space with custom interval
+Example output:
+
+```text
+Every 2.0s: free -h                          laptop: Sat Dec  5 10:35:03 2026
+
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       4.2Gi       8.1Gi       312Mi       3.3Gi        11Gi
+Swap:          2.0Gi          0B       2.0Gi
+```
+
+The screen updates every 2 seconds. Press `Ctrl+C` to stop.
+
+### 2. Set the interval
 
 ```bash
 watch -n 5 df -h
 ```
 
-3. Monitor memory usage with differences highlighted
+This shows free disk space every 5 seconds. You can use fractions, such as `-n 0.5` for twice a second.
+
+### 3. Highlight what changed
 
 ```bash
 watch -d free -h
 ```
 
-4. Watch network connections
+The numbers that changed since the last update are highlighted. This makes small changes easy to see.
+
+### 4. Watch a command with a pipe
+
+Put the command in single quotes so that `watch` runs the whole pipeline each time.
 
 ```bash
-watch -n 1 'netstat -tuln'
+watch 'ls -l ~/Downloads | tail -5'
 ```
 
-5. Monitor specific directory contents
+Without the quotes, the shell would send the output of `watch` itself to `tail`.
+
+### 5. Wait until a file appears
+
+`-g` makes `watch` exit as soon as the output changes. Use it to wait for an event.
 
 ```bash
-watch 'ls -la /var/log'
+watch -g ls /mnt/backup
 ```
 
-6. Watch CPU information
+When a new file shows up in `/mnt/backup`, `watch` exits and you get your prompt back.
+
+### 6. Watch a service
 
 ```bash
-watch -n 2 'cat /proc/cpuinfo | grep "cpu MHz"'
+watch -n 10 systemctl status nginx
 ```
 
-7. Monitor active processes
+### 7. Hide the header
 
 ```bash
-watch -d 'ps aux | head -20'
+watch -t -n 1 date
 ```
 
-8. Watch file size changes
+Example output:
 
-```bash
-watch -n 1 'ls -lh /var/log/syslog'
+```text
+Sat Dec  5 10:35:03 UTC 2026
 ```
 
-9. Monitor system load
+## Tips and common mistakes
 
-```bash
-watch -n 3 'cat /proc/loadavg'
-```
+- Press `Ctrl+C` to leave `watch`. It does not stop by itself (except with `-g` or `-e`).
+- Quote commands that contain `|`, `>`, `;` or `&&`. Otherwise the shell applies them to `watch` instead of your command.
+- Aliases do not work inside `watch`, because it runs the command with `sh -c`. Write the full command, for example `watch ls -l` instead of `watch ll`.
+- Many commands turn off colors when their output is not a terminal. Add `-c` to `watch` and force colors in the command, for example `watch -c 'ls --color=always'`.
+- Do not use a very short interval with a slow or heavy command. `watch -n 0.1` on a large `find` can slow down the whole system.
+- To follow new lines in a log file, `tail -f` is a better tool than `watch`.
 
-10. Watch with precise timing
+## Try it yourself
 
-```bash
-watch -p -n 0.5 date
-```
+1. Run `watch -n 1 date` and see the time update every second. Press `Ctrl+C` to stop.
+2. Open a second terminal. In the first, run `watch -d ls -l /tmp`. In the second, run `touch /tmp/test.txt` and watch the new file appear.
+3. Run `watch -g ls /tmp`, then create another file in `/tmp` from the second terminal. `watch` exits by itself.
 
-11. Monitor service status
+## Going further
 
-```bash
-watch 'systemctl status nginx'
-```
+- `watch -e` is useful to stop when a check starts to fail, for example `watch -e -n 30 curl -fs https://example.com`.
+- `watch --differences=permanent` keeps all changes highlighted since `watch` started.
+- `watch -x` runs the command without a shell. Use it when quoting through `sh -c` becomes confusing.
+- To run a command repeatedly and keep all the output, use a loop instead: `while true; do date; sleep 5; done`.
 
-12. Watch with color support
+## Related commands
 
-```bash
-watch -c 'ls --color=always'
-```
-
-13. Exit when output changes
-
-```bash
-watch -g 'cat /tmp/status.txt'
-```
-
-14. Watch with beep on error
-
-```bash
-watch -b 'ping -c 1 google.com'
-```
-
-15. Monitor log file size
-
-```bash
-watch 'wc -l /var/log/messages'
-```
-
-16. Watch docker containers
-
-```bash
-watch 'docker ps'
-```
-
-17. Monitor temperature sensors
-
-```bash
-watch -n 2 sensors
-```
-
-18. Watch git status
-
-```bash
-watch -d 'git status --porcelain'
-```
-
-19. Monitor bandwidth usage
-
-```bash
-watch -n 1 'cat /proc/net/dev'
-```
-
-20. Watch without header
-
-```bash
-watch -t 'date'
-```
-
-## Use Cases
-
-- System monitoring and performance analysis
-- Watching log files for changes
-- Monitoring network connectivity
-- Tracking file system changes
-- Observing process behavior
-- Debugging system issues
-- Automation and scripting
-- Real-time status monitoring
-
-## Key Features
-
-- **Real-time updates**: Continuously refreshes output
-- **Difference highlighting**: Shows what changed between updates
-- **Flexible intervals**: Customize update frequency
-- **Exit conditions**: Can exit on changes or errors
-- **Header information**: Shows command and update interval
-
-## Important Notes
-
-- Press `Ctrl+C` to exit watch
-- Use quotes around complex commands with pipes or redirections
-- The command runs in a subshell each time
-- Be careful with resource-intensive commands and short intervals
-- Screen will clear and refresh with each update
-- Header shows last update time and interval
-
-## Tips
-
-- Use `-d` to easily spot changes
-- Combine with `grep` to filter output
-- Use longer intervals for less critical monitoring
-- Consider system load when setting very short intervals
-
-The `watch` command is an essential tool for system administrators and developers who need to monitor changes in real-time.
-
-For more details, check the manual: `man watch`
+- `top`: shows running processes and system load, updated live.
+- `tail`: with `-f`, follows new lines in a log file.
+- `free`: shows memory use.
+- `df`: shows free disk space.
+- `sleep`: pauses for a number of seconds. It is useful in loops.
