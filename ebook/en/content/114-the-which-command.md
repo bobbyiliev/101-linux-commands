@@ -1,64 +1,122 @@
 # The `which` command
 
-`which` command identifies the executable binary that launches when you issue a command to the shell. 
-If you have different versions of the same program on your computer, you can use which to find out which one the shell will use.
+The `which` command shows the full path of the program that runs when you type a command name.
 
-It has 3 return status as follows:
+## What it does
 
-    0 : If all specified commands are found and executable.
-    1 : If one or more specified commands is nonexistent or not executable.
-    2 : If an invalid option is specified.
+When you type a command such as `ls`, the shell looks for a program with that name in the directories listed in the `PATH` variable. `PATH` is a list of directories, separated by colons, for example `/usr/local/bin:/usr/bin:/bin`. The shell uses the first match it finds.
 
-### Examples
+`which` does the same search and prints the path of that first match. This is useful when you have several versions of a program installed, for example two versions of `python3` or `node`, and you want to know which one the shell uses.
 
-1. To find the full path of the ls command, type the following:
+If `which` finds nothing, it prints nothing and returns a non-zero exit status (it fails).
 
+## Syntax
+
+```bash
+which [OPTIONS] COMMAND...
 ```
+
+- `OPTIONS` change what is shown.
+- `COMMAND` is the name of the command to look up. You can give several names.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-a` | | Shows every match in `PATH`, not only the first one |
+
+## Examples
+
+### 1. Find the path of a command
+
+```bash
 which ls
 ```
 
-2. We can provide more than one arguments to the which command:
+Example output:
 
-```
-which netcat uptime ping
-```
-
- The which command searches from left to right, and if more than one matches are found in the directories listed in the PATH path variable, which will print only the first one.
-
-3. To display all the paths for the specified command:
-
-```
-which [filename] -a
+```text
+/usr/bin/ls
 ```
 
-4. To display the path of node executable files, execute the command:
+### 2. Look up several commands
 
-```
-which node
-```
-
-5. To display the path of Java executable files, execute:
-
-```
-which java  
+```bash
+which python3 bash cat
 ```
 
-### Syntax
+Example output:
 
+```text
+/usr/bin/python3
+/usr/bin/bash
+/usr/bin/cat
 ```
-which [filename1] [filename2] ...
+
+`which` prints one line for each command it finds, in the same order as the names you gave.
+
+### 3. Show every match in PATH
+
+```bash
+which -a python3
 ```
 
-You can pass multiple programs and commands to which, and it will check them in order. 
+Example output:
 
-For example:
+```text
+/usr/local/bin/python3
+/usr/bin/python3
+/bin/python3
+```
 
-```which ping cat uptime date head```
+The first line is the program that runs when you type `python3`. On Ubuntu, `/bin` is a link to `/usr/bin`, so the same program can appear twice.
 
-### Options
+### 4. Check if a program is installed
 
--a : List all instances of executables found (instead of just the first
-one of each).
+```bash
+which htop
+```
 
--s : No output, just return 0 if all the executables are found, or 1
-if some were not found
+If `htop` is not installed, `which` prints nothing. You can check the exit status with `echo $?`:
+
+```bash
+echo $?
+```
+
+Example output:
+
+```text
+1
+```
+
+`0` means all commands were found. `1` means at least one was not found. `2` means you used an option that does not exist.
+
+### 5. Use which in a script
+
+```bash
+if which git > /dev/null; then
+    echo "git is installed"
+fi
+```
+
+`> /dev/null` hides the output. The script only uses the exit status.
+
+## Tips and common mistakes
+
+- `which` only searches for program files. It does not know about shell built-in commands such as `cd`, or about aliases and functions. Use `type NAME` to see how the shell really understands a name.
+- If `which` shows a different path than you expect, check the order of directories in `PATH` with `echo $PATH`.
+- After you install a program, the shell may still remember the old location. Run `hash -r` to make the shell search `PATH` again.
+- On Fedora and Red Hat Enterprise Linux, `which` is set up to also show aliases. On Ubuntu and Debian it does not show them.
+
+## Try it yourself
+
+1. Run `which ls cp mv` and look at the paths.
+2. Run `echo $PATH`, then `which -a bash`. Compare the results with the directories in `PATH`.
+3. Run `which cd`, then `type cd`, and compare the results. `type` tells you that `cd` is a shell built-in command.
+
+## Related commands
+
+- `type`: shows if a name is a program, an alias, a function or a built-in command.
+- `whereis`: shows the program, source and manual files of a command.
+- `command -v`: a shell built-in that prints the path of a command, often used in scripts.
+- `echo`: prints text, for example the value of `$PATH`.

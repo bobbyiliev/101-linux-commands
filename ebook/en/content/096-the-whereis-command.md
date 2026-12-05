@@ -1,29 +1,134 @@
 # The `whereis` command
 
-The `whereis` command is used to find the location of source/binary file of a command and manuals sections for a specified file in Linux system. If we compare `whereis` command with find command they will appear similar to each other as both can be used for the same purposes but `whereis` command produces the result more accurately by consuming less time comparatively.
+The `whereis` command shows where the program file, the source files and the manual pages of a command are stored.
 
-#### Points to be kept on mind while using the whereis command:
+## What it does
 
-Since the `whereis` command uses chdir(change directory 2V) to give you the result in the fastest possible way, the pathnames given with the -M, -S, or -B must be full and well-defined i.e. they must begin with a `/` and should be a valid path that exist in the system’s directories, else it exits without any valid result.
-`whereis` command has a hard-coded(code which is not dynamic and changes with specification) path, so you may not always find what you’re looking for.
+When you give `whereis` the name of a command, it looks in a fixed list of standard directories, such as `/usr/bin`, `/usr/sbin` and `/usr/share/man`. It prints every matching program (binary) file, source file and manual page it finds.
 
-### Syntax
+This is useful when you want to know where a program is installed, or whether a manual page exists for it. Because `whereis` only looks in standard directories, it is fast. It does not find programs that are installed in other places, such as your home directory.
 
+With no options, `whereis` shows all three kinds of files. If it finds nothing, it prints only the name followed by a colon.
+
+## Syntax
+
+```bash
+whereis [OPTIONS] NAME...
 ```
-whereis [options] [filename]
+
+- `OPTIONS` limit the search to one kind of file, or change the directories to search.
+- `NAME` is the command to look up. You can give several names.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-b` | | Searches only for program (binary) files |
+| `-m` | | Searches only for manual pages |
+| `-s` | | Searches only for source files |
+| `-u` | | Shows only commands that are missing one of the kinds of files |
+| `-l` | | Shows the list of directories that `whereis` searches |
+| `-B DIRS` | | Searches for program files only in `DIRS`. End the list with `-f` |
+| `-M DIRS` | | Searches for manual pages only in `DIRS`. End the list with `-f` |
+
+## Examples
+
+### 1. Find the files of a command
+
+```bash
+whereis ls
 ```
 
-### Options
+Example output:
 
--b : This option is used when we only want to search for binaries.
--m : This option is used when we only want to search for manual sections.
--s : This option is used when we only want to search for source files.
--u: This option search for unusual entries. A source file or a binary file is said to be unusual if it does not have any existence in system as per [-bmsu] described along with “–u”. Thus `whereis -m -u *‘ asks for those files in the current directory which have unsual entries.
+```text
+ls: /usr/bin/ls /usr/share/man/man1/ls.1.gz
+```
 
--B : This option is used to change or otherwise limit the places where whereis searches for binaries.
--M : This option is used to change or otherwise limit the places where whereis searches for manual sections.
--S : This option is used to change or otherwise limit the places where whereis searches for source files.
+The program is `/usr/bin/ls`, and its manual page is `/usr/share/man/man1/ls.1.gz`.
 
--f : This option simply terminate the last directory list and signals the start of file names. This must be used when any of the -B, -M, or -S options are used.
--V: Displays version information and exit.
--h: Displays the help and exit.
+### 2. Look up several commands at once
+
+```bash
+whereis bash cp
+```
+
+Example output:
+
+```text
+bash: /usr/bin/bash /usr/share/man/man1/bash.1.gz
+cp: /usr/bin/cp /usr/share/man/man1/cp.1.gz
+```
+
+### 3. Show only the program file
+
+```bash
+whereis -b ls
+```
+
+Example output:
+
+```text
+ls: /usr/bin/ls
+```
+
+### 4. Show only the manual pages
+
+```bash
+whereis -m passwd
+```
+
+Example output:
+
+```text
+passwd: /usr/share/man/man1/passwd.1.gz /usr/share/man/man5/passwd.5.gz
+```
+
+There are two manual pages: one for the `passwd` command (section 1) and one for the `/etc/passwd` file (section 5).
+
+### 5. Check a command that is not installed
+
+```bash
+whereis htop
+```
+
+Example output:
+
+```text
+htop:
+```
+
+Nothing after the colon means that `whereis` found no files.
+
+### 6. Search only in one directory
+
+```bash
+whereis -B /usr/sbin -f useradd
+```
+
+Example output:
+
+```text
+useradd: /usr/share/man/man8/useradd.8.gz /usr/sbin/useradd
+```
+
+The `-f` option marks the end of the directory list, so `whereis` knows that `useradd` is the name to search for.
+
+## Tips and common mistakes
+
+- `whereis` does not use your `PATH` variable (the list of directories the shell searches for commands). To see which program the shell really runs, use `which` or `type`.
+- On minimal systems and containers, manual pages are often not installed, so `whereis` shows only the program file.
+- Paths after `-B`, `-M` or `-S` must be full paths that start with `/`.
+
+## Try it yourself
+
+1. Run `whereis bash` and find the path of the program.
+2. Run `whereis -m printf`. Look at the section numbers in the file names.
+3. Run `whereis -l` to see the directories that `whereis` searches.
+
+## Related commands
+
+- `which`: shows the full path of the program that a command runs.
+- `type`: shows how the shell understands a name (program, alias or built-in command).
+- `locate`: finds any file by name, using a database.
+- `man`: shows the manual page of a command.
