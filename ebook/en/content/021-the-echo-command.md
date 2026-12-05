@@ -1,6 +1,16 @@
 # The `echo` command
 
-The `echo` command is used to display text strings to the terminal. It's one of the most fundamental commands in Linux/Unix systems and is commonly used in shell scripts, command-line operations, and system administration tasks for outputting text, variables, and formatted content.
+The `echo` command prints text to the terminal.
+
+## What it does
+
+`echo` prints its arguments, separated by single spaces, and adds a newline at the end. It is one of the most used commands in shell scripts. You use it to show messages, print the value of variables, and write text into files.
+
+The shell processes the text before `echo` sees it. It replaces variables such as `$HOME` with their values, replaces wildcards such as `*.txt` with matching file names, and joins words that are separated by several spaces. Quotes control this: double quotes (`"..."`) keep spaces and still replace variables, and single quotes (`'...'`) keep the text exactly as written.
+
+By default, `echo` prints a backslash followed by a letter, such as `\n`, as two normal characters. Add the `-e` option to turn these into special characters, for example a new line or a tab.
+
+In Bash, `echo` is built into the shell. There is also a program `/usr/bin/echo`, which behaves almost the same way.
 
 ## Syntax
 
@@ -8,410 +18,161 @@ The `echo` command is used to display text strings to the terminal. It's one of 
 echo [OPTIONS] [STRING...]
 ```
 
-## Key Features
+- `OPTIONS` control the newline at the end and the handling of backslashes.
+- `STRING` is the text to print. You can give several strings, and `echo` puts one space between them. With no string, `echo` prints an empty line.
 
-- **Text Output**: Display simple text strings
-- **Variable Expansion**: Show values of environment variables
-- **Escape Sequences**: Format output with special characters
-- **File Operations**: Write or append text to files
-- **Script Integration**: Essential for shell scripting
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n` | | Does not print the newline at the end |
+| `-e` | | Turns backslash sequences such as `\n` and `\t` into special characters |
+| `-E` | | Prints backslash sequences as normal text. This is the default |
 
-### Simple Text Output
+With `-e`, these are the most useful sequences:
+
+- `\n`: a new line.
+- `\t`: a tab.
+- `\\`: one backslash.
+- `\c`: stops the output there, without a newline.
+- `\e` or `\033`: the escape character, used for colors (see "Going further").
+
+## Examples
+
+### 1. Print a message
 
 ```bash
-# Display simple text
-echo "Hello, World!"
-echo Hello World
-
-# Display multiple arguments
-echo Hello World Linux
-echo "Multiple" "words" "here"
-
-# Empty line
-echo
+echo "Hello, World"
 ```
 
-### Variable Display
+Example output:
 
-```bash
-# Display environment variables
-echo $HOME
-echo $USER
-echo $PATH
-
-# Display custom variables
-name="John"
-echo $name
-echo "Hello, $name"
-
-# Display with variable expansion
-echo "Current user: $USER, Home: $HOME"
+```text
+Hello, World
 ```
 
-## Advanced Features
-
-### Escape Sequences
+### 2. Print the value of a variable
 
 ```bash
-# Enable escape sequence interpretation
-echo -e "Hello\nWorld"          # New line
-echo -e "Name:\tJohn"           # Tab
-echo -e "Hello\bWorld"          # Backspace
-echo -e "Hello\rWorld"          # Carriage return
-echo -e "Line 1\vLine 2"        # Vertical tab
-echo -e "\aAlert sound"         # Alert/bell
-
-# Display backslash literally
-echo -e "Path: C:\\\\Users"     # Literal backslashes
-echo -e "Quote: \"Hello\""      # Escaped quotes
+echo "Your home directory is $HOME"
 ```
 
-### Output Control
+Example output:
 
-```bash
-# Suppress trailing newline
-echo -n "Enter your name: "
-
-# Multiple lines without newlines
-echo -n "Loading"
-echo -n "."
-echo -n "."
-echo "."
-
-# Combine with read for user input
-echo -n "Enter password: "
-read -s password
+```text
+Your home directory is /home/alex
 ```
 
-## File Operations
+The shell replaces `$HOME` with its value before `echo` runs.
 
-### Writing to Files
+### 3. See the difference between double and single quotes
 
 ```bash
-# Overwrite file content
-echo "Hello World" > file.txt
-
-# Create file with multiple lines
-echo -e "Line 1\nLine 2\nLine 3" > multiline.txt
-
-# Write variables to file
-echo "Current date: $(date)" > info.txt
-echo "Current user: $USER" >> info.txt
+echo 'Your home directory is $HOME'
 ```
 
-### Appending to Files
+Example output:
 
-```bash
-# Append to existing file
-echo "New line" >> file.txt
-
-# Append with timestamp
-echo "$(date): Log entry" >> logfile.txt
-
-# Append multiple lines
-echo -e "Error occurred\nTimestamp: $(date)" >> error.log
+```text
+Your home directory is $HOME
 ```
 
-## String Formatting and Manipulation
+Inside single quotes, the shell does not replace variables, so `$HOME` is printed as it is.
 
-### Formatting Text
+### 4. Keep extra spaces
 
 ```bash
-# Center text (simple approach)
-echo "        Centered Text        "
-
-# Create separators
-echo "================================"
-echo "          IMPORTANT             "
-echo "================================"
-
-# Box drawing
-echo "┌─────────────────┐"
-echo "│   System Info   │"
-echo "└─────────────────┘"
+echo Hello     World
+echo "Hello     World"
 ```
 
-### Color Output
+Example output:
 
-```bash
-# ANSI color codes
-echo -e "\033[31mRed text\033[0m"
-echo -e "\033[32mGreen text\033[0m"
-echo -e "\033[33mYellow text\033[0m"
-echo -e "\033[34mBlue text\033[0m"
-
-# Background colors
-echo -e "\033[41mRed background\033[0m"
-echo -e "\033[42mGreen background\033[0m"
-
-# Bold and italic
-echo -e "\033[1mBold text\033[0m"
-echo -e "\033[3mItalic text\033[0m"
+```text
+Hello World
+Hello     World
 ```
 
-## Practical Applications
+Without quotes, the shell splits the text into two words, and `echo` prints them with one space. With quotes, the text is one argument and the spaces stay.
 
-### System Information Display
+### 5. Use new lines and tabs
 
 ```bash
-# System status script
-echo "=== System Information ==="
-echo "Hostname: $(hostname)"
-echo "Current User: $USER"
-echo "Current Directory: $(pwd)"
-echo "Date/Time: $(date)"
-echo "Uptime: $(uptime -p)"
-echo "Memory Usage: $(free -h | grep Mem | awk '{print $3"/"$2}')"
+echo -e "Name:\tAlex\nCity:\tBerlin"
 ```
 
-### Configuration File Generation
+Example output:
 
-```bash
-# Generate configuration file
-echo "# Generated configuration - $(date)" > app.conf
-echo "server_name=$HOSTNAME" >> app.conf
-echo "port=8080" >> app.conf
-echo "debug=false" >> app.conf
-echo "log_level=info" >> app.conf
+```text
+Name:   Alex
+City:   Berlin
 ```
 
-### Log File Management
+Without `-e`, `echo` prints `Name:\tAlex\nCity:\tBerlin` as it is.
+
+### 6. Print without a newline at the end
 
 ```bash
-# Structured logging
-log_info() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') [INFO] $1" >> application.log
-}
-
-log_error() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $1" >> application.log
-}
-
-# Usage
-log_info "Application started"
-log_error "Database connection failed"
-```
-
-### Menu Creation
-
-```bash
-# Simple menu system
-show_menu() {
-    echo "================================="
-    echo "        Main Menu"
-    echo "================================="
-    echo "1. View System Info"
-    echo "2. List Files"
-    echo "3. Check Disk Usage"
-    echo "4. Exit"
-    echo "================================="
-    echo -n "Enter your choice: "
-}
-```
-
-## Command Substitution and Variables
-
-### Command Substitution
-
-```bash
-# Display command output
-echo "Current date is: $(date)"
-echo "Number of files: $(ls | wc -l)"
-echo "Free disk space: $(df -h / | tail -1 | awk '{print $4}')"
-
-# Multiple command substitution
-echo "System: $(uname -s), Kernel: $(uname -r), Architecture: $(uname -m)"
-```
-
-### Array and Variable Manipulation
-
-```bash
-# Array display
-fruits=("apple" "banana" "orange")
-echo "Fruits: ${fruits[@]}"
-echo "First fruit: ${fruits[0]}"
-
-# Variable with default values
-echo "Editor: ${EDITOR:-nano}"
-echo "Shell: ${SHELL:-/bin/bash}"
-
-# String length and manipulation
-text="Hello World"
-echo "Text: $text"
-echo "Length: ${#text}"
-echo "Uppercase: ${text^^}"
-echo "Lowercase: ${text,,}"
-```
-
-## Error Handling and Validation
-
-### Input Validation
-
-```bash
-# Check if variable is set
-if [ -n "$USER" ]; then
-    echo "User is set to: $USER"
-else
-    echo "User variable is not set"
-fi
-
-# Conditional output
-[ -d "/tmp" ] && echo "Directory /tmp exists" || echo "Directory /tmp not found"
-```
-
-### Error Messages
-
-```bash
-# Error to stderr
-echo "Error: Invalid input" >&2
-
-# Success/failure with exit codes
-if some_command; then
-    echo "✓ Command succeeded"
-else
-    echo "✗ Command failed" >&2
-    exit 1
-fi
-```
-
-## Interactive Features
-
-### User Prompts
-
-```bash
-# Simple prompt
 echo -n "Enter your name: "
 read name
-echo "Hello, $name!"
-
-# Yes/No prompt
-echo -n "Do you want to continue? (y/n): "
-read -n 1 answer
-echo
-case $answer in
-    y|Y) echo "Continuing..." ;;
-    n|N) echo "Aborting..." ;;
-    *) echo "Invalid choice" ;;
-esac
 ```
 
-### Progress Indicators
+The cursor stays on the same line after the message, so the user types the answer right after it.
+
+### 7. Write text to a file
 
 ```bash
-# Simple progress bar
-echo -n "Processing: "
-for i in {1..20}; do
-    echo -n "="
-    sleep 0.1
-done
-echo " Complete!"
-
-# Percentage progress
-for i in {0..100..10}; do
-    echo -ne "Progress: $i%\r"
-    sleep 0.2
-done
-echo -e "\nDone!"
+echo "first line" > notes.txt
+echo "second line" >> notes.txt
+cat notes.txt
 ```
 
-## Integration with Other Commands
+Example output:
 
-### Piping and Redirection
+```text
+first line
+second line
+```
+
+`>` creates the file or replaces its content. `>>` adds the text to the end of the file.
+
+### 8. Print the output of a command
 
 ```bash
-# Pipe to other commands
-echo "hello world" | tr '[:lower:]' '[:upper:]'
-echo "one two three" | wc -w
-
-# Complex pipelines
-echo "$PATH" | tr ':' '\n' | sort | uniq
-
-# Tee for simultaneous output and file writing
-echo "Important message" | tee -a important.log
+echo "Today is $(date +%A)"
 ```
 
-### Data Processing
+Example output:
 
-```bash
-# Generate data for processing
-echo "apple,5,red" | cut -d',' -f2
-echo "one:two:three" | awk -F':' '{print $2}'
-
-# Create structured data
-echo -e "Name,Age,City\nJohn,25,NYC\nJane,30,LA" > data.csv
+```text
+Today is Tuesday
 ```
 
-## Options and Flags Reference
+The shell runs the command inside `$( )` and puts its output in the text. This is called command substitution.
 
-|**Option**|**Description**|
-|:---|:---|
-|`-n`|Do not output trailing newline|
-|`-e`|Enable interpretation of backslash escapes|
-|`-E`|Disable interpretation of backslash escapes (default)|
+## Tips and common mistakes
 
-## Escape Sequences Reference
+- Always put variables in double quotes, for example `echo "$name"`. Without quotes, extra spaces disappear and a `*` in the value is replaced by file names.
+- Be careful with `>`. `echo "text" > important.txt` replaces everything in the file. Use `>>` to add to it.
+- In a `sh` script, `echo` can behave differently. On Ubuntu and Debian, `/bin/sh` is `dash`, which always handles backslashes and prints `-e` as text. Use `printf` when you need the same result in every shell.
+- To print an error message, send it to standard error with `>&2`: `echo "Error: file not found" >&2`.
+- To write to a file that only root can change, `sudo echo "text" > /etc/file` does not work, because the redirection runs as your user. Use `echo "text" | sudo tee /etc/file` instead.
 
-|**Sequence**|**Description**|
-|:---|:---|
-|`\a`|Alert (bell/beep)|
-|`\b`|Backspace|
-|`\c`|Suppress trailing newline|
-|`\e`|Escape character|
-|`\f`|Form feed|
-|`\n`|New line|
-|`\r`|Carriage return|
-|`\t`|Horizontal tab|
-|`\v`|Vertical tab|
-|`\\`|Literal backslash|
-|`\"`|Literal double quote|
-|`\nnn`|Character with octal value nnn|
-|`\xhh`|Character with hex value hh|
+## Try it yourself
 
-## Best Practices
+1. Run `echo $USER` and `echo $SHELL` to see your user name and your shell.
+2. Run `echo *` in your home directory and compare the result with `ls`.
+3. Create a file with three lines using `echo` and `>>`, then show it with `cat`.
 
-### Script Writing
+## Going further
 
-```bash
-# Use quotes to prevent word splitting
-echo "Value: $variable"  # Good
-echo Value: $variable    # Can cause issues
+- `echo -e "\e[32mGreen text\e[0m"` prints text in color. The code `32` means green, `31` red, `33` yellow and `1` bold. `\e[0m` resets the color.
+- `echo -e "Progress: 50%\r"` returns the cursor to the start of the line with `\r`, so the next output overwrites it. Scripts use this for simple progress indicators.
+- `echo "$PATH" | tr ':' '\n'` prints each directory of your `PATH` on its own line.
 
-# Use -e when needed
-echo -e "Multi\nLine"    # Correct for escape sequences
-echo "Multi\nLine"       # Literal backslash-n
+## Related commands
 
-# Consistent formatting
-echo "Starting process..."
-echo "Process completed successfully."
-echo "Results saved to: $output_file"
-```
-
-### Debugging and Logging
-
-```bash
-# Debug information
-echo "DEBUG: Variable value is '$variable'" >&2
-
-# Timestamped logs
-echo "[$(date)] Starting backup process" >> backup.log
-
-# Function for consistent logging
-log() {
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a application.log
-}
-```
-
-## Important Notes
-
-- `echo` behavior may vary between different shells (bash, dash, zsh)
-- Use `printf` for more portable and precise formatting
-- Single quotes preserve literal values, double quotes allow variable expansion
-- Always quote variables to prevent word splitting
-- Use `echo -e` only when you need escape sequence interpretation
-- `echo` adds a newline by default; use `-n` to suppress it
-
-The `echo` command is fundamental to shell scripting and command-line operations, providing flexible text output capabilities for various use cases.
-
-For more details, check the manual: `man echo`
+- `printf`: prints formatted text and works the same way in every shell.
+- `cat`: prints the content of files.
+- `tee`: writes its input to a file and to the terminal at the same time.
+- `read`: reads a line of input from the user.

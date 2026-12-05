@@ -1,184 +1,192 @@
 # The `printf` command
 
-This command lets you print the value of a variable by formatting it using rules. It is pretty similar to the printf in C language.
+The `printf` command prints text in a format that you define, for example with fixed widths or a set number of decimal places.
 
-### Syntax:
-```
-$printf [-v variable_name] format [arguments]
-```
+## What it does
 
-### Options:
+`printf` takes a format string and a list of arguments. The format string is a template. It contains normal text, special characters such as `\n` (new line), and format specifiers such as `%s` or `%d`. Each format specifier is a placeholder that `printf` replaces with the next argument.
 
-| OPTION      | Description                                                                                        |
-| ---         | ---                                                                                                |
-| `FORMAT`    | FORMAT controls the output, and defines the way that the ARGUMENTs will be expressed in the output |
-| `ARGUMENT`  | An ARGUMENT will be inserted into the formatted output according to the definition of FORMAT       |
-| `--help`    | Display help and exit |                                                                                      |
-| `--version` | Output version information adn exit |                                                                        |
+Unlike `echo`, `printf` does not add a newline at the end. You add it yourself with `\n`. `printf` also behaves the same way in every shell, so it is the better choice for scripts.
 
-### Formats:
+`printf` works like the `printf` function in the C programming language. In Bash, it is built into the shell. There is also a program `/usr/bin/printf`.
 
-The anatomy of the FORMAT string can be extracted into three different parts,
+## Syntax
 
-- _ordinary characters_, which are copied exactly the same characters as were used originally to the output.
-- _interpreted character_ sequences, which are escaped with a backslash ("\\").
-- _conversion specifications_, this one will define the way the ARGUMENTs will be expressed as part of the output.
-
-
-You can see those parts in this example,
-
-```
-printf " %s is where over %d million developers shape \"the future of sofware.\" " Github 65
+```bash
+printf FORMAT [ARGUMENT...]
 ```
 
-The output:
+- `FORMAT` is the template. Put it in quotes.
+- `ARGUMENT` is a value that replaces a format specifier. The first argument goes to the first specifier, the second to the second, and so on.
 
-```
-Github is where over 65 million developers shape "the future of sofware."
-```
+These are the format specifiers you use most often:
 
-There are two conversion specifications `%s` and `%d`, and there are two escaped characters which are the opening and closing double-quotes wrapping the words of _the future of software_. Other than that are the ordinary characters. 
+| Specifier | What it prints |
+|:---|:---|
+| `%s` | A string (text) |
+| `%d` | A whole number (integer) |
+| `%f` | A decimal number. Shows 6 decimal places by default |
+| `%x` | A whole number in hexadecimal (base 16) |
+| `%o` | A whole number in octal (base 8) |
+| `%e` | A decimal number in scientific notation, such as `1.234568e+04` |
+| `%c` | The first character of the argument |
+| `%b` | A string, with backslash sequences such as `\n` turned into special characters |
+| `%%` | A percent sign |
 
-### Conversion Specifications:
+You can add a width and a precision between the `%` and the letter:
 
-Each conversion specification begins with a `%` and ends with a `conversion character`. Between the `%` and the `conversion character` there may be, in order:
+- `%10s` prints the text in a field of 10 characters, aligned to the right.
+- `%-10s` does the same, aligned to the left.
+- `%05d` pads a number with zeros to 5 digits.
+- `%.2f` prints a number with 2 decimal places.
 
-|     |     |
-| --- | --- |
-| `-`        | A minus sign. This tells printf to left-adjust the conversion of the argument |
-| _number_   | An integer that specifies field width; printf prints a conversion of ARGUMENT in a field at least number characters wide. If necessary it will be padded on the left (or right, if left-adjustment is called for) to make up the field width |
-| `.`	     | A period, which separates the field width from the precision |
-| _number_   | An integer, the precision, which specifies the maximum number of characters to be printed from a string, or the number of digits after the decimal point of a floating-point value, or the minimum number of digits for an integer |
-| `h` or `l` |	These differentiate between a short and a long integer, respectively, and are generally only needed for computer programming |
+The backslash sequences in the format are the same as with `echo -e`: `\n` (new line), `\t` (tab) and `\\` (backslash).
 
-The conversion characters tell `printf` what kind of argument to print out, are as follows:
+## Common options
 
-| Conversion char |	Argument type |
-| --- | --- |
-| `s`    | A string |
-| `c`    | An integer, expressed as a character corresponds ASCII code |
-| `d, i`    | An integer as a decimal number |
-| `o`    | An integer as an unsigned octal number |
-| `x, X`    | An integer as an unsigned hexadecimal number |
-| `u`    | An integer as an unsigned decimal number |
-| `f`    | A floating-point number with a default precision of 6 |
-| `e, E`    | A floating-point number in scientific notation |
-| `p`    | A memory address pointer |
-| `%`    | No conversion |
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-v VAR` | | Saves the result in the shell variable `VAR` instead of printing it (Bash only) |
 
+## Examples
 
+### 1. Print a line of text
 
-Here is the list of some examples of the `printf` output the ARGUMENT. we can put any word but in this one we put a 'linuxcommand` word and enclosed it with quotes so we can see easier the position related to the whitespaces.
-
-| FORMAT string | ARGUMENT string   | Output string   |
-| ---           | ---               | ---             |
-| `"%s"`	    | `"linuxcommand"`  | "linuxcommand"  | 
-| `"%5s"`	    | `"linuxcommand"`	| "linuxcommand"  |
-| `"%.5s"`	    | `"linuxcommand"`	| "linux"         |
-| `"%-8s"`      | `"linuxcommand"`	| "linuxcommand"  |
-| `"%-15s"`     | `"linuxcommand"`	| "linuxcommand " |
-| `"%12.5s"`    | `"linuxcommand"`	| " linux"        |
-| `"%-12.5"`    | `"linuxcommand"`	| "linux "        |
-| `"%-12.4"`    | `"linuxcommand"`	| "linu "         |
-
-Notes:
-
-- `printf` requires the number of conversion strings to match the number of ARGUMENTs 
-- `printf` maps the conversion strings one-to-one, and expects to find exactly one ARGUMENT for each conversion string
-- Conversion strings are always interpreted from left to right.
-
-Here's the example:
-
-The input
-
-```
-printf "We know %f is %s %d" 12.07 "larger than" 12
+```bash
+printf "Hello, %s\n" "Alex"
 ```
 
-The output:
+Example output:
 
-```
-We know 12.070000 is larger than 12
-```
-
-The example above shows 3 arguments, _12.07_, _larger than_, and _12_. Each of them interpreted from left to right one-to-one with the given 3 conversion strings (`%f`, `%d`, `%s`).
-
-Character sequences which are interpreted as special characters by `printf`:
-
-| Escaped char | Description   |
-| ---     | ---    |
-| `\a`    |	issues an alert (plays a bell). Usually ASCII BEL characters |
-| `\b`    |	prints a backspace                    |
-| `\c`    |	instructs `printf` to produce no further output |
-| `\e`    |	prints an escape character (ASCII code 27) |
-| `\f`    |	prints a form feed |
-| `\n`    |	prints a newline |
-| `\r`    |	prints a carriage return |
-| `\t`    |	prints a horizontal tab |
-| `\v`    |	prints a vertical tab |
-| `\"`    | prints a double-quote (") |
-| `\\`	  | prints a backslash (\) |
-| `\NNN`  |	prints a byte with octal value `NNN` (1 to 3 digits)
-| `\xHH`  |	prints a byte with hexadecimal value `HH` (1 to 2 digits)
-| `\uHHHH`|	prints the unicode character with hexadecimal value `HHHH` (4 digits) |
-| `\UHHHHHHHH` |	prints the unicode character with hexadecimal value `HHHHHHHH` (8 digits) |
-| `%b`	  |	prints ARGUMENT as a string with "\\" escapes interpreted as listed above, with the exception that octal escapes take the form `\0` or `\0NN` |
-
-
-### Examples:
-The format specifiers usually used with printf are stated in the examples below:
-
-- %s
-
-```
-$printf "%s\n" "Printf command documentation!"
-```
-This will print `Printf command documentation!` in the shell.
-
-### Other important attributes of printf command:
-
-- `%b` - Prints arguments by expanding backslash escape sequences.
-- `%q` - Prints arguments in a shell-quoted format which is reusable as input.
-- `%d` , `%i` - Prints arguments in the format of signed decimal integers.
-- `%u` - Prints arguments in the format of unsigned decimal integers.
-- `%o` - Prints arguments in the format of unsigned octal(base 8) integers.
-- `%x`, `%X` - Prints arguments in the format of unsigned hexadecimal(base 16) integers. %x prints lower-case letters and %X prints upper-case letters.
-- `%e`, `%E` - Prints arguments in the format of floating-point numbers in exponential notation. %e prints lower-case letters and %E prints upper-case.
-- `%a`, `%A` - Prints arguments in the format of floating-point numbers in hexadecimal(base 16) fractional notation. %a prints lower-case letters and %A prints upper-case.
-- `%g`, `%G` - Prints arguments in the format of floating-point numbers in normal or exponential notation, whichever is more appropriate for the given value and precision. %g prints lower-case letters and %G prints upper-case.
-- `%c` - Prints arguments as single characters.
-- `%f` - Prints arguments as floating-point numbers.
-- `%s` - Prints arguments as strings.
-- `%%` - Prints a "%" symbol.
-
-
-#### More Examples:
-
-The input:
-```
-printf 'Hello\nyoung\nman!'
-```
-The output:
-
-```
-hello 
-young
-man!
+```text
+Hello, Alex
 ```
 
-The two `\n` break the sentence into 3 parts of words.
+`%s` is replaced by `Alex`, and `\n` ends the line.
 
+### 2. Combine text and numbers
 
-
-The input:
-```
-printf "%f\n" 2.5 5.75
-```
-
-The output
-```
-2.500000
-5.750000
+```bash
+printf "%s is %d years old\n" Alex 34
 ```
 
-The `%f` specifier combined with the `\n` interpreted the two arguments in the form of floating point in the seperated new lines.
+Example output:
+
+```text
+Alex is 34 years old
+```
+
+### 3. Round a number
+
+```bash
+printf "%.2f\n" 3.14159
+```
+
+Example output:
+
+```text
+3.14
+```
+
+### 4. Print a table with aligned columns
+
+```bash
+printf "%-10s %6s\n" Item Price
+printf "%-10s %6.2f\n" Apples 1.5 Bread 2.25 Milk 0.99
+```
+
+Example output:
+
+```text
+Item        Price
+Apples       1.50
+Bread        2.25
+Milk         0.99
+```
+
+`%-10s` puts each name in a column of 10 characters, aligned to the left. `%6.2f` puts each price in a column of 6 characters with two decimal places. The second command has six arguments but only two specifiers, so `printf` uses the format three times.
+
+### 5. Print each argument on its own line
+
+```bash
+printf "%s\n" one two three
+```
+
+Example output:
+
+```text
+one
+two
+three
+```
+
+### 6. Pad numbers with zeros
+
+```bash
+printf "file_%03d.txt\n" 1 2 10
+```
+
+Example output:
+
+```text
+file_001.txt
+file_002.txt
+file_010.txt
+```
+
+This is useful for file names that sort in the right order.
+
+### 7. Print a percent sign and other number formats
+
+```bash
+printf "Done: %d%%\n" 75
+printf "%d in hex is %x\n" 255 255
+```
+
+Example output:
+
+```text
+Done: 75%
+255 in hex is ff
+```
+
+### 8. Save the result in a variable
+
+```bash
+printf -v greeting "Hello, %s" "Alex"
+echo "$greeting"
+```
+
+Example output:
+
+```text
+Hello, Alex
+```
+
+## Tips and common mistakes
+
+- `printf` does not add a newline. If you forget `\n`, the shell prompt appears on the same line as the output.
+- Put the format in quotes. Without quotes, the shell removes the backslashes before `printf` sees them.
+- Do not put a variable directly in the format, as in `printf "$text"`. If the text contains `%` or `\`, the output is wrong. Use `printf "%s\n" "$text"` instead.
+- If an argument is not a number, `%d` prints an error such as `printf: abc: invalid number` and uses `0`.
+- If there are fewer arguments than specifiers, `printf` uses an empty string or `0` for the missing ones.
+- Decimal numbers use a dot (`3.14`). In some language settings (locales), `printf` expects a comma instead.
+
+## Try it yourself
+
+1. Print your user name and home directory with `printf "User: %s\nHome: %s\n" "$USER" "$HOME"`.
+2. Print the numbers 1 to 5 with three digits each, using `printf "%03d\n" 1 2 3 4 5`.
+3. Make a small table of three items and their prices with aligned columns.
+
+## Going further
+
+- `%q` prints a string with quotes or backslashes so that it can be used again as shell input, for example `printf "%q\n" "my file.txt"` prints `my\ file.txt`.
+- In Bash, `printf "%(%Y-%m-%d)T\n" -1` prints today's date without running `date`.
+- `%e` and `%g` print numbers in scientific notation. Upper case versions (`%X`, `%E`, `%G`) use capital letters.
+
+## Related commands
+
+- `echo`: prints text with a newline at the end. It is shorter for simple messages.
+- `column`: lines up text into columns.
+- `seq`: prints sequences of numbers and also accepts a format with `-f`.
+- `date`: prints the date and time in a format you choose.

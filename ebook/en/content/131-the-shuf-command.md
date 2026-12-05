@@ -1,172 +1,178 @@
 # The `shuf` command
 
-The `shuf` command in Linux writes a random permutation of the input lines to standard output. It pseudo randomizes an input in the same way as the cards are shuffled. It is a part of GNU Coreutils and is not a part of POSIX. This command reads either from a file or standard input in bash and randomizes those input lines and displays the output.
+The `shuf` command prints lines of input in a random order.
+
+## What it does
+
+`shuf` works like shuffling a deck of cards. It reads lines, mixes them, and prints them in a random order. Each time you run it, the order is different. The original file does not change.
+
+`shuf` can get its input in three ways:
+
+- From a file, or from standard input if you give no file.
+- From the arguments on the command line, with `-e`.
+- From a range of numbers, with `-i`, for example `1-100`.
+
+You use `shuf` to pick a random line from a file, to choose a random winner from a list of names, to make random test data, or to print a list in a different order each time. `shuf` is part of GNU coreutils, so it is installed on most Linux systems.
 
 ## Syntax
-```
-# file shuf
-shuf [OPTION] [FILE]
 
-# list shuf
-shuf -e [OPTION]... [ARG]
-
-# range shuf
-shuf -i LO-HI [OPTION]
+```bash
+shuf [OPTIONS] [FILE]
+shuf -e [OPTIONS] [ARG...]
+shuf -i LO-HI [OPTIONS]
 ```
 
-Like other Linux commands, `shuf` command comes with `-–help` option:
-```
-[user@home ~]$ shuf --help
-Usage: shuf [OPTION]... [FILE]
-  or:  shuf -e [OPTION]... [ARG]...
-  or:  shuf -i LO-HI [OPTION]...
-Write a random permutation of the input lines to standard output.
+- `OPTIONS` change how many lines are printed and where they go.
+- `FILE` is the file to shuffle. If you leave it out, or use `-`, `shuf` reads standard input.
+- `ARG` is a value to shuffle. With `-e`, each argument is one line.
+- `LO-HI` is a range of whole numbers, from `LO` to `HI`.
 
-With no FILE, or when FILE is -, read standard input.
+## Common options
 
-Mandatory arguments to long options are mandatory for short options too.
-  -e, --echo                treat each ARG as an input line
-  -i, --input-range=LO-HI   treat each number LO through HI as an input line
-  -n, --head-count=COUNT    output at most COUNT lines
-  -o, --output=FILE         write result to FILE instead of standard output
-      --random-source=FILE  get random bytes from FILE
-  -r, --repeat              output lines can be repeated
-  -z, --zero-terminated     line delimiter is NUL, not newline
-```
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n COUNT` | `--head-count=COUNT` | Prints at most `COUNT` lines |
+| `-e` | `--echo` | Treats each argument as an input line |
+| `-i LO-HI` | `--input-range=LO-HI` | Treats each number from `LO` to `HI` as an input line |
+| `-r` | `--repeat` | Allows the same line to be picked more than once |
+| `-o FILE` | `--output=FILE` | Writes the result to `FILE` instead of the terminal |
+| `-z` | `--zero-terminated` | Uses the NUL character to end lines instead of a newline |
 
-## Examples:
+## Examples
 
-### shuf command without any option or argument.
+For these examples, create a file with five names:
 
-```
-shuf
+```bash
+printf "alex\nmaria\nsam\nlena\nomar\n" > names.txt
 ```
 
-When `shuf` command is used without any argument in the command line, it takes input from the user until `CTRL-D` is entered to terminate the set of inputs. It displays the input lines in a shuffled form. If `1, 2, 3, 4 and 5` are entered as input lines, then it generates `1, 2, 3, 4 and 5` in random order in the output as seen in the illustration below:
+### 1. Shuffle the lines of a file
 
+```bash
+shuf names.txt
 ```
-[user@home ~]$ shuf
-1
-2
+
+Example output:
+
+```text
+maria
+alex
+lena
+sam
+omar
+```
+
+Run the command again and the order changes.
+
+### 2. Pick one random line
+
+```bash
+shuf -n 1 names.txt
+```
+
+Example output:
+
+```text
+omar
+```
+
+This is a simple way to choose a random winner from a list.
+
+### 3. Shuffle values given on the command line
+
+```bash
+shuf -e red green blue
+```
+
+Example output:
+
+```text
+green
+blue
+red
+```
+
+### 4. Pick random numbers from a range
+
+```bash
+shuf -i 1-10 -n 3
+```
+
+Example output:
+
+```text
 3
-4
-5
-
-4
-5
+8
 1
-2
-3
 ```
 
-Consider an example where Input is taken  from the pipe:
+Each number from 1 to 10 appears at most once, so the three numbers are always different.
 
+### 5. Allow repeated values
+
+```bash
+shuf -r -n 5 -e heads tails
 ```
-{
+
+Example output:
+
+```text
+heads
+heads
+tails
+tails
+tails
+```
+
+With `-r`, `shuf` can pick the same line again, like flipping a coin five times. Without `-n`, `-r` runs forever. Press `Ctrl+C` to stop it.
+
+### 6. Shuffle the output of another command
+
+```bash
 seq 5 | shuf
-}
 ```
 
-`seq 5` returns the integers sequentially from `1` to `5` while the `shuf` command takes it as input and shuffles the content i.e, the integers from `1` to `5`. Hence, `1` to `5` is displayed as output in random order.
+Example output:
 
-```
-[user@home ~]$ {
-> seq 5 | shuf
-> }
-5
-4
-2
-3
-1
-```
-
-### File shuf
-
-When `shuf` command is used without `-e` or `-i` option, then it operates as a file shuf i.e, it shuffles the contents of the file. The `<file_name>` is the last parameter of the `shuf` command and if it is not given, then input has to be provided from the shell or pipe. 
-
-Consider an example where input is taken from a file:
-
-```
-shuf file.txt
-```
-
-Suppose file.txt contains 6 lines, then the shuf command displays the input lines in random order as output.
-
-```
-[user@home ~]$ cat file.txt
-line-1
-line-2
-line-3
-line-4
-line-5
-
-[user@home ~]$ shuf file.txt
-line-5
-line-4
-line-1
-line-3
-line-2
-```
-
-Any number of lines can be randomized by using `-n` option.
-
-```
-shuf -n 2 file.txt
-```
-
-This will display any two random lines from the file.
-
-```
-line-5
-line-2
-```
-
-### List shuf
-
-When `-e` option is used with shuf command, it works as a list shuf. The arguments of the command are taken as the input line for the shuf.
-
-Consider an example:
-
-```
-shuf -e A B C D E
-```
-
-It will take `A, B, C, D, E` as input lines, and will shuffle them to display the output.
-
-```
-A
-C
-B
-D
-E
-```
-
-Any number of input lines can be displayed using the `-n` option along with `-e` option.
-
-```
-shuf -e -n 2 A B C D E
-```
-
-This will display any two of the inputs.
-
-```
-E
-A
-```
-
-### Range shuf
-
-When `-i` option is used along with `shuf` command, it acts as a `range shuf`. It requires a range of input as input where `L0` is the lower bound while `HI` is the upper bound. It displays integers from `L0-HI` in shuffled form.
-
-```
-[user@home ~]$ shuf -i 1-5
+```text
 4
 1
-3
 2
 5
+3
 ```
 
-## Conclusion
+`seq 5` prints the numbers from 1 to 5, and `shuf` mixes them.
 
-The `shuf` command helps you randomize input lines. And there are features to limit the number of output lines, repeat lines and even generate random positive integers. Once you're done practicing whatever we've discussed here, head to the tool's [man page](https://linux.die.net/man/1/shuf) to know more about it.
+### 7. Save the result to a file
+
+```bash
+shuf names.txt -o mixed.txt
+```
+
+The shuffled lines go into `mixed.txt`. With `-o`, you can also write back to the input file (`shuf names.txt -o names.txt`), because `shuf` reads all the input before it writes.
+
+## Tips and common mistakes
+
+- `shuf` with no file and no options waits for you to type lines. Type a few lines, then press `Ctrl+D` to see them shuffled.
+- `-n` larger than the number of lines is not an error. `shuf` prints all the lines once.
+- `shuf names.txt > names.txt` empties the file, because the shell clears it before `shuf` reads it. Use `-o` instead.
+- `shuf` is fine for games, tests and samples. Do not use it to create passwords or keys. Use a tool made for that, such as `openssl rand`.
+
+## Try it yourself
+
+1. Run `shuf -i 1-6 -n 1` a few times to roll a dice.
+2. Run `ls | shuf -n 1` to pick a random file in the current directory.
+3. Create a file with five tasks and use `shuf` to decide the order in which you do them.
+
+## Going further
+
+- `--random-source=FILE` reads random data from a file. If you use the same file each time, you get the same order each time, which helps when you test scripts.
+- `shuf -n 100 big.csv` takes a random sample of 100 lines from a large file, for example to test a script on a small part of the data.
+
+## Related commands
+
+- `sort`: sorts lines. `sort -R` also mixes lines, but puts identical lines next to each other.
+- `seq`: prints a sequence of numbers.
+- `head`: prints the first lines of its input.
+- `uniq`: removes repeated lines that follow each other.
