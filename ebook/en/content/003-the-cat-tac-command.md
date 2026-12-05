@@ -1,152 +1,185 @@
-# The `cat` command
----
+# The `cat` and `tac` commands
 
-The `cat` command allows us to create single or multiple files, to view the content of a file or to concatenate files and redirect the output to the terminal or files.
+The `cat` command prints the contents of files, and `tac` prints them with the last line first.
 
-The "cat" stands for 'concatenate.' and it's one of the most frequently used commands in the Linux terminal.
+## What it does
 
+The name `cat` comes from "concatenate", which means to join things together. `cat` reads one or more files and prints them to the screen, one after the other. It is the quickest way to look at a short file, such as a configuration file or a note.
 
-### Examples of uses:
+With the shell's `>` and `>>` operators, you can send the output of `cat` to a file instead of the screen. This lets you join files, copy a file's contents, or write a small new file.
 
+`tac` is `cat` spelled backwards. It prints each file starting from the last line and ending with the first. It does not reverse the characters inside each line, only the order of the lines. This is useful for log files, where the newest entries are at the end.
 
-1. To display the content of a file in terminal:
+If you run `cat` or `tac` with no file name, they read what you type on the keyboard. Press `Ctrl+D` to finish.
 
-```
-cat <specified_file_name>
-```
+## Syntax
 
-2. To display the content of multiple files in terminal:
-
-```
-cat file1 file2 ...
+```bash
+cat [OPTIONS] [FILE...]
+tac [OPTIONS] [FILE...]
 ```
 
-3. To create a file with the cat command:
+- `OPTIONS` change how the output looks.
+- `FILE` is one or more files to print. If you give several files, they are printed in the order you list them.
 
-```
-cat > file_name
-```
+## Common options
 
-4. To display all files in current directory with the same filetype:
+Options for `cat`:
 
-```
-cat *.<filetype>
-```
-
-5. To display the content of all the files in current directory:
-
-```
-cat *
-```
-
-6. To put the output of a given file into another file:
-
-```
-cat old_file_name > new_file_name
-```
-7. Use cat command with `more` and `less` options:
-
-```
-cat filename | more
-cat filename | less
-```
-
-8. Append the contents of file1 to file2:
-
-```
-cat file1 >> file2
-```
-
-9. To concatenate two files together in a new file:
-
-```
-cat file1_name file2_name merge_file_name
-```
-
-10. Some implementations of cat, with option -n, it's possible to show line numbers:
-
-```
-cat -n file1_name file2_name > new_numbered_file_name
-```
-
-
-### Syntax:
-
-```
-cat [OPTION] [FILE]...
-```
-
-### Additional Flags and their Functionalities:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
+| Option | Long form | What it does |
 |:---|:---|:---|
-|`-A`| `--show-all` |equivalent to -vET|
-|`-b`| `--number-nonblank` |number nonempty output lines, overrides -n|
-|`-e`|<center>-</center>| equivalent to -vE|
-|`-T`|<center>-</center>|Display tab separated lines in file opened with ```cat``` command.|
-|`-E`|<center>-</center>|To show $ at the end of each file.|
-|`-n`| `--number`|number all output lines|
-|`-s`| `--squeeze-blank`|suppress repeated empty output lines|
-|`-u`|<center>-</center>|(ignored)|
-|`-v`| `--show-nonprinting`|use ^ and M- notation, except for LFD and TAB|
-|<center>-</center>|`--help` |display this help and exit|
-|<center>-</center>|`--version`|output version information and exit|
+| `-n` | `--number` | Numbers all output lines |
+| `-b` | `--number-nonblank` | Numbers only lines that are not empty |
+| `-s` | `--squeeze-blank` | Shows several empty lines in a row as one empty line |
+| `-E` | `--show-ends` | Shows a `$` at the end of each line |
+| `-T` | `--show-tabs` | Shows tab characters as `^I` |
+| `-v` | `--show-nonprinting` | Shows invisible control characters, except tabs and line ends |
+| `-A` | `--show-all` | Same as `-vET`. Shows all hidden characters |
 
+Options for `tac`:
 
----
-
-
-# The `tac` command
-
-`tac` is a Linux command that allows you to view files line-by-line, beginning from the last line. (tac doesn't reverse the contents of each individual line, only the order in which the lines are presented.) It is named by analogy with `cat`.
-
-
-### Examples of uses:
-
-
-1. To display the content of a file in terminal:
-
-```
-tac <specified_file_name>
-```
-
-2. This option attaches the separator before instead of after.
-
-```
-tac -b concat_file_name tac_example_file_name
-```
-3. This option will interpret the separator as a regular expression.
-```
-tac -r concat_file_name tac_example_file_name
-```
-4. This option uses STRING as the separator instead of newline.
-```
-tac -s concat_file_name tac_example_file_name
-```
-
-5. This option will display the help text and exit.
-
-```
-tac --help
-```
-6. This option will give the version information and exit.
-
-```
-tac --version
-```
-
-### Syntax:
-
-```
-tac [OPTION]... [FILE]...
-```
-
-### Additional Flags and their Functionalities:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
+| Option | Long form | What it does |
 |:---|:---|:---|
-|`-b`|`--before`|attach the separator before instead of after|
-|`-r`| `--regex`|interpret the separator as a regular expression|
-|`-s`| `--separator=STRING`|use STRING as the separator instead of newline|
-|<center>-</center>|`--help`|display this help and exit|
-|<center>-</center>|`--version`|output version information and exit|
+| `-s STRING` | `--separator=STRING` | Uses `STRING` to split the input instead of a new line |
+| `-b` | `--before` | Puts the separator before each part instead of after it |
+| `-r` | `--regex` | Treats the separator as a regular expression |
+
+## Examples
+
+### 1. Show the contents of a file
+
+```bash
+cat fruits.txt
+```
+
+Example output:
+
+```text
+apple
+banana
+cherry
+```
+
+### 2. Show several files one after the other
+
+```bash
+cat fruits.txt vegetables.txt
+```
+
+Example output:
+
+```text
+apple
+banana
+cherry
+carrot
+potato
+```
+
+### 3. Show line numbers
+
+```bash
+cat -n fruits.txt
+```
+
+Example output:
+
+```text
+     1	apple
+     2	banana
+     3	cherry
+```
+
+### 4. Join files into a new file
+
+```bash
+cat fruits.txt vegetables.txt > food.txt
+```
+
+The `>` operator sends the output to `food.txt`. If `food.txt` already exists, its contents are replaced.
+
+### 5. Add a file to the end of another file
+
+```bash
+cat vegetables.txt >> shopping.txt
+```
+
+The `>>` operator adds the output to the end of `shopping.txt` and keeps what was already there.
+
+### 6. Write a short file from the keyboard
+
+```bash
+cat > todo.txt
+```
+
+Type your lines, then press `Ctrl+D` on an empty line to save and finish. This replaces any existing `todo.txt`.
+
+### 7. Find hidden characters
+
+Tabs and extra spaces at the end of a line can break configuration files. `-A` makes them visible.
+
+```bash
+cat -A settings.conf
+```
+
+Example output:
+
+```text
+name^Iage$
+port = 8080 $
+```
+
+`^I` is a tab, and `$` marks the end of each line. The space before the second `$` is a trailing space.
+
+### 8. Show a file with the last line first
+
+```bash
+tac fruits.txt
+```
+
+Example output:
+
+```text
+cherry
+banana
+apple
+```
+
+To see the newest entries of a log file first, use `sudo tac /var/log/syslog | less`.
+
+## Tips and common mistakes
+
+- `cat > file.txt` replaces the whole file without asking. Use `>>` when you want to add to a file.
+- Do not use the same file for input and output, as in `cat notes.txt > notes.txt`. The shell empties `notes.txt` before `cat` reads it, and the contents are lost.
+- `cat` prints the whole file at once. For long files, use `less` so you can scroll, or `head` and `tail` to see only the start or the end.
+- `cat` on a binary file, such as an image or a program, prints unreadable characters and can mess up your terminal. If that happens, type `reset` and press `Enter`.
+- On Debian and Ubuntu, `/var/log/syslog` exists. On Fedora and Red Hat Enterprise Linux, system logs are in `/var/log/messages` or are read with `journalctl`.
+
+## Try it yourself
+
+1. Run `cat /etc/os-release` to see which Linux distribution you use.
+2. Create a file with `cat > test.txt`, type three lines, and press `Ctrl+D`. Then run `cat -n test.txt` and `tac test.txt`.
+3. Run `cat test.txt test.txt > double.txt`, then `cat double.txt`. The text appears twice.
+
+## Going further
+
+- `cat` reads standard input when the file name is `-`. For example, `echo "Header" | cat - body.txt` prints `Header` and then the contents of `body.txt`.
+- A here document writes several lines to a file in a script:
+
+  ```bash
+  cat > config.txt << EOF
+  name=alex
+  port=8080
+  EOF
+  ```
+
+- `tac -s` lets you reverse blocks that are separated by something other than a new line. For example, `tac -s ","` reverses comma separated parts.
+- `nl` numbers lines with more control than `cat -n`.
+
+## Related commands
+
+- `less`: shows a long file one screen at a time.
+- `head`: shows the first lines of a file.
+- `tail`: shows the last lines of a file.
+- `nl`: adds line numbers to a file.
+- `rev`: reverses the characters in each line.
