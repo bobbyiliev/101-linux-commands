@@ -8,9 +8,9 @@ In this tutorial, I will show you how to use the `rsync` command and copy files 
 
 Before you get started, you would need to have 2 Linux servers. I will be using DigitalOcean for the demo and deploy 2 Ubuntu servers.
 
-You can use my referral link to get a free $100 credit that you could use to deploy your virtual machines and test the guide yourself on a few DigitalOcean servers:
+If you want to follow along on your own DigitalOcean servers, you can sign up with this referral link:
 
-**[DigitalOcean $100 Free Credit](https://m.do.co/c/2a9bba940f39)**
+**[Sign up for DigitalOcean](https://m.do.co/c/2a9bba940f39)**
 
 ## Transfer Files from local server to remote
 
