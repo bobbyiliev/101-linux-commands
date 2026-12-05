@@ -41,6 +41,7 @@ class Chapter:
     title: str
     names: List[str]
     summary: str
+    summary_markdown: str
     markdown: str
     sections: Dict[str, str] = field(default_factory=dict)
     options: List[Option] = field(default_factory=list)
@@ -230,6 +231,7 @@ def parse_chapter(path: Path) -> Chapter:
         title=strip_markdown(title),
         names=names,
         summary=strip_markdown(first_paragraph(markdown)),
+        summary_markdown=first_paragraph(markdown),
         markdown=markdown,
         sections=sections,
         options=parse_options(options_section),

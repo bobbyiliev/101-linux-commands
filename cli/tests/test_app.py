@@ -104,3 +104,25 @@ def test_explain_without_quotes():
 
     assert result.exit_code == 0
     assert "Shows hidden files" in result.output
+
+
+def test_quiz_counts_the_score():
+    result = runner.invoke(app, ["quiz", "-n", "2", "--seed", "1"], input="A\nA\n")
+
+    assert result.exit_code == 0
+    assert "Question 1 of 2" in result.output
+    assert "You got" in result.output
+
+
+def test_quiz_with_an_unknown_topic():
+    result = run("quiz", "--category", "cooking")
+
+    assert result.exit_code == 1
+    assert "Not enough commands" in result.output
+
+
+def test_today_shows_a_command_with_examples():
+    result = run("today")
+
+    assert result.exit_code == 0
+    assert "Read the chapter: l101" in result.output

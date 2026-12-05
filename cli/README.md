@@ -51,6 +51,20 @@ tar  The tar command packs many files into one archive file and unpacks them aga
 
 Put the command in quotes when it contains a pipe (`|`), `;` or `&&`, so your shell passes it to `l101` as one piece.
 
+Practice with a short quiz. Each question has four answers. Type the letter of your answer and press `Enter`:
+
+```bash
+l101 quiz
+l101 quiz --questions 10 --category text
+```
+
+Learn one new command each day:
+
+```bash
+l101 today
+l101 today --random
+```
+
 See all commands, grouped by topic:
 
 ```bash
@@ -66,6 +80,8 @@ Run `l101 --help` or `l101 COMMAND --help` for all options.
 | `l101 show NAME` | Same as above, with options to show only the examples or the options |
 | `l101 search WORDS` | Finds commands by name or by what they do |
 | `l101 explain "COMMAND LINE"` | Explains each option in a command line |
+| `l101 quiz` | Asks a few multiple choice questions |
+| `l101 today` | Shows the command of the day with examples |
 | `l101 list` | Lists all commands by topic |
 
 ## Development

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import difflib
 import os
+import random
+from datetime import date
 from typing import Any, Dict, List, Optional
 
 import typer
@@ -17,6 +19,7 @@ from l101 import __version__
 from l101.book import Chapter, find_chapter, load_book, search
 from l101.categories import CATEGORIES, OTHER
 from l101.explain import explain_line
+from l101.quiz import LETTERS, command_of_the_day, make_questions
 
 console = Console()
 
@@ -229,6 +232,64 @@ def explain(
     if known:
         console.print()
         console.print("Read more: " + ", ".join(f"[bold]l101 {name}[/bold]" for name in known))
+
+
+@app.command()
+def quiz(
+    questions: int = typer.Option(
+        5, "--questions", "-n", min=1, max=50, help="How many questions."
+    ),
+    category: Optional[str] = typer.Option(
+        None, "--category", "-c", help="Only ask about one topic, for example 'text'."
+    ),
+    seed: Optional[int] = typer.Option(None, "--seed", hidden=True),
+) -> None:
+    """Test yourself with a few multiple choice questions."""
+    rng = random.Random(seed)
+    asked = make_questions(load_book(), questions, rng, category)
+    if not asked:
+        console.print(
+            "Not enough commands for a quiz. Try another topic or leave out --category."
+        )
+        raise typer.Exit(code=1)
+
+    score = 0
+    for number, question in enumerate(asked, 1):
+        console.print(f"\n[bold]Question {number} of {len(asked)}[/bold]")
+        console.print(escape(question.text))
+        for letter, choice in zip(LETTERS, question.choices):
+            console.print(f"  [bold]{letter}[/bold]) {escape(choice)}")
+
+        answer = typer.prompt("Your answer (A, B, C or D)", default="", show_default=False)
+        if answer.strip().upper()[:1] == question.answer_letter:
+            score += 1
+            console.print("[green]Correct.[/green]")
+        else:
+            right = f"{question.answer_letter}) {escape(question.choices[question.answer])}"
+            console.print(f"[yellow]Not quite.[/yellow] The answer is {right}")
+        console.print(f"Read more: [bold]l101 {question.chapter.name}[/bold]")
+
+    console.print(f"\n[bold]You got {score} of {len(asked)} right.[/bold]")
+
+
+@app.command()
+def today(
+    pick_random: bool = typer.Option(
+        False, "--random", "-r", help="Pick any command instead."
+    ),
+) -> None:
+    """Show the command of the day, with a few examples."""
+    chapters = load_book()
+    chapter = (
+        random.choice(chapters) if pick_random else command_of_the_day(chapters, date.today())
+    )
+
+    console.print(f"[bold cyan]{chapter.display_name}[/bold cyan]  {escape(chapter.summary)}")
+    one_line = [e for e in chapter.examples if "\n" not in e.command]
+    for example in one_line[:3]:
+        console.print(f"\n  {escape(example.title)}")
+        console.print(f"  [bold]{escape(example.command)}[/bold]")
+    console.print(f"\nRead the chapter: [bold]l101 {chapter.name}[/bold]")
 
 
 def main() -> None:
