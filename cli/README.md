@@ -1,118 +1,83 @@
-# 101 Linux Commands CLI Tool
+# l101: the 101 Linux Commands CLI
 
-Interactive CLI tool companion for the 101 Linux Commands eBook.
+`l101` lets you read and search the [101 Linux Commands](https://github.com/bobbyiliev/101-linux-commands) ebook in your terminal. It works offline, because the chapters are included in the package.
+
+## Install
+
+You need Python 3.10 or newer. Install it with [pipx](https://pipx.pypa.io/) (recommended) or pip:
+
+```bash
+pipx install "git+https://github.com/bobbyiliev/101-linux-commands#subdirectory=cli"
+```
 
 ## Usage
 
-To get started, install the dependencies and run the CLI:
+Read the chapter about a command:
 
 ```bash
-uv sync --frozen
-
-# for Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# OR for macOS/Linux
-source .venv/bin/activate
-
-python -m cli --help
+l101 tar
 ```
 
-The CLI will be installed as an editable package.
+This is the same as `l101 show tar`. Long chapters open in a pager. Press `q` to quit.
+
+Show only one part of a chapter:
+
 ```bash
-linux-cli --help
+l101 show tar --examples
+l101 show tar --options
 ```
 
-### Options
-*   `--verbose`: Enable verbose output for debugging purposes.
-    Example:
-    ```bash
-    linux-cli --verbose hello greet
-    ```
-    OR
+Find a command when you do not know its name:
 
-    ```bash
-    cd cli
-    python -m cli --verbose hello greet
-    ```
-
-### Examples
-
-Here are some examples of how to use the CLI:
-
-> Note: The `list`, `search`, and `show` commands are still under development.
-
-*   **List all commands:**
-
-    ```bash
-    linux-cli list
-    ```
-
-*   **Search for a command:**
-
-    ```bash
-    linux-cli search grep
-    ```
-
-*   **Show details for a command:**
-
-    ```bash
-    linux-cli show ls
-    ```
-
-## Generating the CLI command index
-
-The CLI can consume a generated index of commands parsed from the ebook markdown. This keeps the CLI registry in sync with the eBook source.
-
-To generate or refresh the index, run the generator from the `cli/` directory:
-
-```powershell
-# from the repo root
-cd cli
-python scripts/generate_command_index.py
+```bash
+l101 search disk space
 ```
 
-That will create `cli/data/commands.json` which `show` and `search` will prefer when present. The test `tests/test_generate_index.py` exercises the generator.
+See all commands, grouped by topic:
+
+```bash
+l101 list
+l101 list --category network
+```
+
+Run `l101 --help` or `l101 COMMAND --help` for all options.
+
+| Command | What it does |
+|:---|:---|
+| `l101 NAME` | Shows the chapter about a command |
+| `l101 show NAME` | Same as above, with options to show only the examples or the options |
+| `l101 search WORDS` | Finds commands by name or by what they do |
+| `l101 list` | Lists all commands by topic |
 
 ## Development
 
-For development, ensure you have the development dependencies installed:
+The tool is written in Python with [Typer](https://typer.tiangolo.com/) and [Rich](https://rich.readthedocs.io/). It uses [uv](https://docs.astral.sh/uv/) to manage dependencies.
 
 ```bash
-uv sync --frozen --group dev
+cd cli
+uv sync --group dev
+uv run l101 ls
 ```
 
-### Running Tests
+When you run it from the repository, it reads the chapters from `ebook/en/content`, so changes to a chapter show up right away.
+
+Run the checks before you open a pull request:
+
 ```bash
-pytest
+uv run pytest
+uv run black --check .
+uv run isort --check-only .
+uv run flake8 .
+uv run mypy src
 ```
 
-### Code Formatting
-```bash
-black cli/
-```
+### How it reads the chapters
 
-### Import Sorting
-```bash
-isort cli/
-```
+`src/l101/book.py` parses each chapter. It relies on the structure described in [Guidelines.md](../Guidelines.md):
 
-### Linting
-```bash
-flake8 cli/
-```
+- The title line gives the command names.
+- The first paragraph is the summary shown in `list` and `search`.
+- The `Common options` table gives the options.
+- The numbered `Examples` give the example commands.
 
-### Type Checking
-```bash
-mypy cli/
-```
-
-## GitHub Actions
-
-The CLI has its own workflow that runs:
-- Code formatting checks (Black)
-- Import sorting checks (isort) 
-- Linting (Flake8)
-- Type checking (MyPy)
-- Tests (pytest)
-
-This workflow only triggers on changes to the `cli/` directory.
+`src/l101/categories.py` assigns each chapter to a topic. When you add a chapter, add its name to the right topic there.

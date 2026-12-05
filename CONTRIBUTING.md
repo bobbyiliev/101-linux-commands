@@ -102,95 +102,9 @@ git commit -m "docs: add CLI contribution examples"
 git push origin feature/add-cli-example
 ```
 
-### Running the CLI locally
+### Working on the CLI
 
-1. Move into the CLI workspace.
-
-```bash
-cd cli
-```
-
-1. (Recommended) Create and activate a virtual environment. Use the command that matches your shell:
-
-```bash
-cd cli
-uv sync --frozen --group dev
-
-# for Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# OR for macOS/Linux
-source .venv/bin/activate
-```
-
-1. Confirm the CLI works.
-
-```bash
-linux-cli --help
-# or run directly without installation
-python -m cli hello greet --name "Linux Contributor"
-# greet someone specific using the installed entry point
-linux-cli hello greet --name "Linux Contributor"
-```
-
-### Adding a new command
-
-1. Create a new command module inside `cli/commands/`. Example (`cli/commands/ping.py`):
-
-```python
-import typer
-
-
-app = typer.Typer(help="Ping command group")
-
-
-@app.command()
-def once():
-    """Print a ping message."""
-    typer.echo("pong")
-```
-
-1. Register the command with the main Typer app in `cli/cli.py`:
-
-```python
-from commands import hello, ping
-
-app = typer.Typer(help="101 Linux Commands CLI 🚀")
-app.add_typer(hello.app, name="hello")
-app.add_typer(ping.app, name="ping")
-```
-
-1. Add or update tests in `tests/cli/test_cli.py` to cover your new command. Mirror the existing `hello` command tests and update expectations.
-
-1. Run the CLI manually to verify your command behaves as expected.
-
-```bash
-python -m cli ping once
-```
-
-### Running tests
-
-1. Ensure you're in the `cli` directory with your virtual environment activated.
-
-1. Install the testing dependency if you haven't already.
-
-```bash
-pip install pytest
-```
-
-1. Execute the test suite:
-
-```bash
-pytest
-```
-
-1. (Optional but encouraged) Run the additional quality checks that the workflow executes:
-
-```bash
-black cli/
-isort cli/
-flake8 cli/
-mypy cli/
-```
+The `cli` folder holds `l101`, a command line tool that reads the chapters of this book. See [cli/README.md](cli/README.md) for how to run it and its tests.
 
 ## Issue Creation
 

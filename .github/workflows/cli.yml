@@ -6,11 +6,15 @@ on:
       - main
     paths:
       - 'cli/**'
+      - 'ebook/en/content/**'
+      - '.github/workflows/cli.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'cli/**'
+      - 'ebook/en/content/**'
+      - '.github/workflows/cli.yml'
 
 permissions:
   contents: read
@@ -54,14 +58,14 @@ jobs:
     - name: Run Static Checks
       working-directory: ${{env.working-directory}}
       run: |
-        uv run mypy ./ --ignore-missing-imports || true
+        uv run mypy src
 
     - name: Test CLI Installation
       working-directory: ${{env.working-directory}}
       run: |
-        # Test CLI commands work
-        uv run cli.py --help
-        uv run cli.py hello greet --help
+        uv run l101 --help
+        uv run l101 ls --raw
+        uv run l101 search disk
 
   test:
     runs-on: ubuntu-latest
@@ -85,10 +89,4 @@ jobs:
     - name: Run Tests
       working-directory: ${{env.working-directory}}
       run: |
-        # Run tests if they exist
-        if [ -f test_*.py ] || [ -f *_test.py ] || [ -d tests ]; then
-          uv run pytest --cov=. --cov-report=term-missing
-        else
-          echo "No tests found, running basic smoke test"
-          uv run cli.py --help
-        fi
+        uv run pytest --cov=l101 --cov-report=term-missing
