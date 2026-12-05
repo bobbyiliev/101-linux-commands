@@ -9,12 +9,14 @@ from typing import Any, Dict, List, Optional
 import typer
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
 from rich.table import Table
 from typer.core import TyperGroup
 
 from l101 import __version__
 from l101.book import Chapter, find_chapter, load_book, search
 from l101.categories import CATEGORIES, OTHER
+from l101.explain import explain_line
 
 console = Console()
 
@@ -189,6 +191,44 @@ def search_commands(
         console.print(
             f"Showing 15 of {len(results)} matches. Add more words to narrow it down."
         )
+
+
+@app.command(context_settings={"ignore_unknown_options": True, "allow_extra_args": True})
+def explain(
+    words: List[str] = typer.Argument(
+        ..., help="The command line to explain. Put it in quotes if it has a pipe (|)."
+    ),
+) -> None:
+    """Explain each option in a command line, for example: l101 explain "tar -xzvf a.tgz"."""
+    segments = explain_line(" ".join(words) if len(words) > 1 else words[0])
+    if not segments:
+        console.print('Give me a command to explain, for example: l101 explain "ls -la"')
+        raise typer.Exit(code=1)
+
+    for number, segment in enumerate(segments):
+        if number:
+            console.print()
+        if segment.chapter:
+            console.print(
+                f"[bold cyan]{segment.command}[/bold cyan]  {segment.chapter.summary}"
+            )
+        else:
+            console.print(f"[bold cyan]{segment.command}[/bold cyan]")
+        for note in segment.notes:
+            console.print(f"  {note}")
+        if segment.parts:
+            table = Table(show_header=False, box=None, padding=(0, 2, 0, 2))
+            table.add_column("Part", no_wrap=True)
+            table.add_column("Meaning")
+            for part in segment.parts:
+                style = "bold" if part.known else "bold yellow"
+                table.add_row(f"[{style}]{escape(part.text)}[/{style}]", escape(part.meaning))
+            console.print(table)
+
+    known = [s.chapter.name for s in segments if s.chapter]
+    if known:
+        console.print()
+        console.print("Read more: " + ", ".join(f"[bold]l101 {name}[/bold]" for name in known))
 
 
 def main() -> None:

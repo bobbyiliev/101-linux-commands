@@ -21,6 +21,7 @@ class Option:
     flags: List[str]
     long_flags: List[str]
     description: str
+    takes_value: bool = False
 
     @property
     def label(self) -> str:
@@ -148,17 +149,17 @@ def parse_options(section: str) -> List[Option]:
 
         short_cell, long_cell = cells[0], cells[1] if len(cells) >= 3 else ""
         description = cells[-1]
-        flags = [
-            token.split()[0] for token in OPTION_TOKEN.findall(short_cell) if token.strip()
-        ]
-        long_flags = [
-            token.split()[0].split("=")[0]
-            for token in OPTION_TOKEN.findall(long_cell)
-            if token.strip()
-        ]
+        short_tokens = [t.strip() for t in OPTION_TOKEN.findall(short_cell) if t.strip()]
+        long_tokens = [t.strip() for t in OPTION_TOKEN.findall(long_cell) if t.strip()]
+        flags = [token.split()[0] for token in short_tokens]
+        long_flags = [token.split()[0].split("=")[0] for token in long_tokens]
         if not flags and not long_flags:
             continue
-        options.append(Option(flags, long_flags, strip_markdown(description)))
+        # `-f FILE` or `--file=FILE` means the option is followed by a value
+        takes_value = any(" " in t for t in short_tokens) or any(
+            " " in t or "=" in t for t in long_tokens
+        )
+        options.append(Option(flags, long_flags, strip_markdown(description), takes_value))
 
     return options
 

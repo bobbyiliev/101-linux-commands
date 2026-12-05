@@ -88,3 +88,19 @@ def test_version():
 
     assert result.exit_code == 0
     assert result.output.startswith("l101 ")
+
+
+def test_explain_a_command_line():
+    result = run("explain", "tar -xzvf backup.tar.gz")
+
+    assert result.exit_code == 0
+    assert "Extracts files from an archive" in result.output
+    assert "value: backup.tar.gz" in result.output
+    assert "l101 tar" in result.output
+
+
+def test_explain_without_quotes():
+    result = run("explain", "ls", "-la")
+
+    assert result.exit_code == 0
+    assert "Shows hidden files" in result.output
