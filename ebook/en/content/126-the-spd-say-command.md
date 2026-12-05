@@ -1,82 +1,87 @@
 # The `spd-say` command
 
-`spd-say` sends text-to-speech output request to speech-dispatcher process which handles it
-       and ideally outputs the result to the audio system.
+The `spd-say` command reads text aloud through your speakers.
 
-## Syntax:
+## What it does
 
-```
-$ spd-say [options] "some text"
-```
+`spd-say` sends text to Speech Dispatcher, a service that turns text into speech. Speech Dispatcher passes the text to a speech engine, such as eSpeak NG, and plays the result on your sound card.
 
-## Options:
+You can use `spd-say` to have a script tell you when a long job is done, or to test that text-to-speech works for screen readers such as Orca.
 
-```
--r, --rate
-       Set the rate of the speech (between -100 and +100, default: 0)
+`spd-say` needs a sound device and a running speech service. You hear the result, so this chapter cannot show it. By default, `spd-say` returns at once and the speech plays in the background.
 
--p, --pitch
-       Set the pitch of the speech (between -100 and +100, default: 0)
+On Ubuntu and Debian, install the `speech-dispatcher` package. It is already installed on most desktop systems.
 
--i, --volume
-       Set the volume (intensity) of the speech (between -100 and +100, default: 0)
-
--o, --output-module
-       Set the output module
-
--l, --language
-       Set the language (iso code)
-
--t, --voice-type
-       Set the preferred voice type  (male1,  male2,  male3,  female1,  female2,  female3,
-       child_male, child_female)
-
--m, --punctuation-mode
-       Set the punctuation mode (none, some, all)
-
--s, --spelling
-       Spell the message
-
--x, --ssml
-       Set SSML mode on (default: off)
-
--e, --pipe-mode
-       Pipe from stdin to stdout plus Speech Dispatcher
-
--P, --priority
-       Set  priority  of  the  message  (important, message, text, notification, progress;
-       default: text)
-
--N, --application-name
-       Set the application name used to establish the connection to specified string value
-       (default: spd-say)
-
--n, --connection-name
-       Set  the connection name used to establish the connection to specified string value
-       (default: main)
-
--w, --wait
-       Wait till the message is spoken or discarded
-
--S, --stop
-       Stop speaking the message being spoken in Speech Dispatcher
-
--C, --cancel
-       Cancel all messages in Speech Dispatcher
-
--v, --version
-       Print version and copyright info
-
--h, --help
-       Print this info
+```bash
+sudo apt install speech-dispatcher
 ```
 
-## Examples :
+On Fedora, `spd-say` is in the `speech-dispatcher-utils` package.
 
-1. To Play the given text as the sound.
+## Syntax
 
+```bash
+spd-say [OPTIONS] "TEXT"
 ```
-$ spd-say "Hello"
+
+- `OPTIONS` change the voice, speed, pitch and volume.
+- `TEXT` is what to say. Put it in quotes.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-r NUMBER` | `--rate NUMBER` | Sets the speed, from `-100` to `100`. The default is `0` |
+| `-p NUMBER` | `--pitch NUMBER` | Sets the pitch, from `-100` to `100` |
+| `-i NUMBER` | `--volume NUMBER` | Sets the volume, from `-100` to `100` |
+| `-l CODE` | `--language CODE` | Sets the language, for example `en`, `de` or `fr` |
+| `-t TYPE` | `--voice-type TYPE` | Sets the voice, for example `male1` or `female1` |
+| `-s` | `--spelling` | Spells the text letter by letter |
+| `-w` | `--wait` | Waits until the text is spoken before it returns |
+| `-S` | `--stop` | Stops the text that is being spoken |
+| `-C` | `--cancel` | Cancels all text that is waiting to be spoken |
+
+## Examples
+
+### 1. Say a sentence
+
+```bash
+spd-say "Hello, welcome to Linux"
 ```
 
->Plays "Hello" in sound.
+### 2. Speak slower
+
+```bash
+spd-say -r -50 "This is slower"
+```
+
+### 3. Use another language
+
+```bash
+spd-say -l de "Guten Tag"
+```
+
+### 4. Tell yourself when a job is done
+
+```bash
+./backup.sh && spd-say -w "Backup finished"
+```
+
+`-w` makes `spd-say` wait until the message is spoken, which is useful at the end of a script.
+
+### 5. Stop the speech
+
+```bash
+spd-say -S
+```
+
+## Tips and common mistakes
+
+- If you hear nothing, check that your sound works with `aplay` or `speaker-test` first.
+- The voices available depend on the speech engine. Run `spd-say -L` to list the voices of the current engine.
+
+## Related commands
+
+- `aplay`: plays sound files.
+- `espeak-ng`: a speech engine that you can also run directly.
+- `echo`: prints text on the screen instead of speaking it.
