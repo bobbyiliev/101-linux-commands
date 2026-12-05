@@ -22924,7 +22924,7 @@ cpio -idv -D restore2 &lt; project.cpio
 <p>A Linux distribution is a complete operating system built around the Linux kernel, such as Ubuntu, Debian or Fedora. Each distribution has its own release numbers and often a code name, such as <code>noble</code> for Ubuntu 24.04.</p>
 <p>You need this information when you follow installation instructions, add a software repository, or ask for help online. <code>lsb_release</code> prints it in the same format on every distribution. LSB means Linux Standard Base, an old standard that the command comes from.</p>
 <p>With no options, <code>lsb_release</code> prints nothing, or only a line about LSB modules on older versions. Use <code>-a</code> to see all information.</p>
-<p><code>lsb_release</code> is installed on Ubuntu and most Debian systems. On Debian minimal installs, add it with <code>sudo apt install lsb-release</code>. On Fedora and RHEL, it is often not installed, and the package name changes between releases. The file <code>/etc/os-release</code> gives the same information on all modern distributions.</p>
+<p><code>lsb_release</code> is installed on Ubuntu and most Debian systems. On Debian minimal installs, add it with <code>sudo apt install lsb-release</code>. On Fedora, it is often not installed. Add it with <code>sudo dnf install lsb_release</code>. On RHEL, the package name changes between releases. The file <code>/etc/os-release</code> gives the same information on all modern distributions.</p>
 <h2>Syntax</h2>
 <pre><code class="language-bash hljs bash" data-lang="bash">lsb_release [OPTIONS]
 </code></pre>
