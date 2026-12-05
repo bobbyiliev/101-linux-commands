@@ -33,6 +33,24 @@ Find a command when you do not know its name:
 l101 search disk space
 ```
 
+Find out what each part of a command line does:
+
+```bash
+l101 explain "tar -xzvf backup.tar.gz"
+```
+
+Example output:
+
+```text
+tar  The tar command packs many files into one archive file and unpacks them again.
+  -x    Extracts files from an archive
+  -z    Compresses or decompresses with gzip
+  -v    Lists each file as it is processed
+  -f    Sets the archive file name (value: backup.tar.gz)
+```
+
+Put the command in quotes when it contains a pipe (`|`), `;` or `&&`, so your shell passes it to `l101` as one piece.
+
 See all commands, grouped by topic:
 
 ```bash
@@ -47,6 +65,7 @@ Run `l101 --help` or `l101 COMMAND --help` for all options.
 | `l101 NAME` | Shows the chapter about a command |
 | `l101 show NAME` | Same as above, with options to show only the examples or the options |
 | `l101 search WORDS` | Finds commands by name or by what they do |
+| `l101 explain "COMMAND LINE"` | Explains each option in a command line |
 | `l101 list` | Lists all commands by topic |
 
 ## Development
@@ -77,7 +96,7 @@ uv run mypy src
 
 - The title line gives the command names.
 - The first paragraph is the summary shown in `list` and `search`.
-- The `Common options` table gives the options.
+- The `Common options` table gives the options. `explain` uses it, so an option missing from the table shows as unknown.
 - The numbered `Examples` give the example commands.
 
 `src/l101/categories.py` assigns each chapter to a topic. When you add a chapter, add its name to the right topic there.
