@@ -1,383 +1,186 @@
 # The `ip` command
 
-The `ip` command is a powerful utility from the iproute2 package used for network administration tasks. It serves as the modern replacement for older networking tools like `ifconfig`, `route`, and `arp`. The `ip` command can show or manipulate routing, network devices, interfaces, and tunnels.
+The `ip` command shows and changes network settings on Linux, such as interfaces, IP addresses and routes.
+
+## What it does
+
+`ip` is the standard network tool on current Linux systems. It is part of the `iproute2` package, which is installed by default on almost every distribution. It replaces older tools from the `net-tools` package: `ifconfig` (interfaces and addresses), `route` (routes) and `arp` (neighbors).
+
+`ip` works on objects. You name the object first and then what you want to do with it. The objects a beginner uses most are:
+
+- `addr` (or `a`): IP addresses on the interfaces.
+- `link` (or `l`): the network interfaces themselves, for example `eth0` or `wlan0`.
+- `route` (or `r`): the routing table, which tells the system where to send packets.
+- `neigh` (or `n`): the neighbor table (ARP cache), which links IP addresses on your local network to MAC addresses.
+
+If you leave out the command, `ip` uses `show`, so `ip addr` and `ip addr show` do the same thing. Anyone can show settings. Changing them needs root rights, so you use `sudo`.
 
 ## Syntax
 
+```bash
+ip [OPTIONS] OBJECT [COMMAND] [ARGUMENTS]
 ```
-ip [ OPTIONS ] OBJECT { COMMAND | help }
-```
 
-## Key Features
+- `OPTIONS` change the output, for example `-br` for a short form or `-4` for IPv4 only.
+- `OBJECT` is what you want to work with, such as `addr`, `link`, `route` or `neigh`.
+- `COMMAND` is the action, such as `show`, `add`, `del` or `set`. The default is `show`.
+- `ARGUMENTS` give the details, such as an address or `dev eth0` for the interface.
 
-- **Interface Management**: Configure and monitor network interfaces
-- **IP Address Management**: Add, remove, and display IP addresses
-- **Routing Control**: Manage routing tables and routes
-- **Neighbor Management**: Handle ARP/neighbor cache entries
-- **Network Namespaces**: Work with network namespaces
-- **Tunneling**: Create and manage network tunnels
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-br` | `-brief` | Shows one short line per interface |
+| `-c` | `-color` | Shows the output in color |
+| `-4` | | Shows IPv4 only |
+| `-6` | | Shows IPv6 only |
+| `-s` | `-statistics` | Shows traffic counters (packets, bytes, errors) |
+| `-d` | `-details` | Shows more details |
+| `-o` | `-oneline` | Prints each entry on one line, which is useful with `grep` |
+| `-j` | `-json` | Prints the output as JSON, for scripts |
+| `-p` | `-pretty` | Makes JSON output easier to read. Use it with `-j` |
+| `-h` | `-human-readable` | Shows statistics with units such as `K` and `M`. Use it with `-s` |
 
-### Display Network Interfaces
+## Examples
+
+### 1. Show your IP addresses
 
 ```bash
-# Show all network interfaces
-ip link show
-
-# Show specific interface
-ip link show eth0
-
-# Show interface statistics
-ip -s link show eth0
+ip addr
 ```
 
-### IP Address Management
+Example output:
 
-```bash
-# Show all IP addresses
-ip addr show
-
-# Show addresses for specific interface
-ip addr show eth0
-
-# Add IP address to interface
-sudo ip addr add 192.168.1.100/24 dev eth0
-
-# Remove IP address from interface
-sudo ip addr del 192.168.1.100/24 dev eth0
-
-# Flush all addresses from interface
-sudo ip addr flush dev eth0
+```text
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether ba:9b:a4:d1:54:9a brd ff:ff:ff:ff:ff:ff
+    inet 192.168.1.20/24 brd 192.168.1.255 scope global eth0
+       valid_lft forever preferred_lft forever
 ```
 
-## Interface Management
+Each interface starts with a number and its name. Look for these parts:
 
-### Bringing Interfaces Up/Down
+- `state UP`: the interface is on and has a link.
+- `link/ether`: the MAC address.
+- `inet`: the IPv4 address. `/24` is the prefix length, the same as the netmask `255.255.255.0`.
+- `inet6`: the IPv6 address.
+
+### 2. Show a short overview
 
 ```bash
-# Bring interface up
-sudo ip link set eth0 up
+ip -br addr
+```
 
-# Bring interface down
+Example output:
+
+```text
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             192.168.1.20/24
+```
+
+This is the fastest way to see your interfaces and addresses. `ip -br link` shows the MAC addresses instead.
+
+### 3. Show the routing table
+
+```bash
+ip route
+```
+
+Example output:
+
+```text
+default via 192.168.1.1 dev eth0
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.20
+```
+
+The `default` line shows your default gateway (usually your router). Packets for any address that has no other route go there.
+
+### 4. Find the route to one address
+
+```bash
+ip route get 8.8.8.8
+```
+
+Example output:
+
+```text
+8.8.8.8 via 192.168.1.1 dev eth0 src 192.168.1.20 uid 1000
+    cache
+```
+
+This tells you which interface and gateway the system uses to reach `8.8.8.8`, and which of your addresses it sends from.
+
+### 5. Turn an interface off and on
+
+```bash
 sudo ip link set eth0 down
-
-# Set interface MTU
-sudo ip link set eth0 mtu 1400
-
-# Change MAC address
-sudo ip link set eth0 address 00:11:22:33:44:55
-```
-
-### Creating Virtual Interfaces
-
-```bash
-# Create VLAN interface
-sudo ip link add link eth0 name eth0.100 type vlan id 100
-
-# Create bridge interface
-sudo ip link add name br0 type bridge
-
-# Create virtual ethernet pair
-sudo ip link add veth0 type veth peer name veth1
-
-# Delete virtual interface
-sudo ip link delete veth0
-```
-
-## Routing Management
-
-### Viewing Routes
-
-```bash
-# Show routing table
-ip route show
-
-# Show routes for specific destination
-ip route get 8.8.8.8
-
-# Show routes via specific interface
-ip route show dev eth0
-
-# Show IPv6 routes
-ip -6 route show
-```
-
-### Managing Routes
-
-```bash
-# Add default route
-sudo ip route add default via 192.168.1.1
-
-# Add specific route
-sudo ip route add 10.0.0.0/8 via 192.168.1.1
-
-# Add route via specific interface
-sudo ip route add 172.16.0.0/16 dev eth1
-
-# Delete route
-sudo ip route del 10.0.0.0/8
-
-# Replace existing route
-sudo ip route replace default via 192.168.1.254
-```
-
-### Multiple Routing Tables
-
-```bash
-# Show all routing tables
-ip route show table all
-
-# Add route to specific table
-sudo ip route add 192.168.2.0/24 via 10.0.0.1 table 100
-
-# Show specific routing table
-ip route show table 100
-
-# Add routing rule
-sudo ip rule add from 192.168.1.0/24 table 100
-```
-
-## Neighbor (ARP) Management
-
-### ARP Cache Operations
-
-```bash
-# Show ARP cache
-ip neigh show
-
-# Show neighbors for specific interface
-ip neigh show dev eth0
-
-# Add static ARP entry
-sudo ip neigh add 192.168.1.50 lladdr 00:11:22:33:44:55 dev eth0
-
-# Delete ARP entry
-sudo ip neigh del 192.168.1.50 dev eth0
-
-# Flush ARP cache
-sudo ip neigh flush all
-```
-
-## Advanced Features
-
-### Network Namespaces
-
-```bash
-# List network namespaces
-ip netns list
-
-# Create network namespace
-sudo ip netns add myns
-
-# Execute command in namespace
-sudo ip netns exec myns ip addr show
-
-# Delete network namespace
-sudo ip netns del myns
-
-# Move interface to namespace
-sudo ip link set eth1 netns myns
-```
-
-### Tunneling
-
-```bash
-# Create GRE tunnel
-sudo ip tunnel add gre1 mode gre remote 10.0.0.2 local 10.0.0.1 ttl 255
-
-# Create IPIP tunnel
-sudo ip tunnel add ipip1 mode ipip remote 192.168.1.2 local 192.168.1.1
-
-# Show tunnels
-ip tunnel show
-
-# Delete tunnel
-sudo ip tunnel del gre1
-```
-
-### Traffic Control
-
-```bash
-# Show queueing disciplines
-ip qdisc show
-
-# Add traffic shaping
-sudo ip qdisc add dev eth0 root handle 1: htb default 30
-
-# Show traffic control statistics
-ip -s qdisc show dev eth0
-```
-
-## Monitoring and Statistics
-
-### Interface Statistics
-
-```bash
-# Show detailed interface statistics
-ip -s link show
-
-# Show extended statistics
-ip -s -s link show eth0
-
-# Monitor interface changes
-ip monitor link
-
-# Monitor address changes
-ip monitor addr
-```
-
-### Real-time Monitoring
-
-```bash
-# Monitor all network events
-ip monitor
-
-# Monitor only route changes
-ip monitor route
-
-# Monitor with timestamps
-ip -t monitor
-```
-
-## Common Options
-
-### General Options
-
-```bash
-# Use specific protocol family
-ip -4 addr show    # IPv4 only
-ip -6 addr show    # IPv6 only
-
-# Show more details
-ip -d link show
-
-# Output in JSON format
-ip -j addr show
-
-# Colorize output
-ip -c addr show
-
-# Don't resolve names
-ip -n route show
-```
-
-### Batch Operations
-
-```bash
-# Execute commands from file
-sudo ip -batch commands.txt
-
-# Example batch file content:
-# link set eth0 up
-# addr add 192.168.1.100/24 dev eth0
-# route add default via 192.168.1.1
-```
-
-## Practical Examples
-
-### Setting Up Static IP
-
-```bash
-# Complete static IP configuration
-sudo ip addr add 192.168.1.100/24 dev eth0
 sudo ip link set eth0 up
-sudo ip route add default via 192.168.1.1
-
-# Add DNS (edit /etc/resolv.conf)
-echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
 ```
 
-### Creating Bridge with VLANs
+### 6. Add and remove an IP address
 
 ```bash
-# Create bridge
-sudo ip link add name br0 type bridge
-
-# Create VLAN interfaces
-sudo ip link add link eth0 name eth0.10 type vlan id 10
-sudo ip link add link eth0 name eth0.20 type vlan id 20
-
-# Add interfaces to bridge
-sudo ip link set eth0.10 master br0
-sudo ip link set eth0.20 master br0
-
-# Bring everything up
-sudo ip link set br0 up
-sudo ip link set eth0.10 up
-sudo ip link set eth0.20 up
+sudo ip addr add 192.168.1.50/24 dev eth0
+sudo ip addr del 192.168.1.50/24 dev eth0
 ```
 
-### Network Troubleshooting
+An interface can have more than one address. Adding a new one does not remove the old one.
+
+### 7. Add a route
 
 ```bash
-# Check connectivity path
-ip route get 8.8.8.8
-
-# Verify interface status
-ip link show | grep -E "(UP|DOWN)"
-
-# Check for duplicate IPs
-ip addr show | grep inet
-
-# Monitor network changes
-ip monitor all
+sudo ip route add 10.10.0.0/16 via 192.168.1.254
+sudo ip route del 10.10.0.0/16
 ```
 
-## Options Reference
+The first command sends all traffic for `10.10.0.0/16` through the router `192.168.1.254`. The second command removes the route again.
 
-|**Option**|**Description**|
-|:---|:---|
-|`-4, -6`|Use IPv4 or IPv6 protocol family|
-|`-b, -batch`|Read commands from file|
-|`-c, -color`|Use colored output|
-|`-d, -details`|Show detailed information|
-|`-f, -family`|Specify protocol family|
-|`-h, -human`|Human readable output|
-|`-j, -json`|JSON output format|
-|`-n, -numeric`|Don't resolve names|
-|`-o, -oneline`|Single line output|
-|`-r, -resolve`|Resolve hostnames|
-|`-s, -stats`|Show statistics|
-|`-t, -timestamp`|Show timestamps|
-
-## Objects Reference
-
-|**Object**|**Description**|
-|:---|:---|
-|`link`|Network device (interface)|
-|`addr`|IPv4 or IPv6 address|
-|`route`|Routing table entry|
-|`rule`|Rule in routing policy database|
-|`neigh`|Neighbor (ARP) table entry|
-|`ntable`|Neighbor table configuration|
-|`tunnel`|Tunnel over IP|
-|`maddr`|Multicast address|
-|`mroute`|Multicast routing cache entry|
-|`monitor`|Watch for netlink messages|
-
-## Important Notes
-
-- The `ip` command requires root privileges for most configuration changes
-- Changes made with `ip` are immediate but not persistent across reboots
-- For persistent configuration, use network configuration files or NetworkManager
-- Always backup network configuration before making changes
-- Use `ip` over deprecated tools like `ifconfig` and `route`
-
-## Integration with NetworkManager
+### 8. Show the neighbor table
 
 ```bash
-# Check if NetworkManager is managing interface
-nmcli device status
-
-# Temporarily disable NetworkManager for interface
-sudo nmcli device set eth0 managed no
-
-# Re-enable NetworkManager management
-sudo nmcli device set eth0 managed yes
+ip neigh
 ```
 
-The `ip` command is essential for modern Linux network administration and provides comprehensive control over network configuration.
+Example output:
 
-For more details, check the manual: `man ip`
+```text
+192.168.1.1 dev eth0 lladdr ca:2b:e8:a7:94:d8 REACHABLE
+```
 
+This shows the devices on your local network that your computer talked to recently, with their MAC addresses.
+
+## Tips and common mistakes
+
+- Changes made with `ip` are lost when you restart the computer. To keep them, use your system's network settings, such as NetworkManager (`nmcli`), Netplan on Ubuntu, or the files in `/etc/network/` on Debian.
+- Be careful on remote servers. If you turn off or change the interface you are connected through, you lose your SSH connection.
+- `ip` accepts short forms of objects and commands: `ip a` is `ip addr`, `ip r` is `ip route`, `ip l` is `ip link`.
+- Interface names differ between systems. Run `ip link` first to see the real names, such as `enp3s0` or `wlp2s0`.
+
+- If you know the old `net-tools` commands, these are the `ip` versions: `ifconfig` is `ip addr`, `ifconfig eth0 up` is `ip link set eth0 up`, `route -n` is `ip route`, `arp -n` is `ip neigh`, and `netstat -i` is `ip -s link`.
+
+## Try it yourself
+
+1. Run `ip -br addr` and find your IP address.
+2. Run `ip route` and find your default gateway. Then run `ping -c 3` with that address.
+3. Run `ip -s -h link show lo` and look at the traffic counters.
+
+## Going further
+
+- `ip -j -p addr` prints JSON. Combine it with `jq` in scripts.
+- `ip monitor` shows changes to interfaces, addresses and routes as they happen.
+- `ip netns` manages network namespaces (separate network stacks, used by containers).
+- `ip link add` creates virtual interfaces, for example a VLAN (`type vlan`), a bridge (`type bridge`) or a pair of connected interfaces (`type veth`).
+- `ip rule` and `ip route ... table N` let you use more than one routing table.
+
+## Related commands
+
+- `ss`: shows network connections and listening ports.
+- `ping`: checks whether a host answers.
+- `nmcli`: changes network settings through NetworkManager, and keeps them after a restart.
+- `ifconfig`: the older tool that `ip addr` and `ip link` replace.

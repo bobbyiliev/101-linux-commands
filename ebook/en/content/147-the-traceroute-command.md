@@ -1,422 +1,143 @@
 # The `traceroute` command
 
-The `traceroute` command is used to trace the path that packets take from your computer to a destination host across a network. It shows each hop (router) along the path and measures the time it takes to reach each hop.
+The `traceroute` command shows the path that network packets take from your computer to another host, one router at a time.
+
+## What it does
+
+Data on the internet travels through many routers before it reaches its destination. Each router on the way is called a hop. `traceroute` lists these hops in order and shows how long each one takes to answer.
+
+It works by sending packets with a small time to live (TTL) value. The TTL is a counter that each router lowers by one. When it reaches zero, the router drops the packet and sends back an error message. `traceroute` starts with a TTL of 1, then 2, then 3, and so on, so each router on the path answers in turn.
+
+Use `traceroute` when `ping` shows that a host is slow or unreachable and you want to know where on the path the problem starts. By default, it sends three UDP probes to each hop and stops after 30 hops.
+
+`traceroute` is not always installed. Install it with `sudo apt install traceroute` on Ubuntu and Debian, or `sudo dnf install traceroute` on Fedora and RHEL.
 
 ## Syntax
 
-```
-traceroute [options] destination
-```
-
-## Installation
-
 ```bash
-# Ubuntu/Debian
-sudo apt update && sudo apt install traceroute
-
-# CentOS/RHEL/Fedora
-sudo yum install traceroute
-# or
-sudo dnf install traceroute
-
-# macOS (usually pre-installed)
-traceroute
-
-# Check if installed
-which traceroute
+traceroute [OPTIONS] HOST
 ```
 
-## Basic Usage
+- `OPTIONS` change the protocol, the number of probes, the timeouts and more.
+- `HOST` is a host name such as `example.com` or an IP address such as `8.8.8.8`.
 
-1. **Trace route to a website**
+## Common options
 
-```bash
-traceroute google.com
-traceroute github.com
-traceroute 8.8.8.8
-```
-
-2. **Trace route to IP address**
-
-```bash
-traceroute 192.168.1.1
-traceroute 208.67.222.222
-```
-
-## Options
-
-Some popular option flags include:
-
-```
--n          Don't resolve hostnames (show IP addresses only)
--w [sec]    Set timeout for responses (default 5 seconds)
--q [num]    Set number of probe packets per hop (default 3)
--m [hops]   Set maximum number of hops (default 30)
--p [port]   Set destination port (default 33434)
--f [ttl]    Set first TTL value (starting hop)
--g [addr]   Use loose source route gateway
--I          Use ICMP ECHO instead of UDP
--T          Use TCP SYN instead of UDP
--U          Use UDP (default)
--4          Force IPv4
--6          Force IPv6
--s [addr]   Set source address
--i [iface]  Set network interface
-```
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n` | | Shows IP addresses only and does not look up host names. This is faster |
+| `-m NUM` | `--max-hops=NUM` | Stops after `NUM` hops (default is 30) |
+| `-q NUM` | `--queries=NUM` | Sends `NUM` probes to each hop (default is 3) |
+| `-w SECONDS` | `--wait=SECONDS` | Waits at most `SECONDS` for each answer (default is 5) |
+| `-f NUM` | `--first=NUM` | Starts at hop `NUM` instead of hop 1 |
+| `-I` | `--icmp` | Uses ICMP echo requests, like `ping`. Needs root |
+| `-T` | `--tcp` | Uses TCP SYN packets (port 80 by default). Needs root |
+| `-p PORT` | `--port=PORT` | Sets the destination port |
+| `-4` | | Uses IPv4 only |
+| `-6` | | Uses IPv6 only |
+| `-i INTERFACE` | `--interface=INTERFACE` | Sends the probes from a specific network interface |
 
 ## Examples
 
-1. **Basic traceroute**
+### 1. Trace the route to a website
 
 ```bash
-traceroute google.com
+traceroute example.com
 ```
 
-2. **Show IP addresses only (no DNS resolution)**
+Example output:
 
-```bash
-traceroute -n google.com
-```
-
-3. **Set custom timeout**
-
-```bash
-traceroute -w 10 google.com
-```
-
-4. **Use ICMP instead of UDP**
-
-```bash
-traceroute -I google.com
-```
-
-5. **Use TCP traceroute**
-
-```bash
-traceroute -T google.com
-```
-
-6. **Set maximum hops**
-
-```bash
-traceroute -m 15 google.com
-```
-
-7. **Set number of probes per hop**
-
-```bash
-traceroute -q 1 google.com
-```
-
-8. **Force IPv6**
-
-```bash
-traceroute -6 ipv6.google.com
-```
-
-9. **Set custom port**
-
-```bash
-traceroute -p 80 google.com
-```
-
-10. **Start from specific TTL**
-
-```bash
-traceroute -f 5 google.com
-```
-
-## Understanding Output
-
-Sample traceroute output:
-```
-traceroute to google.com (172.217.164.174), 30 hops max, 60 byte packets
- 1  router.local (192.168.1.1)  1.234 ms  1.123 ms  1.045 ms
- 2  10.0.0.1 (10.0.0.1)  12.345 ms  11.234 ms  10.123 ms
- 3  isp-gateway.net (203.0.113.1)  25.678 ms  24.567 ms  23.456 ms
+```text
+traceroute to example.com (172.66.147.243), 30 hops max, 60 byte packets
+ 1  _gateway (192.168.1.1)  0.734 ms  0.701 ms  0.689 ms
+ 2  10.20.0.1 (10.20.0.1)  5.809 ms  5.774 ms  5.902 ms
+ 3  core1.isp.example.net (203.0.113.1)  10.185 ms  10.210 ms  10.177 ms
  4  * * *
- 5  google-router.net (172.217.164.174)  45.123 ms  44.234 ms  43.345 ms
+ 5  172.66.147.243 (172.66.147.243)  12.035 ms  11.980 ms  12.004 ms
 ```
 
-### Output Explanation:
-- **Hop number**: Sequential number of each router
-- **Hostname/IP**: Name and IP address of the router
-- **Three times**: Round-trip time for three probe packets
-- ***** : Indicates timeout or filtered response
+Each line is one hop. It shows:
 
-## Common Use Cases
+1. The hop number.
+2. The name and IP address of the router.
+3. Three round-trip times, one for each probe.
 
-### 1. Network Troubleshooting
+A `*` means that no answer came back in time. Many routers do not answer probes, so one line of stars in the middle of a working route is normal.
 
-```bash
-# Check where packets are being dropped
-traceroute -n problematic-server.com
-
-# Compare paths to different destinations
-traceroute server1.com
-traceroute server2.com
-```
-
-### 2. Performance Analysis
+### 2. Show only IP addresses
 
 ```bash
-# Identify slow hops
-traceroute -w 10 slow-website.com
-
-# Check latency to different regions
-traceroute eu-server.com
-traceroute us-server.com
-traceroute asia-server.com
-```
-
-### 3. Network Security Analysis
-
-```bash
-# Check if traffic goes through unexpected countries
-traceroute -n suspicious-site.com
-
-# Verify VPN routing
-traceroute -n whatismyip.com
-```
-
-### 4. ISP Route Analysis
-
-```bash
-# Check ISP routing decisions
 traceroute -n 8.8.8.8
-traceroute -n 1.1.1.1
-traceroute -n 208.67.222.222
 ```
 
-## Advanced Techniques
+Looking up the name of every router takes time. With `-n`, the output appears faster.
 
-### 1. TCP Traceroute (tcptraceroute)
+### 3. Use one probe per hop
 
 ```bash
-# Install tcptraceroute
-sudo apt install tcptraceroute
-
-# Trace TCP path to web server
-sudo tcptraceroute google.com 80
-sudo tcptraceroute -n github.com 443
+traceroute -n -q 1 8.8.8.8
 ```
 
-### 2. MTR (My TraceRoute)
+Example output:
+
+```text
+traceroute to 8.8.8.8 (8.8.8.8), 30 hops max, 60 byte packets
+ 1  192.168.1.1  0.734 ms
+ 2  10.20.0.1  5.809 ms
+ 3  203.0.113.1  10.185 ms
+ 4  *
+ 5  8.8.8.8  10.009 ms
+```
+
+This is faster and makes the output shorter.
+
+### 4. Limit the number of hops
 
 ```bash
-# Install mtr
-sudo apt install mtr
-
-# Continuous traceroute with statistics
-mtr google.com
-mtr -n google.com    # No DNS resolution
-mtr -r google.com    # Report mode
+traceroute -m 10 example.com
 ```
 
-### 3. Paris Traceroute
+`traceroute` stops after 10 hops even if it has not reached the host.
+
+### 5. Use ICMP instead of UDP
 
 ```bash
-# More accurate for load-balanced networks
-sudo apt install paris-traceroute
-paris-traceroute google.com
+sudo traceroute -I example.com
 ```
 
-## Traceroute Variants
+Some firewalls block the UDP probes that `traceroute` sends by default. ICMP probes often get through when UDP does not.
 
-### 1. IPv6 Traceroute
+### 6. Use TCP to reach a web server
 
 ```bash
-# IPv6 traceroute
-traceroute6 ipv6.google.com
-traceroute -6 ipv6.google.com
+sudo traceroute -T -p 443 example.com
 ```
 
-### 2. Visual Traceroute Tools
+This sends TCP packets to port 443 (HTTPS). Firewalls in front of web servers usually let this traffic through, so the trace can reach the end.
 
-```bash
-# Web-based visual traceroute
-# Visit: traceroute-online.com
-# or use: mtr with GUI
+## Tips and common mistakes
 
-# Install mtr-gtk for GUI
-sudo apt install mtr-gtk
-mtr-gtk
-```
+- A line of `* * *` at the end, repeated until hop 30, usually means a firewall blocks the probes. It does not always mean the host is down. Try `-I` or `-T`.
+- A jump in times at one hop and all hops after it points to a slow link at that hop. A slow time at only one hop is often normal, because routers give low priority to answering probes.
+- Routes can change between runs, and load-balanced networks can send probes along different paths.
+- On Windows, the same tool is called `tracert`.
+- Traceroute output shows the routers in your network. Use `-n` and remove private addresses before you share the output publicly.
 
-## Analyzing Results
+## Try it yourself
 
-### 1. Identifying Issues
+1. Run `traceroute -n 8.8.8.8` and count the hops.
+2. Run `traceroute -n -q 1 example.com` and find the first hop. This is usually your own router.
+3. Run the same trace twice and compare the times.
 
-```bash
-# High latency at specific hop
-# Look for sudden jumps in response times
+## Going further
 
-# Packet loss
-# Look for * * * responses
+- `tracepath HOST` gives similar results and does not need root. It is part of the `iputils` package and is often already installed.
+- `mtr HOST` combines `ping` and `traceroute` and updates the results live. Install the `mtr` package (or `mtr-tiny` on Debian and Ubuntu). Use `mtr -r -c 10 HOST` for a report after 10 rounds.
+- `traceroute -A HOST` shows the AS number (the network that owns each router).
 
-# Asymmetric routing
-# Different paths for different packets
-```
+## Related commands
 
-### 2. Geographic Analysis
-
-```bash
-# Use whois to identify hop locations
-whois 203.0.113.1
-
-# Use online IP geolocation services
-# to map the route geographically
-```
-
-## Troubleshooting Common Issues
-
-### 1. Timeouts and Asterisks
-
-```bash
-# Try different protocols
-traceroute -I google.com    # ICMP
-traceroute -T google.com    # TCP
-traceroute -U google.com    # UDP (default)
-
-# Increase timeout
-traceroute -w 10 google.com
-```
-
-### 2. Permission Issues
-
-```bash
-# UDP traceroute might need privileges
-sudo traceroute google.com
-
-# ICMP definitely needs privileges
-sudo traceroute -I google.com
-```
-
-### 3. Firewall Interference
-
-```bash
-# Some firewalls block traceroute
-# Try different ports
-traceroute -p 53 google.com   # DNS port
-traceroute -p 80 google.com   # HTTP port
-```
-
-## Security Considerations
-
-### 1. Information Disclosure
-
-```bash
-# Traceroute reveals network topology
-# Be careful when sharing results publicly
-
-# Use -n to avoid revealing internal hostnames
-traceroute -n destination
-```
-
-### 2. Firewall Evasion
-
-```bash
-# Try different protocols if blocked
-traceroute -T -p 443 target.com
-traceroute -I target.com
-```
-
-## Automation and Scripting
-
-### 1. Batch Traceroute
-
-```bash
-#!/bin/bash
-# Trace routes to multiple destinations
-destinations=("google.com" "github.com" "stackoverflow.com")
-
-for dest in "${destinations[@]}"; do
-    echo "Tracing route to $dest"
-    traceroute -n "$dest" > "traceroute_$dest.txt"
-done
-```
-
-### 2. Monitoring Script
-
-```bash
-#!/bin/bash
-# Monitor route changes
-while true; do
-    traceroute -n google.com > "/tmp/trace_$(date +%s).txt"
-    sleep 3600  # Check every hour
-done
-```
-
-### 3. Route Comparison
-
-```bash
-#!/bin/bash
-# Compare routes from different locations
-echo "Route from current location:"
-traceroute -n $1
-
-echo "Route from VPN:"
-# Connect to VPN and run again
-```
-
-## Alternative Commands
-
-### 1. pathping (Windows equivalent)
-
-```bash
-# On Windows systems
-pathping google.com
-```
-
-### 2. mtr (Better alternative)
-
-```bash
-# Continuous monitoring
-mtr --report google.com
-mtr --report-cycles 10 google.com
-```
-
-### 3. hping3 (Advanced probing)
-
-```bash
-sudo apt install hping3
-sudo hping3 -T -p 80 -c 3 google.com
-```
-
-## Performance Optimization
-
-### 1. Faster Traceroute
-
-```bash
-# Reduce probes per hop
-traceroute -q 1 google.com
-
-# Reduce max hops
-traceroute -m 15 google.com
-
-# Skip DNS resolution
-traceroute -n google.com
-```
-
-### 2. Detailed Analysis
-
-```bash
-# More probes for accuracy
-traceroute -q 5 google.com
-
-# Longer timeout for slow links
-traceroute -w 15 google.com
-```
-
-## Important Notes
-
-- Traceroute may not show the actual path in load-balanced networks
-- Some routers don't respond to traceroute probes
-- Results can vary between runs due to route changes
-- ICMP traceroute often works better than UDP
-- Modern networks may use ECMP (Equal Cost Multi-Path) routing
-- VPNs and proxies will alter the apparent route
-
-The `traceroute` command is essential for network diagnostics, helping identify routing issues, network performance problems, and understanding network topology.
-
-For more details, check the manual: `man traceroute`
+- `ping`: checks whether a host answers and how fast.
+- `ip route`: shows the routes and the default gateway of your computer.
+- `dig`: looks up DNS records for a domain.
+- `whois`: shows who owns a domain or an IP address.
