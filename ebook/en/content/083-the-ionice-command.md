@@ -1,93 +1,143 @@
 # The `ionice` command
 
-The `ionice` command is used to set or get process I/O scheduling class and priority.
+The `ionice` command shows or changes the disk (I/O) priority of a process.
 
-If no arguments are given , `ionice` will query the current I/O scheduling class and priority for that process.
+## What it does
 
-## Usage
+I/O means input and output, for example reading from and writing to a disk. When several programs use the disk at the same time, Linux decides which one goes first. `ionice` lets you change this priority, so a big job such as a backup does not slow down the rest of the system.
 
- ```
-ionice [options] -p <pid>
+`ionice` works like `nice`, but for the disk instead of the CPU. You can use it to start a new command, or to change a process that is already running.
+
+There are three scheduling classes:
+
+- **Real time** (class `1`): the process always gets the disk first. It can block other processes, so only root can use it.
+- **Best effort** (class `2`): the normal class. It has 8 priority levels, from `0` (highest) to `7` (lowest). The default level is `4`.
+- **Idle** (class `3`): the process uses the disk only when no other process needs it. Any user can use this class.
+
+A process that has not set a class shows `none`. It is treated as best effort, and its level follows its CPU nice value.
+
+With no arguments, `ionice` shows the class and priority of the current shell.
+
+Whether the priority has an effect depends on the I/O scheduler that the disk uses. The `bfq` scheduler supports classes and levels. Other schedulers, such as `mq-deadline` or `none` (common on fast NVMe disks), may ignore them.
+
+## Syntax
+
+```bash
+ionice [-c CLASS] [-n LEVEL] COMMAND [ARGUMENTS...]
+ionice [-c CLASS] [-n LEVEL] -p PID...
 ```
- 
-```
-ionice [options] -P <pgid>
-```
 
-```
-ionice [options] -u <uid>
-```
+- `CLASS` is `1` (realtime), `2` (best-effort) or `3` (idle). You can also write the name.
+- `LEVEL` is the priority inside the class, from `0` (highest) to `7` (lowest).
+- `COMMAND` is a new program to start with this priority.
+- `PID` is a running process. Without `-c` and `-n`, `ionice -p PID` only shows its priority.
 
-```
-ionice [options] <command>
-```
+## Common options
 
-## A process can be of three scheduling classes:
-- ### Idle
-		
-	A program with idle I/O priority will only get disk time when `no other program has asked for disk I/O for a defined grace period`.
-	
-	The impact of idle processes on normal system actively should be `zero`.
-	
-	This scheduling class `doesn’t take priority` argument.
-	
-	Presently this scheduling class is permitted for an `ordinary user (since kernel 2.6.25)`.
-- ### Best Effort
-		
-	This is `effective` scheduling class for any process that has `not asked for a specific I/O priority`.
-	
-	This class `takes priority argument from 0-7`, with `lower` number being `higher priority`.
-	
-	Programs running at the same best effort priority are served in `round- robbin fashion`.
-	
-	Note that before kernel 2.6.26  a process that has not asked for an I/O priority formally uses “None” as scheduling class , but the io schedular will treat such processes as if it were in the best effort class. 
-	
-	The priority within best effort class will be dynamically derived form the CPU nice level of the process : io_priority = ( cpu_nice + 20 ) / 5/
-	for kernels after 2.6.26 with CFQ I/O schedular a process that has not asked for sn io priority inherits CPU scheduling class.
-	
-	`The I/O priority is derived from the CPU nice level of the process` ( smr sd before kernel 2.6.26 ).
-
-- ### Real Time
-		
-	The real time schedular class is `given first access to disk, regardless of what else is going on in the system`.
-	
-	Thus the real time class needs to be used with some care, as it cans tarve other processes .
-	
-	As with the best effort class, `8 priority levels are defined denoting how big a time slice a given process will receive on each scheduling window`.	
-	
-	This scheduling class is `not permitted for an ordinary user(non-root)`.
-
-## Options
-| Options | Description |
-|---|---|
-| -c, --class <class>   | name or number of scheduling class, 0: none, 1: realtime, 2: best-effort, 3: idle|
-| -n, --classdata <num> | priority (0..7) in the specified scheduling class,only for the realtime and best-effort classes|
-| -p, --pid <pid>...    | act on these already running processes|
-| -P, --pgid <pgrp>...  | act on already running processes in these groups|
-| -t, --ignore          | ignore failures|
-| -u, --uid <uid>...    | act on already running processes owned by these users|
-| -h, --help            | display this help|
-| -V, --version         | display version|
-
-For more details see ionice(1).
-
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-c CLASS` | `--class CLASS` | Sets the class: `0` none, `1` realtime, `2` best-effort, `3` idle |
+| `-n LEVEL` | `--classdata LEVEL` | Sets the level (`0` to `7`) for the realtime and best-effort classes |
+| `-p PID` | `--pid PID` | Shows or changes running processes with these PIDs |
+| `-P PGID` | `--pgid PGID` | Shows or changes all processes in these process groups |
+| `-u UID` | `--uid UID` | Shows or changes all processes of these user IDs |
+| `-t` | `--ignore` | Ignores a failure to set the priority and runs the command anyway |
 
 ## Examples
-| Command | O/P |Explanation|
-|---|---|---|
-|`$ ionice` |*none: prio 4*|Running alone `ionice` will give the class and priority of current process |
-|`$ ionice -p 101`|*none : prio 4*|Give the details(*class : priority*) of the process specified by given process id|
-|`$ ionice -p 2` |*none: prio 4*| Check the class and priority of process with pid 2 it is none and 4 resp.|
-|`$ ionice    -c2    -n0    -p2`|2 ( best-effort )	priority 0	process 2 | Now lets set process(pid) 2 as a best-effort program with highest priority|
-|$ `ionice` -p 2|best-effort : prio 0| Now if I check details of Process 2 you can see the updated one|
-|$ `ionice` /bin/ls||get priority and class info of bin/ls |
-|$ `ionice` -n4 -p2||set priority 4 of process with pid 2 |
-|$ `ionice` -p 2|  best-effort: prio 4| Now observe the difference between the command ran above and this one we have changed priority from 0 to 4|
-|$ `ionice` -c0 -n4 -p2|ionice: ignoring given class data for none class|(Note that before kernel 2.6.26  a process that has not asked for an I/O priority formally uses “None” as scheduling class , |
-|||but the io schedular will treat such processes as if it were in the best effort class. )|
-|||-t option : ignore failure|
-|$ `ionice` -c0 -n4 -p2 -t| | For ignoring the warning shown above we can use -t option so it will ignore failure |
 
-## Conclusion
-  
- Thus we have successfully learnt about `ionice` command.
+### 1. Show the priority of your shell
+
+```bash
+ionice
+```
+
+Example output:
+
+```text
+none: prio 0
+```
+
+`none` means the shell has not chosen a class, so the kernel treats it as best effort. On some older kernels, the same shell shows `none: prio 4`.
+
+### 2. Show the priority of another process
+
+```bash
+ionice -p 1388
+```
+
+Example output, for a process that was started with `ionice -c 2 -n 6`:
+
+```text
+best-effort: prio 6
+```
+
+### 3. Run a backup in the idle class
+
+```bash
+ionice -c 3 tar -czf backup.tar.gz /home/alex
+```
+
+The backup uses the disk only when other programs do not need it. It takes longer on a busy system, but it does not slow down other work.
+
+### 4. Run a command with low best-effort priority
+
+```bash
+ionice -c 2 -n 7 rsync -a /home/alex/ /mnt/backup/
+```
+
+### 5. Change a running process
+
+```bash
+ionice -c 3 -p 4890
+ionice -p 4890
+```
+
+Example output:
+
+```text
+idle
+```
+
+The first command prints nothing. The second one shows the new class. The idle class has no level, so only `idle` is shown.
+
+### 6. Give a process the highest priority
+
+The realtime class needs root.
+
+```bash
+sudo ionice -c 1 -n 0 -p 1388
+```
+
+Without `sudo`, you see this error:
+
+```text
+ionice: ioprio_set failed: Operation not permitted
+```
+
+### 7. Combine `ionice` with `nice`
+
+```bash
+nice -n 19 ionice -c 3 ./big-job.sh
+```
+
+The script gets the lowest CPU priority and the lowest disk priority.
+
+## Tips and common mistakes
+
+- Use the realtime class with care. A process in this class can stop other processes from using the disk.
+- `-n` has no effect with the idle class. If you combine them, `ionice` prints a warning and ignores the level.
+- If you see no difference, check the scheduler of your disk with `cat /sys/block/sda/queue/scheduler` (replace `sda` with your disk name). The active scheduler is shown in square brackets.
+- A normal user can change only their own processes and cannot use the realtime class.
+
+## Try it yourself
+
+1. Run `ionice` to see the priority of your shell.
+2. Start `sleep 300 &`, then run `ionice -c 3 -p PID` with its PID and check the result with `ionice -p PID`.
+3. Run `ionice -c 2 -n 7 ionice`. The inner `ionice` prints `best-effort: prio 7`.
+
+## Related commands
+
+- `nice` and `renice`: change the CPU priority of a process.
+- `iotop`: shows which processes use the disk the most.
+- `ps`: lists processes and their PIDs.
+- `top` and `htop`: show processes in real time.

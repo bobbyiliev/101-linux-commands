@@ -1,68 +1,144 @@
 # The `pidof` command
 
-The `pidof` is a command-line utility that allows you to find the process ID of a running program.
+The `pidof` command shows the process IDs (PIDs) of a running program.
+
+## What it does
+
+Every running process has a process ID, or PID. You need the PID for commands such as `kill`, `renice` or `pstree`. `pidof` takes the name of a program and prints the PIDs of all processes that run it, on one line, separated by spaces.
+
+If no process matches, `pidof` prints nothing and returns exit code `1`. If at least one process matches, it returns `0`. This makes `pidof` useful in shell scripts to check if a program is running.
+
+The name must match the program name exactly. `pidof ssh` does not find `sshd`.
 
 ## Syntax
-```
-pidof [OPTIONS] PROGRAM_NAME
+
+```bash
+pidof [OPTIONS] PROGRAM...
 ```
 
-To view the help message and all options of the command:
-```
-[user@home ~]$ pidof -h
+- `OPTIONS` change which PIDs are shown and how.
+- `PROGRAM` is the name of the program, such as `sshd`, or its full path, such as `/usr/sbin/sshd`. You can give several names.
 
- -c           Return PIDs with the same root directory
- -d <sep>     Use the provided character as output separator
- -h           Display this help text
- -n           Avoid using stat system function on network shares
- -o <pid>     Omit results with a given PID
- -q           Quiet mode. Do not display output
- -s           Only return one PID
- -x           Return PIDs of shells running scripts with a matching name
- -z           List zombie and I/O waiting processes. May cause pidof to hang.
-```
+## Common options
 
-## Examples:
-To find the PID of the SSH server, you would run:
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-s` | | Shows only one PID |
+| `-o PID` | | Leaves out this PID. You can give several, separated by commas |
+| `-x` | | Also finds shells that run a script with this name |
+| `-q` | | Prints nothing. Only the exit code shows if the program runs |
+| `-d SEP` | | Uses `SEP` between the PIDs instead of a space |
+| `-c` | | Shows only processes with the same root directory as `pidof`. Needs root |
 
-```
+## Examples
+
+### 1. Find the PIDs of a program
+
+```bash
 pidof sshd
 ```
 
-If there are running processes with names matching `sshd`, their PIDs will be displayed on the screen. If no matches are found, the output will be empty.
+Example output:
 
-```
-# Output
-4382 4368 811
-```
-
-`pidof` returns `0` when at least one running program matches with the requested name. Otherwise, the exit code is `1`. This can be useful when writing shell scripts.
-
-To be sure that only the PIDs of the program you are searching for are displayed, use the full pathname to the program as an argument. For example, if you have two running programs with the same name located in two different directories pidof will show PIDs of both running programs.
-
-By default, all PIDs of the matching running programs are displayed. Use the `-s` option to force pidof to display only one PID:
-
-```
-pidof -s program_name
+```text
+4586 4580 812
 ```
 
-The `-o` option allows you to exclude a process with a given PID from the command output:
+There are three `sshd` processes: the main server and two for an open SSH session.
 
-```
-pidof -o pid program_name
-```
+### 2. Show only one PID
 
-When pidof is invoked with the `-o` option, you can use a special PID named %PPID that represents the calling shell or shell script.
-
-To return only the PIDs of the processes that are running with the same root directory, use the `-c` option.
-This option works only pidof is run as `root` or `sudo` user:
-
-```
-pidof -c pid program_name
+```bash
+pidof -s sshd
 ```
 
-## Conclusion
+Example output:
 
-The `pidof` command is used to find out the PIDs of a specific running program.
+```text
+4586
+```
 
-`pidof` is a simple command that doesn’t have a lot of options. Typically you will invoke pidof only with the name of the program you are searching for.
+### 3. Check if a program is running in a script
+
+```bash
+if pidof -q nginx; then
+    echo "nginx is running"
+else
+    echo "nginx is not running"
+fi
+```
+
+Example output:
+
+```text
+nginx is running
+```
+
+### 4. Use the PID with another command
+
+The shell replaces `$(pidof -s nginx)` with the output of `pidof`.
+
+```bash
+pstree -p $(pidof -s nginx)
+```
+
+### 5. Leave out a PID
+
+```bash
+pidof -o 812 sshd
+```
+
+Example output:
+
+```text
+4586 4580
+```
+
+In a script, `-o %PPID` leaves out the shell or script that runs `pidof`.
+
+### 6. Find a shell script by name
+
+A script runs inside a shell, so the process name is `bash`. Use `-x` to find it by the script name.
+
+```bash
+pidof -x backup.sh
+```
+
+Example output:
+
+```text
+5120
+```
+
+### 7. Use a different separator
+
+```bash
+pidof -d , sleep
+```
+
+Example output:
+
+```text
+4892,4891
+```
+
+## Tips and common mistakes
+
+- `pidof` prints nothing when no process matches. Check the exit code with `echo $?` if you are not sure.
+- The name must be exact. Use `ps -e` or `pgrep -l PART` to find the real name.
+- If two different programs have the same name in different directories, give the full path, for example `pidof /usr/local/bin/myapp`.
+- On Ubuntu and Debian, `pidof` comes from the `sysvinit-utils` package. On Fedora and Red Hat it comes from `procps-ng`. Both are installed by default.
+
+## Try it yourself
+
+1. Run `pidof bash` to see the PIDs of all your shells.
+2. Start `sleep 300 &` and run `pidof sleep`.
+3. Run `pidof nosuchprogram` and then `echo $?`. The exit code is `1`.
+
+## Related commands
+
+- `pgrep`: finds processes by part of a name, user or other details.
+- `ps`: lists processes with more information.
+- `kill`: sends a signal to a process by PID.
+- `killall`: sends a signal to processes by name.
+- `pstree`: shows processes as a tree.
