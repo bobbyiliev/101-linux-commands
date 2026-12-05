@@ -99,3 +99,15 @@ Many readers do not speak English as their first language. Write so that they ca
 ## File names
 
 Chapter files live in `ebook/en/content` and are named `NNN-the-name-command.md`, where `NNN` is the next free number. Each number is used once.
+
+When you add a new chapter, also add its name to the right topic in [`cli/src/l101/categories.py`](cli/src/l101/categories.py), so it shows up in `l101 list`.
+
+## Automatic checks
+
+The tests in `cli/tests/test_real_book.py` run on every pull request that changes a chapter. They check the title line, the section names and their order, the options table, long dashes, and that every chapter has a topic. To run them yourself:
+
+```bash
+cd cli
+uv sync --group dev
+uv run pytest tests/test_real_book.py
+```
