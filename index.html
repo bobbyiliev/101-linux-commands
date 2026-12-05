@@ -774,467 +774,164 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</p>
 <div style="page-break-after: always;"></div><h1>The <code>ls</code> command</h1>
-<p>The <code>ls</code> command lets you see the files and directories inside a specific directory <em>(current working directory by default)</em>.
-It normally lists the files and directories in ascending alphabetical order.</p>
-<h3>Examples:</h3>
-<ol>
-<li>To show the files inside your current working directory:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls
+<p>The <code>ls</code> command lists the files and folders in a directory.</p>
+<h2>What it does</h2>
+<p>When you open a terminal, you are always inside a directory. Run <code>ls</code> to see what is in it. You can also give <code>ls</code> the path of another directory, and it lists that directory instead.</p>
+<p>By default, <code>ls</code> shows only the names, sorted alphabetically, and hides files whose names start with a dot (<code>.</code>). Options let you show hidden files, file sizes, owners, permissions and dates.</p>
+<h2>Syntax</h2>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls [OPTIONS] [PATH...]
 </code></pre>
-<ol start="2">
-<li>To show the files and directory inside a specific Directory:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls {Directory_Path}
-</code></pre>
-<ol start="3">
-<li>List all files including hidden ones in long format with human-readable sizes:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -lah
-</code></pre>
-<ol start="4">
-<li>Sort files by modification time, newest first:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -lt
-</code></pre>
-<ol start="5">
-<li>List files by size, largest first:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -lhS
-</code></pre>
-<ol start="6">
-<li>Show only directories in the current path:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -d */
-</code></pre>
-<ol start="7">
-<li>List all text files with details:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -lh *.txt
-</code></pre>
-<ol start="8">
-<li>Recursively list all files in subdirectories:</li>
-</ol>
-<pre><code class="language- hljs " data-lang="">ls -R
-</code></pre>
-<h3>Syntax:</h3>
-<pre><code class="language- hljs " data-lang="">ls [-OPTION] [DIRECTORY_PATH]
-</code></pre>
-<h3>Interactive training</h3>
-<p>In this interactive tutorial, you will learn the different ways to use the <code>ls</code> command:</p>
-<p><a href="https://devdojo.com/tnylea/ls-command">The ls command by Tony</a></p>
-<h3>Additional Flags and their Functionalities:</h3>
+<ul>
+<li><code>OPTIONS</code> change what is shown and how it is sorted. You can combine short options, for example <code>ls -lah</code>.</li>
+<li><code>PATH</code> is the file or directory to list. If you leave it out, <code>ls</code> lists the current directory.</li>
+</ul>
+<h2>Common options</h2>
 <table>
 <thead>
 <tr>
-<th align="left"><strong>Short Flag</strong></th>
-<th align="left"><strong>Long Flag</strong></th>
-<th align="left"><strong>Description</strong></th>
+<th align="left">Option</th>
+<th align="left">Long form</th>
+<th align="left">What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td align="left"><code>-l</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Show results in long format</td>
-</tr>
-<tr>
-<td align="left"><code>-S</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Sort results by file size</td>
-</tr>
-<tr>
-<td align="left"><code>-t</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Sort results by modification time</td>
-</tr>
-<tr>
-<td align="left"><code>-r</code></td>
-<td align="left"><code>--reverse</code></td>
-<td align="left">Show files and directories in reverse order <em>(descending alphabetical order)</em></td>
+<td align="left"></td>
+<td align="left">Shows one entry per line with permissions, owner, size and date (long format)</td>
 </tr>
 <tr>
 <td align="left"><code>-a</code></td>
 <td align="left"><code>--all</code></td>
-<td align="left">Show all files, including hidden files <em>(file names which begin with a period <code>.</code>)</em></td>
-</tr>
-<tr>
-<td align="left"><code>-la</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Show long format files and directories including hidden files</td>
-</tr>
-<tr>
-<td align="left"><code>-lh</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">List long format files and directories with readable size</td>
+<td align="left">Shows hidden files, which are files whose names start with <code>.</code></td>
 </tr>
 <tr>
 <td align="left"><code>-A</code></td>
 <td align="left"><code>--almost-all</code></td>
-<td align="left">Shows all like <code>-a</code> but without showing <code>.</code>(current working directory) and <code>..</code> (parent directory)</td>
-</tr>
-<tr>
-<td align="left"><code>-d</code></td>
-<td align="left"><code>--directory</code></td>
-<td align="left">Instead of listing the files and directories inside the directory, it shows any information about the directory itself, it can be used with <code>-l</code> to show long formatted information</td>
-</tr>
-<tr>
-<td align="left"><code>-F</code></td>
-<td align="left"><code>--classify</code></td>
-<td align="left">Appends an indicator character to the end of each listed name, as an example: <code>/</code> character is appended after each directory name listed</td>
+<td align="left">Like <code>-a</code>, but leaves out <code>.</code> (this directory) and <code>..</code> (the parent directory)</td>
 </tr>
 <tr>
 <td align="left"><code>-h</code></td>
 <td align="left"><code>--human-readable</code></td>
-<td align="left">like <code>-l</code> but displays file size in human-readable unit not in bytes</td>
+<td align="left">Shows sizes as <code>4.0K</code>, <code>12M</code> or <code>1.5G</code> instead of bytes. Use it with <code>-l</code></td>
 </tr>
 <tr>
-<td align="left"><code>-i</code></td>
-<td align="left"><code>--inode</code></td>
-<td align="left">Display inode number for each file</td>
+<td align="left"><code>-t</code></td>
+<td align="left"></td>
+<td align="left">Sorts by modification time, newest first</td>
+</tr>
+<tr>
+<td align="left"><code>-S</code></td>
+<td align="left"></td>
+<td align="left">Sorts by size, largest first</td>
+</tr>
+<tr>
+<td align="left"><code>-r</code></td>
+<td align="left"><code>--reverse</code></td>
+<td align="left">Reverses the sort order</td>
 </tr>
 <tr>
 <td align="left"><code>-R</code></td>
 <td align="left"><code>--recursive</code></td>
-<td align="left">List subdirectories recursively</td>
+<td align="left">Also lists everything inside the subdirectories</td>
+</tr>
+<tr>
+<td align="left"><code>-d</code></td>
+<td align="left"><code>--directory</code></td>
+<td align="left">Shows the directory itself instead of its contents</td>
 </tr>
 <tr>
 <td align="left"><code>-1</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">List one file per line</td>
+<td align="left"></td>
+<td align="left">Shows one name per line</td>
 </tr>
 <tr>
-<td align="left"><code>-c</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Sort by change time (when file metadata was last changed)</td>
-</tr>
-<tr>
-<td align="left"><code>-u</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Sort by access time (when file was last accessed)</td>
-</tr>
-<tr>
-<td align="left"><code>-X</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Sort alphabetically by file extension</td>
-</tr>
-<tr>
-<td align="left"><center>-</center></td>
-<td align="left"><code>--color=auto</code></td>
-<td align="left">Colorize output to distinguish file types</td>
-</tr>
-<tr>
-<td align="left"><code>-g</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Like <code>-l</code> but without showing owner</td>
-</tr>
-<tr>
-<td align="left"><code>-o</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Like <code>-l</code> but without showing group</td>
-</tr>
-<tr>
-<td align="left"><code>-C</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">List entries by columns</td>
-</tr>
-<tr>
-<td align="left"><code>-s</code></td>
-<td align="left"><center><code>--size</code></center></td>
-<td align="left">Print the allocated size of each file</td>
-</tr>
-<tr>
-<td align="left"><center>-</center></td>
-<td align="left"><code>--group-directories-first</code></td>
-<td align="left">List directories before files</td>
+<td align="left"><code>-F</code></td>
+<td align="left"><code>--classify</code></td>
+<td align="left">Adds a symbol to each name to show its type, for example <code>/</code> for a directory</td>
 </tr>
 </tbody>
 </table>
-<h3>File Type Indicators:</h3>
-<p>When using the <code>-F</code> or <code>--classify</code> flag, <code>ls</code> appends special characters to filenames to indicate their type:</p>
-<table>
-<thead>
-<tr>
-<th align="left"><strong>Indicator</strong></th>
-<th align="left"><strong>File Type</strong></th>
-<th align="left"><strong>Example</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="left"><code>/</code></td>
-<td align="left">Directory</td>
-<td align="left"><code>docs/</code></td>
-</tr>
-<tr>
-<td align="left"><code>*</code></td>
-<td align="left">Executable file</td>
-<td align="left"><code>script.sh*</code></td>
-</tr>
-<tr>
-<td align="left"><code>@</code></td>
-<td align="left">Symbolic link</td>
-<td align="left"><code>link@</code></td>
-</tr>
-<tr>
-<td align="left"><code>|</code></td>
-<td align="left">FIFO (named pipe)</td>
-<td align="left"><code>pipe|</code></td>
-</tr>
-<tr>
-<td align="left"><code>=</code></td>
-<td align="left">Socket</td>
-<td align="left"><code>socket=</code></td>
-</tr>
-<tr>
-<td align="left">No indicator</td>
-<td align="left">Regular file</td>
-<td align="left"><code>file.txt</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -F
-documents/  script.sh*  link@  data.txt  pipe|  socket=
+<h2>Examples</h2>
+<h3>1. List the current directory</h3>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls
 </code></pre>
-<h3>SELinux Support on Red Hat-Based Systems:</h3>
-<p>On Red Hat-based distributions (RHEL, CentOS, Fedora, Rocky Linux, AlmaLinux) that use SELinux, the <code>ls</code> command provides additional options to display SELinux security context information:</p>
-<table>
-<thead>
-<tr>
-<th align="left"><strong>Short Flag</strong></th>
-<th align="left"><strong>Long Flag</strong></th>
-<th align="left"><strong>Description</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="left"><code>-Z</code></td>
-<td align="left"><code>--context</code></td>
-<td align="left">Display SELinux security context for files and directories</td>
-</tr>
-<tr>
-<td align="left"><code>-lZ</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Show long format with SELinux security context</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example Output:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -Z
-unconfined_u:object_r:user_home_t:s0 file.txt
-unconfined_u:object_r:user_home_t:s0 directory
+<p>Example output:</p>
+<pre><code class="language-text">Desktop  Documents  Downloads  notes.txt  script.sh
 </code></pre>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lZ
--rw-rw-r--. 1 user user unconfined_u:object_r:user_home_t:s0 1234 Jan 15 10:30 file.txt
-drwxrwxr-x. 2 user user unconfined_u:object_r:user_home_t:s0 4096 Jan 15 10:25 directory
+<h3>2. List another directory</h3>
+<p>Give <code>ls</code> a path to see what is inside it without moving there.</p>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls /etc/ssh
 </code></pre>
-<p>The SELinux context format is: <code>user:role:type:level</code></p>
-<p><strong>Note:</strong> The <code>-Z</code> option is only functional on systems with SELinux enabled. On non-SELinux systems, this option may not be available or will show no additional information.</p>
-<h3>Understanding Long Format Output:</h3>
-<p>When using <code>ls -l</code>, each line displays detailed information about a file or directory:</p>
-<pre><code class="language-bash hljs bash" data-lang="bash">-rw-r--r-- 1 user group 1234 Jan 15 10:30 file.txt
-</code></pre>
-<p><strong>Column breakdown:</strong></p>
-<ol>
-<li>
-<p><strong>File Type and Permissions</strong> (<code>-rw-r--r--</code>):</p>
-<ul>
-<li>First character: File type (<code>-</code> = regular file, <code>d</code> = directory, <code>l</code> = symlink, <code>b</code> = block device, <code>c</code> = character device, <code>p</code> = pipe, <code>s</code> = socket)</li>
-<li>Next 9 characters: Permissions in three groups (owner, group, others)
-<ul>
-<li><code>r</code> = read, <code>w</code> = write, <code>x</code> = execute, <code>-</code> = no permission</li>
-</ul>
-</li>
-</ul>
-</li>
-<li>
-<p><strong>Link Count</strong> (<code>1</code>): Number of hard links to the file</p>
-</li>
-<li>
-<p><strong>Owner</strong> (<code>user</code>): Username of the file owner</p>
-</li>
-<li>
-<p><strong>Group</strong> (<code>group</code>): Group name that owns the file</p>
-</li>
-<li>
-<p><strong>Size</strong> (<code>1234</code>): File size in bytes (use <code>-h</code> flag for human-readable format like <code>1.2K</code>, <code>3.4M</code>)</p>
-</li>
-<li>
-<p><strong>Modification Time</strong> (<code>Jan 15 10:30</code>): Date and time the file was last modified</p>
-</li>
-<li>
-<p><strong>Filename</strong> (<code>file.txt</code>): Name of the file or directory</p>
-</li>
-</ol>
-<p><strong>Example with human-readable sizes:</strong></p>
+<h3>3. Show details about each file</h3>
+<p>The <code>-l</code> option shows the long format, and <code>-h</code> makes the sizes easier to read.</p>
 <pre><code class="language-bash hljs bash" data-lang="bash">ls -lh
-drwxr-xr-x 2 user group 4.0K Jan 15 10:25 documents
--rwxr-xr-x 1 user group 2.3M Jan 14 09:15 script.sh
--rw-r--r-- 1 user group  15K Jan 16 14:30 data.csv
 </code></pre>
-<h3>Using Wildcards and Patterns:</h3>
-<p>The <code>ls</code> command supports wildcards for pattern matching:</p>
-<table>
-<thead>
-<tr>
-<th align="left"><strong>Wildcard</strong></th>
-<th align="left"><strong>Description</strong></th>
-<th align="left"><strong>Example</strong></th>
-<th align="left"><strong>Matches</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="left"><code>*</code></td>
-<td align="left">Matches any number of characters</td>
-<td align="left"><code>ls *.txt</code></td>
-<td align="left">All files ending with <code>.txt</code></td>
-</tr>
-<tr>
-<td align="left"><code>?</code></td>
-<td align="left">Matches exactly one character</td>
-<td align="left"><code>ls file?.txt</code></td>
-<td align="left"><code>file1.txt</code>, <code>file2.txt</code>, but not <code>file10.txt</code></td>
-</tr>
-<tr>
-<td align="left"><code>[]</code></td>
-<td align="left">Matches any character within brackets</td>
-<td align="left"><code>ls file[123].txt</code></td>
-<td align="left"><code>file1.txt</code>, <code>file2.txt</code>, <code>file3.txt</code></td>
-</tr>
-<tr>
-<td align="left"><code>[!]</code></td>
-<td align="left">Matches any character NOT in brackets</td>
-<td align="left"><code>ls file[!3].txt</code></td>
-<td align="left"><code>file1.txt</code>, <code>file2.txt</code>, but not <code>file3.txt</code></td>
-</tr>
-<tr>
-<td align="left"><code>{}</code></td>
-<td align="left">Matches any of the comma-separated patterns</td>
-<td align="left"><code>ls *.{jpg,png,gif}</code></td>
-<td align="left">All image files with these extensions</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Examples:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash"><span class="hljs-comment"># List all PDF and DOCX files</span>
-ls *.{pdf,docx}
-
-<span class="hljs-comment"># List files starting with 'test' followed by a single digit</span>
-ls <span class="hljs-built_in">test</span>?.<span class="hljs-built_in">log</span>
-
-<span class="hljs-comment"># List all files starting with uppercase letters</span>
-ls [A-Z]*
-
-<span class="hljs-comment"># List all hidden configuration files</span>
-ls .config*
+<p>Example output:</p>
+<pre><code class="language-text">total 12K
+drwxr-xr-x 2 alex alex 4.0K Mar  3 10:15 Documents
+-rw-r--r-- 1 alex alex  220 Mar  3 09:58 notes.txt
+-rwxr-xr-x 1 alex alex 1.2K Mar  2 17:40 script.sh
 </code></pre>
-<h3>SELinux Support on Red Hat-Based Systems:</h3>
-<p>On Red Hat-based distributions (RHEL, CentOS, Fedora, Rocky Linux, AlmaLinux) that use SELinux, the <code>ls</code> command provides additional options to display SELinux security context information:</p>
-<table>
-<thead>
-<tr>
-<th align="left"><strong>Short Flag</strong></th>
-<th align="left"><strong>Long Flag</strong></th>
-<th align="left"><strong>Description</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td align="left"><code>-Z</code></td>
-<td align="left"><code>--context</code></td>
-<td align="left">Display SELinux security context for files and directories</td>
-</tr>
-<tr>
-<td align="left"><code>-lZ</code></td>
-<td align="left"><center>-</center></td>
-<td align="left">Show long format with SELinux security context</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Example Output:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -Z
-unconfined_u:object_r:user_home_t:s0 file.txt
-unconfined_u:object_r:user_home_t:s0 directory
-</code></pre>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lZ
--rw-rw-r--. 1 user user unconfined_u:object_r:user_home_t:s0 1234 Jan 15 10:30 file.txt
-drwxrwxr-x. 2 user user unconfined_u:object_r:user_home_t:s0 4096 Jan 15 10:25 directory
-</code></pre>
-<p>The SELinux context format is: <code>user:role:type:level</code></p>
-<p><strong>Note:</strong> The <code>-Z</code> option is only functional on systems with SELinux enabled. On non-SELinux systems, this option may not be available or will show no additional information.</p>
-<h3>Setting Persistent Options:</h3>
-<p>Customizing command behavior in Linux is easy using the <code>alias</code> command. To make these changes permanent, follow these steps:</p>
+<p>Each line shows, from left to right:</p>
 <ol>
-<li>
-<p><strong>Create the Alias</strong>: Define your alias with the desired options. For example, to enhance the <code>ls</code> command:</p>
-<pre><code class="language-bash hljs bash" data-lang="bash"><span class="hljs-built_in">alias</span> ls=<span class="hljs-string">"ls --color=auto -lh"</span>
-</code></pre>
-</li>
-<li>
-<p><strong>Persistence</strong>: This alias is effective only for the current session. To make it permanent, add the alias to your shell's configuration file:</p>
-<ul>
-<li>
-<p><strong>Bash</strong>: Append the alias to <code>~/.bashrc</code>:</p>
-<pre><code class="language-bash hljs bash" data-lang="bash"><span class="hljs-built_in">echo</span> <span class="hljs-string">'alias ls="ls --color=auto -lh"'</span> &gt;&gt; ~/.bashrc
-<span class="hljs-built_in">source</span> ~/.bashrc
-</code></pre>
-</li>
-</ul>
-</li>
-<li>
-<p><strong>Verification</strong>: Open a new terminal session, and the <code>ls</code> command will display files as configured.</p>
-</li>
+<li>The file type and permissions. A <code>d</code> at the start means a directory, and <code>-</code> means a regular file.</li>
+<li>The number of links to the file.</li>
+<li>The owner and the group.</li>
+<li>The size.</li>
+<li>The date and time of the last change.</li>
+<li>The name.</li>
 </ol>
-<h3>Performance Tips:</h3>
-<p><strong>1. Avoid recursive listing on large directories:</strong></p>
-<ul>
-<li>The <code>-R</code> flag can be slow on directories with many subdirectories and files</li>
-<li>Consider using <code>find</code> command for more control: <code>find /path -type f</code></li>
-</ul>
-<p><strong>2. Disable color output in scripts:</strong></p>
-<ul>
-<li>Use <code>--color=never</code> when piping output or in scripts to improve performance</li>
-<li>Example: <code>ls --color=never | grep pattern</code></li>
-</ul>
-<p><strong>3. Limit output for large directories:</strong></p>
-<ul>
-<li>Combine with <code>head</code> to see only first few entries: <code>ls -1 | head -n 20</code></li>
-<li>Or use <code>ls -1 | wc -l</code> to just count files without displaying them</li>
-</ul>
-<p><strong>4. Use specific paths instead of wildcards when possible:</strong></p>
-<ul>
-<li><code>ls /var/log/syslog</code> is faster than <code>ls /var/log/sys*</code> when you know the exact filename</li>
-</ul>
-<h3>Common Use Cases:</h3>
-<p><strong>1. Find the largest files in a directory:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lhS | head -n 10
+<h3>4. Show hidden files</h3>
+<p>Configuration files such as <code>.bashrc</code> start with a dot, so <code>ls</code> hides them. Add <code>-a</code> to show them.</p>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls -a
 </code></pre>
-<p><strong>2. List only directories:</strong></p>
+<p>Example output:</p>
+<pre><code class="language-text">.  ..  .bashrc  .profile  Documents  notes.txt
+</code></pre>
+<h3>5. Show the newest files first</h3>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls -lt
+</code></pre>
+<p>This is useful when you want to find the file you changed most recently, such as a log file or a download.</p>
+<h3>6. Find the largest files</h3>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls -lhS
+</code></pre>
+<h3>7. List only some files with a wildcard</h3>
+<p>The shell replaces <code>*.txt</code> with every name that ends in <code>.txt</code> before <code>ls</code> runs.</p>
+<pre><code class="language-bash hljs bash" data-lang="bash">ls -l *.txt
+</code></pre>
+<h3>8. Show only the subdirectories</h3>
 <pre><code class="language-bash hljs bash" data-lang="bash">ls -d */
 </code></pre>
-<p>Or with full details:</p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -ld */
-</code></pre>
-<p><strong>3. Count files in a directory:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -1 | wc -l
-</code></pre>
-<p><strong>4. List files modified in the last 24 hours:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lt | head
-</code></pre>
-<p><strong>5. Show files sorted by extension:</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lX
-</code></pre>
-<p><strong>6. List files with their inode numbers (useful for debugging):</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -li
-</code></pre>
-<p><strong>7. Display directory contents one per line (useful for scripting):</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -1
-</code></pre>
-<p><strong>8. Combine multiple sort options (size + reverse):</strong></p>
-<pre><code class="language-bash hljs bash" data-lang="bash">ls -lhSr
-</code></pre>
+<h2>Tips and common mistakes</h2>
+<ul>
+<li>Linux file names are case sensitive. <code>ls documents</code> and <code>ls Documents</code> are two different paths.</li>
+<li>If a name contains spaces, put it in quotes: <code>ls &quot;My Files&quot;</code>.</li>
+<li><code>ls -l</code> shows the size of a directory entry (usually <code>4.0K</code>), not the size of everything inside it. Use <code>du -sh DIRECTORY</code> to see how much space a directory uses.</li>
+<li>Many systems define the alias <code>ll</code> for <code>ls -l</code> or <code>ls -alF</code>. Run <code>alias ll</code> to check what it does on your system.</li>
+</ul>
+<h2>Try it yourself</h2>
+<ol>
+<li>List your home directory with <code>ls ~</code>.</li>
+<li>Run <code>ls -la ~</code> and find a file that starts with a dot.</li>
+<li>Use <code>ls -lt</code> in a directory with several files, then change one file with <code>touch FILENAME</code> and run <code>ls -lt</code> again. The file you touched is now at the top.</li>
+</ol>
+<h2>Going further</h2>
+<ul>
+<li><code>ls --group-directories-first</code> lists directories before files.</li>
+<li><code>ls -i</code> shows the inode number of each file. You need this when working with hard links.</li>
+<li>On systems with SELinux, such as Fedora and Red Hat Enterprise Linux, <code>ls -Z</code> shows the security context of each file.</li>
+<li>To always use the same options, add an alias to your <code>~/.bashrc</code> file, for example <code>alias ls='ls --color=auto -F'</code>.</li>
+<li><a href="https://devdojo.com/tnylea/ls-command">The ls command</a> is an interactive tutorial on DevDojo.</li>
+</ul>
+<h2>Related commands</h2>
+<ul>
+<li><code>cd</code>: moves to another directory.</li>
+<li><code>pwd</code>: shows which directory you are in.</li>
+<li><code>tree</code>: shows directories and files as a tree.</li>
+<li><code>du</code>: shows how much disk space files and directories use.</li>
+<li><code>stat</code>: shows detailed information about one file.</li>
+</ul>
 <div style="page-break-after: always;"></div><h1>The <code>cd</code> command</h1>
 <p>The <code>cd</code> command is used to change the current working directory <em>(i.e., the directory in which the current user is working)</em>. The &quot;cd&quot; stands for &quot;<strong>c</strong>hange <strong>d</strong>irectory&quot; and it is one of the most frequently used commands in the Linux terminal.</p>
 <p>The <code>cd</code> command is often combined with the <code>ls</code> command (see chapter 1) when navigating through a system. You can also press the <code>TAB</code> key to auto-complete directory names, or press <code>TAB</code> twice to list available directories in the current location.</p>
