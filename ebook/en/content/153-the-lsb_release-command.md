@@ -1,553 +1,152 @@
 # The `lsb_release` command
 
-The `lsb_release` command displays information about the Linux Standard Base (LSB) and distribution-specific information. It provides details about the Linux distribution version, codename, and other identifying information.
+The `lsb_release` command shows the name, version and code name of the Linux distribution you are using.
+
+## What it does
+
+A Linux distribution is a complete operating system built around the Linux kernel, such as Ubuntu, Debian or Fedora. Each distribution has its own release numbers and often a code name, such as `noble` for Ubuntu 24.04.
+
+You need this information when you follow installation instructions, add a software repository, or ask for help online. `lsb_release` prints it in the same format on every distribution. LSB means Linux Standard Base, an old standard that the command comes from.
+
+With no options, `lsb_release` prints nothing, or only a line about LSB modules on older versions. Use `-a` to see all information.
+
+`lsb_release` is installed on Ubuntu and most Debian systems. On Debian minimal installs, add it with `sudo apt install lsb-release`. On Fedora and RHEL, it is often not installed, and the package name changes between releases. The file `/etc/os-release` gives the same information on all modern distributions.
 
 ## Syntax
 
+```bash
+lsb_release [OPTIONS]
 ```
-lsb_release [options]
-```
 
-## Key Features
+- `OPTIONS` choose which fields to print. You can combine them, for example `lsb_release -rc`.
 
-- **Distribution Information**: Name, version, codename
-- **LSB Compliance**: Shows LSB version support
-- **Standard Format**: Consistent output across distributions
-- **Scripting Friendly**: Easy to parse output
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-a` | `--all` | Shows all fields |
+| `-i` | `--id` | Shows the distributor ID, such as `Ubuntu` |
+| `-d` | `--description` | Shows the full name and version |
+| `-r` | `--release` | Shows the release number, such as `24.04` |
+| `-c` | `--codename` | Shows the code name, such as `noble` |
+| `-s` | `--short` | Shows only the values, without the field names |
+| `-h` | `--help` | Shows the help message |
 
-### Show All Information
+## Examples
+
+### 1. Show all information
 
 ```bash
-# Display all available information
 lsb_release -a
-
-# Example output:
-# Distributor ID: Ubuntu
-# Description:    Ubuntu 22.04.1 LTS
-# Release:        22.04
-# Codename:       jammy
 ```
 
-### Individual Information
+Example output:
+
+```text
+Distributor ID:	Ubuntu
+Description:	Ubuntu 24.04.5 LTS
+Release:	24.04
+Codename:	noble
+```
+
+`LTS` means Long Term Support. These releases get updates for at least five years.
+
+### 2. Show only the description
 
 ```bash
-# Distribution ID only
-lsb_release -i
-
-# Release version only
-lsb_release -r
-
-# Codename only
-lsb_release -c
-
-# Description only
 lsb_release -d
 ```
 
-## Common Options
+Example output:
 
-### Basic Options
-
-```bash
-# -a: Show all information
-lsb_release -a
-
-# -i: Distributor ID
-lsb_release -i
-
-# -d: Description
-lsb_release -d
-
-# -r: Release number
-lsb_release -r
-
-# -c: Codename
-lsb_release -c
+```text
+Description:	Ubuntu 24.04.5 LTS
 ```
 
-### Output Format Options
+### 3. Show only the values
 
 ```bash
-# -s: Short format (no field names)
 lsb_release -a -s
-
-# Example output:
-# Ubuntu
-# Ubuntu 22.04.1 LTS
-# 22.04
-# jammy
-
-# Individual fields in short format
-lsb_release -i -s  # Output: Ubuntu
-lsb_release -r -s  # Output: 22.04
-lsb_release -c -s  # Output: jammy
 ```
 
-## Practical Examples
+Example output:
 
-### 1. System Identification
-
-```bash
-# Get distribution name
-DISTRO=$(lsb_release -i -s)
-echo "Running on: $DISTRO"
-
-# Get version
-VERSION=$(lsb_release -r -s)
-echo "Version: $VERSION"
-
-# Get codename
-CODENAME=$(lsb_release -c -s)
-echo "Codename: $CODENAME"
+```text
+Ubuntu
+Ubuntu 24.04.5 LTS
+24.04
+noble
 ```
 
-### 2. Conditional Scripting
+The `-s` option removes the field names. This is useful in scripts.
+
+### 4. Get the code name for a repository line
 
 ```bash
-#!/bin/bash
-# Script that behaves differently based on distribution
-
-DISTRO=$(lsb_release -i -s)
-VERSION=$(lsb_release -r -s)
-
-case $DISTRO in
-    "Ubuntu")
-        echo "Ubuntu detected, version $VERSION"
-        if [[ "$VERSION" == "22.04" ]]; then
-            echo "Running on Ubuntu 22.04 LTS"
-        fi
-        ;;
-    "Debian")
-        echo "Debian detected, version $VERSION"
-        ;;
-    "CentOS"|"RedHatEnterprise")
-        echo "Red Hat based system detected"
-        ;;
-    *)
-        echo "Unknown distribution: $DISTRO"
-        ;;
-esac
+lsb_release -cs
 ```
 
-### 3. Package Management Scripts
+Example output:
 
-```bash
-#!/bin/bash
-# Install packages based on distribution
-
-install_package() {
-    local package=$1
-    local distro=$(lsb_release -i -s)
-
-    case $distro in
-        "Ubuntu"|"Debian")
-            sudo apt-get install -y "$package"
-            ;;
-        "CentOS"|"RedHatEnterprise")
-            sudo yum install -y "$package"
-            ;;
-        "Fedora")
-            sudo dnf install -y "$package"
-            ;;
-        *)
-            echo "Unsupported distribution: $distro"
-            return 1
-            ;;
-    esac
-}
-
-install_package "curl"
+```text
+noble
 ```
 
-## Distribution-Specific Examples
+Many installation guides use `$(lsb_release -cs)` inside a repository address. The shell replaces it with the code name of your release, so the same instructions work on different Ubuntu versions.
 
-### 1. Ubuntu/Debian Systems
+### 5. Use the release number in a script
 
 ```bash
-# Check Ubuntu version
-lsb_release -a
-# Distributor ID: Ubuntu
-# Description:    Ubuntu 22.04.1 LTS
-# Release:        22.04
-# Codename:       jammy
-
-# Check if it's LTS version
-if lsb_release -d -s | grep -q "LTS"; then
-    echo "This is an LTS release"
-fi
+echo "This system runs release $(lsb_release -rs)"
 ```
 
-### 2. CentOS/RHEL Systems
+Example output:
 
-```bash
-# CentOS example
-lsb_release -a
-# Distributor ID: CentOS
-# Description:    CentOS Linux release 8.4.2105
-# Release:        8.4.2105
-# Codename:       n/a
-
-# Check major version
-MAJOR_VERSION=$(lsb_release -r -s | cut -d. -f1)
-echo "Major version: $MAJOR_VERSION"
+```text
+This system runs release 24.04
 ```
 
-### 3. Fedora Systems
+### 6. Read /etc/os-release instead
 
 ```bash
-# Fedora example
-lsb_release -a
-# Distributor ID: Fedora
-# Description:    Fedora release 36 (Thirty Six)
-# Release:        36
-# Codename:       ThirtySix
-```
-
-## Alternative Information Sources
-
-### 1. When lsb_release is not available
-
-```bash
-# Check if lsb_release exists
-if command -v lsb_release >/dev/null 2>&1; then
-    lsb_release -a
-else
-    echo "lsb_release not available, using alternatives:"
-
-    # Try /etc/os-release (systemd standard)
-    if [ -f /etc/os-release ]; then
-        cat /etc/os-release
-    fi
-
-    # Try distribution-specific files
-    if [ -f /etc/redhat-release ]; then
-        cat /etc/redhat-release
-    elif [ -f /etc/debian_version ]; then
-        echo "Debian $(cat /etc/debian_version)"
-    elif [ -f /etc/issue ]; then
-        cat /etc/issue
-    fi
-fi
-```
-
-### 2. Using /etc/os-release
-
-```bash
-# Modern alternative to lsb_release
-cat /etc/os-release
-
-# Example output:
-# PRETTY_NAME="Ubuntu 22.04.1 LTS"
-# NAME="Ubuntu"
-# VERSION_ID="22.04"
-# VERSION="22.04.1 LTS (Jammy Jellyfish)"
-# ID=ubuntu
-# ID_LIKE=debian
-# HOME_URL="https://www.ubuntu.com/"
-# SUPPORT_URL="https://help.ubuntu.com/"
-
-# Parse specific values
-source /etc/os-release
-echo "Distribution: $NAME"
-echo "Version: $VERSION_ID"
-echo "Pretty Name: $PRETTY_NAME"
-```
-
-## Scripting and Automation
-
-### 1. System Information Script
-
-```bash
-#!/bin/bash
-# Comprehensive system information
-
-echo "=== System Information ==="
-echo "Date: $(date)"
-echo "Hostname: $(hostname)"
-echo "Uptime: $(uptime)"
-echo
-
-echo "=== Distribution Information ==="
-if command -v lsb_release >/dev/null 2>&1; then
-    lsb_release -a
-else
-    echo "lsb_release not available"
-    if [ -f /etc/os-release ]; then
-        echo "Using /etc/os-release:"
-        cat /etc/os-release
-    fi
-fi
-echo
-
-echo "=== Kernel Information ==="
-uname -a
-echo
-
-echo "=== Hardware Information ==="
-lscpu | head -10
-echo
-free -h
-echo
-df -h
-```
-
-### 2. Environment Setup Script
-
-```bash
-#!/bin/bash
-# Setup development environment based on distribution
-
-DISTRO=$(lsb_release -i -s 2>/dev/null || echo "Unknown")
-VERSION=$(lsb_release -r -s 2>/dev/null || echo "Unknown")
-
-echo "Setting up environment for $DISTRO $VERSION"
-
-case $DISTRO in
-    "Ubuntu")
-        echo "Configuring for Ubuntu..."
-        sudo apt update
-        sudo apt install -y build-essential git curl
-
-        if [[ "$VERSION" == "22.04" ]]; then
-            echo "Ubuntu 22.04 specific setup..."
-            # Add 22.04 specific configurations
-        fi
-        ;;
-    "Debian")
-        echo "Configuring for Debian..."
-        sudo apt update
-        sudo apt install -y build-essential git curl
-        ;;
-    "CentOS"|"RedHatEnterprise")
-        echo "Configuring for Red Hat based system..."
-        sudo yum groupinstall -y "Development Tools"
-        sudo yum install -y git curl
-        ;;
-    *)
-        echo "Unknown or unsupported distribution: $DISTRO"
-        echo "Manual configuration required"
-        ;;
-esac
-```
-
-### 3. Version Comparison
-
-```bash
-#!/bin/bash
-# Compare distribution versions
-
-check_minimum_version() {
-    local current_version=$(lsb_release -r -s)
-    local minimum_version=$1
-    local distro=$(lsb_release -i -s)
-
-    echo "Current $distro version: $current_version"
-    echo "Minimum required version: $minimum_version"
-
-    if [ "$(printf '%s\n' "$minimum_version" "$current_version" | sort -V | head -n1)" = "$minimum_version" ]; then
-        echo "Version requirement satisfied"
-        return 0
-    else
-        echo "Version requirement NOT satisfied"
-        return 1
-    fi
-}
-
-# Check if Ubuntu 20.04 or later
-if [[ "$(lsb_release -i -s)" == "Ubuntu" ]]; then
-    check_minimum_version "20.04"
-fi
-```
-
-## Integration with Configuration Management
-
-### 1. Ansible Facts
-
-```bash
-# lsb_release information is often used in Ansible
-# Example Ansible task:
-
-# - name: Install package on Ubuntu
-#   apt:
-#     name: nginx
-#     state: present
-#   when: ansible_lsb.id == "Ubuntu"
-
-# - name: Install package on CentOS
-#   yum:
-#     name: nginx
-#     state: present
-#   when: ansible_lsb.id == "CentOS"
-```
-
-### 2. Docker Integration
-
-```bash
-#!/bin/bash
-# Create Dockerfile based on host distribution
-
-HOST_DISTRO=$(lsb_release -i -s)
-HOST_VERSION=$(lsb_release -r -s)
-
-cat > Dockerfile << EOF
-# Generated Dockerfile based on host: $HOST_DISTRO $HOST_VERSION
-FROM ${HOST_DISTRO,,}:$HOST_VERSION
-
-RUN apt-get update && apt-get install -y \\
-    curl \\
-    wget \\
-    git
-
-# Add application-specific configurations
-EOF
-
-echo "Dockerfile generated for $HOST_DISTRO $HOST_VERSION"
-```
-
-## Troubleshooting
-
-### 1. Command Not Found
-
-```bash
-# Install lsb_release if missing
-
-# Ubuntu/Debian
-sudo apt-get install lsb-release
-
-# CentOS/RHEL 7
-sudo yum install redhat-lsb-core
-
-# CentOS/RHEL 8/Fedora
-sudo dnf install redhat-lsb-core
-
-# Alternative: use built-in files
 cat /etc/os-release
 ```
 
-### 2. Inconsistent Output
+Example output:
 
-```bash
-# Some distributions may not fully populate LSB information
-# Use fallback methods
-
-get_distro_info() {
-    if command -v lsb_release >/dev/null 2>&1; then
-        echo "Distribution: $(lsb_release -i -s)"
-        echo "Version: $(lsb_release -r -s)"
-        echo "Codename: $(lsb_release -c -s)"
-    else
-        echo "Using alternative detection methods..."
-        if [ -f /etc/os-release ]; then
-            source /etc/os-release
-            echo "Distribution: $NAME"
-            echo "Version: $VERSION_ID"
-        fi
-    fi
-}
+```text
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
 ```
 
-### 3. Parsing Issues
+This file exists on almost every modern distribution, including Fedora, RHEL, Debian and Arch Linux, even when `lsb_release` is not installed. `ID_LIKE` shows the family of the distribution. Here, Ubuntu is based on Debian.
 
-```bash
-# Handle cases where information might be incomplete
-parse_distro_safe() {
-    local distro=$(lsb_release -i -s 2>/dev/null)
-    local version=$(lsb_release -r -s 2>/dev/null)
+## Tips and common mistakes
 
-    if [ -z "$distro" ]; then
-        distro="Unknown"
-    fi
+- If you see `lsb_release: command not found`, install the package or use `cat /etc/os-release`.
+- Older versions print the line `No LSB modules are available.` before the other output. This message is normal and you can ignore it.
+- `lsb_release` shows the distribution, not the kernel. Use `uname -r` to see the kernel version.
+- Some distributions have no code name. Then `-c` prints `n/a`.
 
-    if [ -z "$version" ]; then
-        version="Unknown"
-    fi
+## Try it yourself
 
-    echo "Distribution: $distro"
-    echo "Version: $version"
-}
-```
+1. Run `lsb_release -a` and write down the name and version of your distribution.
+2. Run `lsb_release -cs` and compare the result with the `VERSION_CODENAME` line in `/etc/os-release`.
+3. Run `grep PRETTY_NAME /etc/os-release`.
 
-## Modern Alternatives
+## Going further
 
-### 1. hostnamectl (systemd)
+- In a shell script, you can load all fields of `/etc/os-release` as variables with `. /etc/os-release`. After that, `echo "$ID $VERSION_ID"` prints, for example, `ubuntu 24.04`.
+- `hostnamectl` shows the operating system together with the host name, the kernel and the architecture on systems with systemd.
+- Distribution-specific files also exist, such as `/etc/debian_version` on Debian and Ubuntu, and `/etc/redhat-release` on Fedora and RHEL.
 
-```bash
-# Modern systemd-based alternative
-hostnamectl
+## Related commands
 
-# Example output:
-#    Static hostname: ubuntu-server
-#           Icon name: computer-vm
-#             Chassis: vm
-#          Machine ID: 12345...
-#             Boot ID: 67890...
-#      Virtualization: vmware
-#    Operating System: Ubuntu 22.04.1 LTS
-#              Kernel: Linux 5.15.0-58-generic
-#        Architecture: x86-64
-```
-
-### 2. /etc/os-release
-
-```bash
-# Standard file across modern distributions
-cat /etc/os-release
-
-# Parse specific fields
-grep '^NAME=' /etc/os-release | cut -d= -f2 | tr -d '"'
-grep '^VERSION_ID=' /etc/os-release | cut -d= -f2 | tr -d '"'
-```
-
-## Best Practices
-
-### 1. Error Handling
-
-```bash
-# Always check if command exists before using
-if ! command -v lsb_release >/dev/null 2>&1; then
-    echo "lsb_release not available, using fallback method"
-    # Use alternative method
-fi
-```
-
-### 2. Caching Results
-
-```bash
-# Cache results in scripts that call lsb_release multiple times
-DISTRO_INFO=$(lsb_release -a 2>/dev/null)
-DISTRO_ID=$(echo "$DISTRO_INFO" | awk '/Distributor ID:/ {print $3}')
-DISTRO_VERSION=$(echo "$DISTRO_INFO" | awk '/Release:/ {print $2}')
-```
-
-### 3. Cross-Platform Compatibility
-
-```bash
-# Write scripts that work across different distributions
-detect_os() {
-    if [ -f /etc/os-release ]; then
-        source /etc/os-release
-        echo "$NAME $VERSION_ID"
-    elif command -v lsb_release >/dev/null 2>&1; then
-        lsb_release -d -s
-    elif [ -f /etc/redhat-release ]; then
-        cat /etc/redhat-release
-    else
-        echo "Unknown"
-    fi
-}
-```
-
-## Important Notes
-
-- **Installation Required**: lsb_release may not be installed by default
-- **LSB Standard**: Follows Linux Standard Base specifications
-- **Distribution Specific**: Output format may vary between distributions
-- **Scripting Use**: Excellent for distribution-aware scripts
-- **Modern Alternative**: Consider using /etc/os-release for newer systems
-- **Fallback Methods**: Always have alternative detection methods
-
-The `lsb_release` command is essential for creating distribution-aware scripts and system identification.
-
-For more details, check the manual: `man lsb_release`
+- `uname`: shows the kernel name, version and architecture.
+- `hostnamectl`: shows the host name and operating system details.
+- `cat`: prints the content of a file, such as `/etc/os-release`.

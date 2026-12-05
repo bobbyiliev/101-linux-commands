@@ -1,626 +1,205 @@
 # The `dmidecode` command
 
-The `dmidecode` command is used to retrieve hardware information from the Desktop Management Interface (DMI) table, also known as SMBIOS (System Management BIOS). It provides detailed information about system hardware components including motherboard, CPU, RAM, BIOS, and other system components.
+The `dmidecode` command shows hardware details that the BIOS or UEFI firmware reports, such as the computer model, serial number, motherboard and memory modules.
+
+## What it does
+
+The firmware of a computer (BIOS or UEFI) keeps a table with information about the hardware. This table is called DMI or SMBIOS. `dmidecode` reads it and prints it in a readable form.
+
+Use `dmidecode` to find the manufacturer and model of a machine, its serial number, the BIOS version, or how many memory slots it has and which ones are in use. This helps when you buy more RAM, update the BIOS, or contact support.
+
+With no options, `dmidecode` prints every entry in the table, which is a very long output. Most of the time you choose one type with `-t` or one value with `-s`. `dmidecode` needs root rights, so run it with `sudo`.
 
 ## Syntax
 
+```bash
+sudo dmidecode [OPTIONS]
 ```
-dmidecode [options] [type]
-```
 
-## Key Features
+- `OPTIONS` choose which part of the table to show. With no options, `dmidecode` shows everything.
 
-- **Hardware Information**: CPU, memory, motherboard, BIOS details
-- **SMBIOS Access**: Direct access to system management information
-- **Structured Output**: Well-formatted hardware inventory
-- **System Identification**: Serial numbers, model information
-- **No Root Required**: Basic information accessible to all users
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-t TYPE` | `--type TYPE` | Shows only entries of `TYPE`, such as `system`, `memory` or the number `17` |
+| `-s KEYWORD` | `--string KEYWORD` | Shows only one value, such as `system-serial-number` |
+| `-q` | `--quiet` | Shows less extra information, such as unknown and inactive entries |
+| `-H HANDLE` | `--handle HANDLE` | Shows only the entry with the given handle number |
+| `-u` | `--dump` | Shows the raw data of each entry without decoding it |
+| | `--dump-bin FILE` | Saves the raw table to a binary file |
+| | `--from-dump FILE` | Reads the table from a file saved with `--dump-bin` |
+| `-V` | `--version` | Shows the version and exits |
+| `-h` | `--help` | Shows the help message |
 
-### Show All Information
+The most useful type keywords for `-t` are:
+
+| Keyword | Type numbers | What it shows |
+|:---|:---|:---|
+| `bios` | 0, 13 | BIOS or UEFI vendor, version and date |
+| `system` | 1, 12, 15, 23, 32 | Manufacturer, model, serial number and UUID |
+| `baseboard` | 2, 10, 41 | Motherboard model and serial number |
+| `chassis` | 3 | Case type, such as desktop, laptop or rack server |
+| `processor` | 4 | CPU socket, model and speed |
+| `memory` | 5, 6, 16, 17 | Memory slots and installed modules |
+| `cache` | 7 | CPU caches |
+| `slot` | 9 | Expansion slots, such as PCI Express |
+
+## Examples
+
+### 1. Show the computer model and manufacturer
 
 ```bash
-# Display all available hardware information
-sudo dmidecode
-
-# Show specific information types
 sudo dmidecode -t system
-sudo dmidecode -t processor
-sudo dmidecode -t memory
 ```
 
-### Common Information Types
+Example output:
 
-```bash
-# BIOS information
-sudo dmidecode -t bios
+```text
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 3.2.0 present.
 
-# System information
-sudo dmidecode -t system
-
-# Base board (motherboard) information
-sudo dmidecode -t baseboard
-
-# Chassis information
-sudo dmidecode -t chassis
-
-# Processor information
-sudo dmidecode -t processor
-
-# Memory information
-sudo dmidecode -t memory
+Handle 0x0001, DMI type 1, 27 bytes
+System Information
+	Manufacturer: Dell Inc.
+	Product Name: OptiPlex 7090
+	Version: Not Specified
+	Serial Number: 1A2B3C4
+	UUID: 4c4c4544-0041-3210-8033-b1c04f4b3233
+	Wake-up Type: Power Switch
+	SKU Number: 0A2B
+	Family: OptiPlex
 ```
 
-## Information Types
+Fields that the manufacturer did not fill in show `Not Specified`.
 
-### Numeric Type Codes
+### 2. Show one value
 
 ```bash
-# Type 0: BIOS Information
-sudo dmidecode -t 0
+sudo dmidecode -s system-serial-number
+```
 
-# Type 1: System Information
-sudo dmidecode -t 1
+Example output:
 
-# Type 2: Base Board Information
-sudo dmidecode -t 2
+```text
+1A2B3C4
+```
 
-# Type 3: Chassis Information
-sudo dmidecode -t 3
+The `-s` option prints only the value, which is useful in scripts. Other common keywords are `system-manufacturer`, `system-product-name`, `bios-version`, `bios-release-date` and `baseboard-product-name`. Run `dmidecode -s` without a keyword to see the full list.
 
-# Type 4: Processor Information
-sudo dmidecode -t 4
+### 3. Check the BIOS version
 
-# Type 16: Physical Memory Array
-sudo dmidecode -t 16
+```bash
+sudo dmidecode -t bios -q
+```
 
-# Type 17: Memory Device
+Example output:
+
+```text
+BIOS Information
+	Vendor: Dell Inc.
+	Version: 1.15.0
+	Release Date: 03/14/2023
+	ROM Size: 32 MB
+	BIOS Revision: 1.15
+```
+
+Compare the version with the newest one on the manufacturer's website before you update the BIOS.
+
+### 4. See the installed memory modules
+
+```bash
 sudo dmidecode -t 17
 ```
 
-### String Type Names
+Example output:
 
-```bash
-# BIOS information
-sudo dmidecode -t bios
+```text
+Handle 0x0040, DMI type 17, 92 bytes
+Memory Device
+	Size: 16 GB
+	Form Factor: SODIMM
+	Locator: DIMM A
+	Type: DDR4
+	Speed: 3200 MT/s
+	Manufacturer: Samsung
+	Part Number: M471A2K43EB1-CWE
 
-# System information (manufacturer, model, serial)
-sudo dmidecode -t system
-
-# Motherboard information
-sudo dmidecode -t baseboard
-
-# Case/chassis information
-sudo dmidecode -t chassis
-
-# CPU information
-sudo dmidecode -t processor
-
-# Memory information
-sudo dmidecode -t memory
-
-# Slot information
-sudo dmidecode -t slot
-
-# Cache information
-sudo dmidecode -t cache
+Handle 0x0041, DMI type 17, 92 bytes
+Memory Device
+	Size: No Module Installed
+	Form Factor: SODIMM
+	Locator: DIMM B
+	Type: Unknown
+	Speed: Unknown
 ```
 
-## Practical Examples
+Type 17 is one entry per memory slot. Here, slot `DIMM A` has a 16 GB DDR4 module and slot `DIMM B` is empty.
 
-### 1. System Identification
-
-```bash
-# Get system manufacturer and model
-sudo dmidecode -s system-manufacturer
-sudo dmidecode -s system-product-name
-sudo dmidecode -s system-serial-number
-
-# Example output:
-# Dell Inc.
-# OptiPlex 7090
-# 1234567
-
-# Complete system information
-sudo dmidecode -t system
-```
-
-### 2. Hardware Inventory
+### 5. Find the maximum memory the board supports
 
 ```bash
-# CPU information
-echo "=== CPU Information ==="
-sudo dmidecode -t processor | grep -E "(Family|Model|Speed|Cores|Threads)"
-
-# Memory information
-echo "=== Memory Information ==="
-sudo dmidecode -t memory | grep -E "(Size|Speed|Manufacturer|Type)"
-
-# Motherboard information
-echo "=== Motherboard Information ==="
-sudo dmidecode -t baseboard | grep -E "(Manufacturer|Product|Version)"
-```
-
-### 3. Memory Details
-
-```bash
-# Total memory slots and usage
-echo "Memory Slots:"
-sudo dmidecode -t memory | grep -E "(Locator|Size|Speed)" | grep -v "Bank Locator"
-
-# Maximum memory capacity
-echo "Maximum Memory Capacity:"
-sudo dmidecode -t 16 | grep "Maximum Capacity"
-
-# Memory module details
-echo "Installed Memory Modules:"
-sudo dmidecode -t 17 | grep -E "(Size|Speed|Manufacturer|Part Number)" | grep -v "No Module"
-```
-
-## Specific Hardware Information
-
-### 1. BIOS Information
-
-```bash
-# BIOS details
-sudo dmidecode -t bios
-
-# Specific BIOS information
-sudo dmidecode -s bios-vendor
-sudo dmidecode -s bios-version
-sudo dmidecode -s bios-release-date
-
-# Example output:
-# American Megatrends Inc.
-# 2.15.1237
-# 03/15/2023
-```
-
-### 2. CPU Information
-
-```bash
-# Processor details
-sudo dmidecode -t processor
-
-# Specific CPU information
-echo "CPU Family: $(sudo dmidecode -s processor-family)"
-echo "CPU Manufacturer: $(sudo dmidecode -s processor-manufacturer)"
-echo "CPU Version: $(sudo dmidecode -s processor-version)"
-
-# CPU specifications
-sudo dmidecode -t processor | grep -E "(Version|Family|Max Speed|Current Speed|Core Count|Thread Count)"
-```
-
-### 3. Memory Information
-
-```bash
-# Memory array information
 sudo dmidecode -t 16
-
-# Individual memory modules
-sudo dmidecode -t 17
-
-# Memory summary
-echo "Total Memory Slots:"
-sudo dmidecode -t 17 | grep "Locator:" | wc -l
-
-echo "Occupied Memory Slots:"
-sudo dmidecode -t 17 | grep "Size:" | grep -v "No Module" | wc -l
-
-echo "Total Installed Memory:"
-sudo dmidecode -t 17 | grep "Size:" | grep -v "No Module" | awk '{sum+=$2} END {print sum " MB"}'
 ```
 
-### 4. Motherboard Information
+Example output:
+
+```text
+Physical Memory Array
+	Location: System Board Or Motherboard
+	Use: System Memory
+	Maximum Capacity: 64 GB
+	Number Of Devices: 2
+```
+
+`Number Of Devices` is the number of memory slots.
+
+### 6. Show a short memory summary
 
 ```bash
-# Motherboard details
-sudo dmidecode -t baseboard
-
-# Specific motherboard information
-echo "Motherboard Manufacturer: $(sudo dmidecode -s baseboard-manufacturer)"
-echo "Motherboard Model: $(sudo dmidecode -s baseboard-product-name)"
-echo "Motherboard Version: $(sudo dmidecode -s baseboard-version)"
-echo "Motherboard Serial: $(sudo dmidecode -s baseboard-serial-number)"
+sudo dmidecode -t 17 | grep -E '^\s+(Size|Locator|Type|Speed):'
 ```
 
-## Advanced Usage
+Example output:
 
-### 1. Parsing and Filtering
-
-```bash
-# Extract specific information using grep and awk
-get_memory_info() {
-    sudo dmidecode -t 17 | awk '
-    /Memory Device/,/^$/ {
-        if (/Size:/) size=$2" "$3
-        if (/Speed:/) speed=$2" "$3
-        if (/Manufacturer:/) manufacturer=$2
-        if (/Part Number:/) part=$3
-        if (/Locator:/ && !/Bank/) {
-            locator=$2
-            if (size != "No Module") {
-                print locator": "size" @ "speed" ("manufacturer" "part")"
-            }
-        }
-    }'
-}
-
-get_memory_info
+```text
+	Size: 16 GB
+	Locator: DIMM A
+	Type: DDR4
+	Speed: 3200 MT/s
+	Size: No Module Installed
+	Locator: DIMM B
+	Type: Unknown
+	Speed: Unknown
 ```
 
-### 2. System Asset Information
+`grep` keeps only the lines you care about.
 
-```bash
-# Create system asset report
-create_asset_report() {
-    echo "=== System Asset Report ==="
-    echo "Generated: $(date)"
-    echo
+## Tips and common mistakes
 
-    echo "System Information:"
-    echo "  Manufacturer: $(sudo dmidecode -s system-manufacturer)"
-    echo "  Model: $(sudo dmidecode -s system-product-name)"
-    echo "  Serial Number: $(sudo dmidecode -s system-serial-number)"
-    echo "  UUID: $(sudo dmidecode -s system-uuid)"
-    echo
+- Without `sudo`, `dmidecode` fails with a `Permission denied` message.
+- The data comes from the firmware. Some manufacturers fill it in poorly, so fields can be empty, wrong or `Not Specified`, or show text such as `To Be Filled By O.E.M.`.
+- In a virtual machine, `dmidecode` shows the virtual hardware. For example, `system-product-name` may print `VirtualBox` or `KVM`. In a container, it often shows nothing.
+- Serial numbers and UUIDs identify your machine. Remove them before you share the output in public.
+- `dmidecode` works on x86 computers and on some ARM servers. Many small ARM boards, such as the Raspberry Pi, have no DMI table.
 
-    echo "BIOS Information:"
-    echo "  Vendor: $(sudo dmidecode -s bios-vendor)"
-    echo "  Version: $(sudo dmidecode -s bios-version)"
-    echo "  Date: $(sudo dmidecode -s bios-release-date)"
-    echo
+## Try it yourself
 
-    echo "Motherboard Information:"
-    echo "  Manufacturer: $(sudo dmidecode -s baseboard-manufacturer)"
-    echo "  Model: $(sudo dmidecode -s baseboard-product-name)"
-    echo "  Serial: $(sudo dmidecode -s baseboard-serial-number)"
-    echo
+1. Run `sudo dmidecode -s system-product-name` to see the model of your computer.
+2. Run `sudo dmidecode -t 17` and count how many memory slots are in use.
+3. Run `sudo dmidecode -t bios -q` and find the BIOS release date.
 
-    echo "Chassis Information:"
-    echo "  Type: $(sudo dmidecode -s chassis-type)"
-    echo "  Manufacturer: $(sudo dmidecode -s chassis-manufacturer)"
-    echo "  Serial: $(sudo dmidecode -s chassis-serial-number)"
-}
+## Going further
 
-create_asset_report > system_asset_report.txt
-```
+- Some values are also readable without `sudo` in the directory `/sys/class/dmi/id/`, for example `cat /sys/class/dmi/id/product_name`.
+- `sudo dmidecode --dump-bin dmi.bin` saves the raw table. You can read it later, also on another machine, with `dmidecode --from-dump dmi.bin`.
+- The tool `lshw` (not always installed) shows a hardware list that combines DMI data with information from the kernel.
 
-### 3. Hardware Validation
+## Related commands
 
-```bash
-# Validate hardware configuration
-validate_hardware() {
-    echo "=== Hardware Validation ==="
-
-    # Check if virtualization is supported
-    if sudo dmidecode -t processor | grep -q "VMX\|SVM"; then
-        echo "✓ Virtualization supported"
-    else
-        echo "✗ Virtualization not supported"
-    fi
-
-    # Check memory configuration
-    local total_slots=$(sudo dmidecode -t 17 | grep "Locator:" | wc -l)
-    local used_slots=$(sudo dmidecode -t 17 | grep "Size:" | grep -v "No Module" | wc -l)
-    echo "Memory: $used_slots/$total_slots slots used"
-
-    # Check for ECC memory
-    if sudo dmidecode -t 17 | grep -q "Error Correction Type.*ECC"; then
-        echo "✓ ECC memory detected"
-    else
-        echo "ℹ No ECC memory detected"
-    fi
-
-    # Check system age (approximate)
-    local bios_date=$(sudo dmidecode -s bios-release-date)
-    local year=$(echo $bios_date | awk -F'/' '{print $3}')
-    local current_year=$(date +%Y)
-    local age=$((current_year - year))
-    echo "Approximate system age: $age years"
-}
-
-validate_hardware
-```
-
-## String Options
-
-### Available String Options
-
-```bash
-# System strings
-sudo dmidecode -s system-manufacturer
-sudo dmidecode -s system-product-name
-sudo dmidecode -s system-version
-sudo dmidecode -s system-serial-number
-sudo dmidecode -s system-uuid
-
-# BIOS strings
-sudo dmidecode -s bios-vendor
-sudo dmidecode -s bios-version
-sudo dmidecode -s bios-release-date
-
-# Baseboard strings
-sudo dmidecode -s baseboard-manufacturer
-sudo dmidecode -s baseboard-product-name
-sudo dmidecode -s baseboard-version
-sudo dmidecode -s baseboard-serial-number
-
-# Chassis strings
-sudo dmidecode -s chassis-manufacturer
-sudo dmidecode -s chassis-type
-sudo dmidecode -s chassis-version
-sudo dmidecode -s chassis-serial-number
-
-# Processor strings
-sudo dmidecode -s processor-family
-sudo dmidecode -s processor-manufacturer
-sudo dmidecode -s processor-version
-sudo dmidecode -s processor-frequency
-```
-
-## Output Options
-
-### Formatting Options
-
-```bash
-# Quiet output (suppress headers)
-sudo dmidecode -q -t system
-
-# No piping warning
-sudo dmidecode --no-sysfs -t memory
-
-# Dump raw DMI data
-sudo dmidecode --dump-bin dmi.bin
-
-# Read from binary dump
-dmidecode --from-dump dmi.bin
-```
-
-## Scripting and Automation
-
-### 1. Hardware Monitoring Script
-
-```bash
-#!/bin/bash
-# Monitor hardware changes
-
-HARDWARE_LOG="/var/log/hardware_changes.log"
-CURRENT_STATE="/tmp/current_hardware.txt"
-PREVIOUS_STATE="/var/lib/hardware_baseline.txt"
-
-# Generate current hardware state
-{
-    echo "=== Hardware State $(date) ==="
-    sudo dmidecode -s system-serial-number
-    sudo dmidecode -t memory | grep -E "(Size|Speed)" | grep -v "No Module"
-    sudo dmidecode -t processor | grep -E "(Version|Speed|Cores)"
-} > "$CURRENT_STATE"
-
-# Compare with previous state
-if [ -f "$PREVIOUS_STATE" ]; then
-    if ! diff -q "$PREVIOUS_STATE" "$CURRENT_STATE" >/dev/null; then
-        echo "$(date): Hardware configuration changed" >> "$HARDWARE_LOG"
-        diff "$PREVIOUS_STATE" "$CURRENT_STATE" >> "$HARDWARE_LOG"
-    fi
-fi
-
-# Update baseline
-cp "$CURRENT_STATE" "$PREVIOUS_STATE"
-```
-
-### 2. Inventory Collection
-
-```bash
-#!/bin/bash
-# Collect hardware inventory for multiple systems
-
-collect_inventory() {
-    local hostname=$(hostname)
-    local output_file="inventory_${hostname}_$(date +%Y%m%d).txt"
-
-    {
-        echo "Hardware Inventory for $hostname"
-        echo "Generated: $(date)"
-        echo "================================="
-        echo
-
-        echo "System Information:"
-        sudo dmidecode -t system | grep -E "(Manufacturer|Product|Serial|UUID)"
-        echo
-
-        echo "BIOS Information:"
-        sudo dmidecode -t bios | grep -E "(Vendor|Version|Release Date)"
-        echo
-
-        echo "Memory Configuration:"
-        sudo dmidecode -t memory | grep -E "(Maximum Capacity|Number Of Devices)"
-        sudo dmidecode -t 17 | grep -E "(Locator|Size|Speed|Manufacturer)" | grep -v "Bank Locator"
-        echo
-
-        echo "Processor Information:"
-        sudo dmidecode -t processor | grep -E "(Family|Version|Speed|Core Count|Thread Count)"
-        echo
-
-        echo "Motherboard Information:"
-        sudo dmidecode -t baseboard | grep -E "(Manufacturer|Product|Version|Serial)"
-
-    } > "$output_file"
-
-    echo "Inventory saved to: $output_file"
-}
-
-collect_inventory
-```
-
-### 3. License Management
-
-```bash
-#!/bin/bash
-# Extract information for software licensing
-
-get_license_info() {
-    echo "System Identification for Licensing:"
-    echo "UUID: $(sudo dmidecode -s system-uuid)"
-    echo "Serial: $(sudo dmidecode -s system-serial-number)"
-    echo "Manufacturer: $(sudo dmidecode -s system-manufacturer)"
-    echo "Model: $(sudo dmidecode -s system-product-name)"
-
-    # Generate unique system fingerprint
-    local fingerprint=$(sudo dmidecode -s system-uuid)$(sudo dmidecode -s baseboard-serial-number)
-    echo "System Fingerprint: $(echo -n "$fingerprint" | sha256sum | cut -d' ' -f1)"
-}
-
-get_license_info
-```
-
-## Troubleshooting
-
-### 1. Permission Issues
-
-```bash
-# dmidecode requires root privileges for full access
-# Some information may be available without root
-
-# Check what's available without root
-dmidecode 2>/dev/null || echo "Root access required for complete information"
-
-# Use sudo for full access
-sudo dmidecode -t system
-```
-
-### 2. Virtual Machine Considerations
-
-```bash
-# In VMs, some information may be virtualized or missing
-check_virtualization() {
-    local system_product=$(sudo dmidecode -s system-product-name)
-
-    case "$system_product" in
-        *"VMware"*|*"Virtual Machine"*|*"VirtualBox"*)
-            echo "Running in virtual machine: $system_product"
-            echo "Some hardware information may be virtualized"
-            ;;
-        *)
-            echo "Physical machine detected"
-            ;;
-    esac
-}
-
-check_virtualization
-```
-
-### 3. Missing Information
-
-```bash
-# Some fields may show "Not Specified" or be empty
-# Handle missing data gracefully
-
-get_safe_value() {
-    local value=$(sudo dmidecode -s "$1" 2>/dev/null)
-    if [ -z "$value" ] || [ "$value" = "Not Specified" ]; then
-        echo "Unknown"
-    else
-        echo "$value"
-    fi
-}
-
-echo "Manufacturer: $(get_safe_value system-manufacturer)"
-echo "Model: $(get_safe_value system-product-name)"
-```
-
-## Integration with Other Tools
-
-### 1. Combining with lscpu
-
-```bash
-# Comprehensive CPU information
-echo "=== CPU Information ==="
-echo "DMI Information:"
-sudo dmidecode -t processor | grep -E "(Family|Version|Speed|Cores)"
-echo
-echo "Kernel Information:"
-lscpu
-```
-
-### 2. Memory Cross-Reference
-
-```bash
-# Compare dmidecode with /proc/meminfo
-echo "DMI Memory Information:"
-sudo dmidecode -t 16 | grep "Maximum Capacity"
-sudo dmidecode -t 17 | grep "Size:" | grep -v "No Module"
-echo
-echo "Kernel Memory Information:"
-cat /proc/meminfo | grep -E "(MemTotal|MemAvailable)"
-```
-
-### 3. System Monitoring Integration
-
-```bash
-# Add to monitoring systems
-create_monitoring_metrics() {
-    local uuid=$(sudo dmidecode -s system-uuid)
-    local serial=$(sudo dmidecode -s system-serial-number)
-    local manufacturer=$(sudo dmidecode -s system-manufacturer)
-
-    # Output in monitoring format (e.g., Prometheus)
-    echo "system_info{uuid=\"$uuid\",serial=\"$serial\",manufacturer=\"$manufacturer\"} 1"
-}
-```
-
-## Best Practices
-
-### 1. Caching Results
-
-```bash
-# Cache dmidecode output for scripts that use it multiple times
-DMI_CACHE="/tmp/dmidecode_cache.txt"
-
-get_cached_dmidecode() {
-    if [ ! -f "$DMI_CACHE" ] || [ "$(find "$DMI_CACHE" -mmin +60)" ]; then
-        sudo dmidecode > "$DMI_CACHE"
-    fi
-    cat "$DMI_CACHE"
-}
-```
-
-### 2. Error Handling
-
-```bash
-# Always check if dmidecode is available and handle errors
-run_dmidecode() {
-    if ! command -v dmidecode >/dev/null 2>&1; then
-        echo "dmidecode not available"
-        return 1
-    fi
-
-    if ! sudo dmidecode "$@" 2>/dev/null; then
-        echo "Failed to read DMI information"
-        return 1
-    fi
-}
-```
-
-### 3. Security Considerations
-
-```bash
-# Be careful with sensitive information in logs
-sanitize_output() {
-    sudo dmidecode "$@" | sed 's/Serial Number:.*/Serial Number: [REDACTED]/'
-}
-```
-
-## Important Notes
-
-- **Root Access**: Full functionality requires root privileges
-- **Hardware Dependent**: Output depends on BIOS/UEFI implementation
-- **Virtual Machines**: Information may be virtualized or limited
-- **Manufacturer Specific**: Some fields may be manufacturer-specific
-- **Version Differences**: Output format may vary between dmidecode versions
-- **Security**: Be careful with sensitive hardware information in logs
-
-The `dmidecode` command is essential for hardware inventory, system identification, and troubleshooting hardware-related issues.
-
-For more details, check the manual: `man dmidecode`
+- `lscpu`: shows details about the processor.
+- `lspci`: lists PCI devices, such as graphics and network cards.
+- `lsblk`: lists disks and partitions.
+- `free`: shows how much memory is in use.
+- `uname`: shows the kernel version and architecture.
