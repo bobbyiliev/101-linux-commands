@@ -1,102 +1,136 @@
+# The `finger` command
 
-# The `finger` Command
+The `finger` command shows information about the users of a system, such as their full name, home directory, shell and login times.
 
-The `finger` command displays information about local system users by querying files such as `/etc/passwd`, `/var/run/utmp`, and `/var/log/wtmp`. It is a local command and does not rely on any service or daemon to run. This command helps to quickly retrieve user-related details such as login times, idle status, and other system information.
+## What it does
 
-### Examples:
+`finger` reads user information from the system files `/etc/passwd`, `/var/run/utmp` and `/var/log/wtmp`. For each user, it can show the login name, the full name, the home directory, the login shell, when and where the user is logged in, how long they have been idle, and whether they have new mail.
 
-1. View details about a particular user.
+Run `finger` with no arguments to see a short list of the users who are logged in now. Give a user name to see a longer report about that user.
 
+`finger` also prints the contents of the files `~/.plan` and `~/.project` from the user's home directory, if they exist. Users used to write their current work or contact details in these files.
+
+`finger` is often not installed by default. On Debian and Ubuntu, install it with `sudo apt install finger`. Some distributions no longer include it. The `pinky` command from GNU coreutils shows similar information and is installed on most systems.
+
+## Syntax
+
+```bash
+finger [OPTIONS] [USERNAME...]
 ```
-finger abc
+
+- `OPTIONS` choose the output format.
+- `USERNAME` is the user to show. `finger` also matches first and last names, so `finger smith` finds the user whose full name is "Alex Smith". If you leave it out, `finger` lists the logged-in users.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-s` | | Shows the short format, one line per session |
+| `-l` | | Shows the long format, with home directory, shell and plan |
+| `-m` | | Matches only login names, not real names |
+| `-p` | | Does not show the `.plan` and `.project` files in the long format |
+
+## Examples
+
+### 1. Show details about a user
+
+```bash
+finger alex
 ```
 
-*Output*
-```
-Login: abc                          Name: (null)
-Directory: /home/abc                Shell: /bin/bash
-On since Mon Nov  1 18:45 (IST) on :0 (messages off)
-On since Mon Nov  1 18:46 (IST) on pts/0 from :0.0
-New mail received Fri May  7 10:33 2013 (IST)
-Unread since Sat Jun  7 12:59 2003 (IST)
+Example output:
+
+```text
+Login: alex                             Name: Alex Smith
+Directory: /home/alex                   Shell: /bin/bash
+On since Sat Dec  5 09:30 (UTC) on pts/0 from 192.168.1.20
+   2 minutes 10 seconds idle
+No mail.
 No Plan.
 ```
 
-2. View login details and idle status about a user.
+The report shows the full name, the home directory and the shell. The `On since` line shows when the user logged in, on which terminal, and from which computer.
 
-```
-finger -s root
-```
-
-*Output*
-```
-Login     Name       		Tty      Idle  Login Time   Office     Office Phone
-root         root           *1    19d Wed 17:45
-root         root           *2     3d Fri 16:53
-root         root           *3        Mon 20:20
-root         root           *ta    2  Tue 15:43
-root         root           *tb    2  Tue 15:44
-```
-
-### Syntax:
-
-```
-finger [-l] [-m] [-p] [-s] [username]
-```
-
-### Additional Flags and Their Functionalities:
-
-| **Flag** | **Description** |
-|:---|:---|
-| `-l` | Force long output format. |
-| `-m` | Match arguments only on username (not first or last name). |
-| `-p` | Suppress printing of the .plan file in a long format printout. |
-| `-s` | Force short output format. |
-
-### Additional Information:
-
-**Default Format**:  
-The default format includes items like login name, full username, terminal name, and write status. The command provides details like idle time, login time, and site-specific information.
-
-**Longer Format**:  
-In a long format, the command adds details such as the user’s home directory, login shell, and the contents of `.plan` and `.project` files.
-
----
-
-## Privacy Considerations
-
-While the `finger` command is useful for retrieving information about system users, it may also expose sensitive details in shared or multi-user environments:
-
-1. **Usernames and Login Times**: Displays login times, which can be used to track user activity.
-2. **Home Directories**: Exposes paths to users’ home directories.
-3. **Idle Status**: Shows how long a user has been inactive, potentially signaling whether they are actively using their system.
-4. **Mail Status**: Displays mail information, which may inadvertently reveal user engagement.
-
-### Potential Risks:
-In environments with untrusted users, the information exposed by `finger` could be exploited for:
-
-- **Social Engineering Attacks**: Malicious actors could use this information to craft personalized phishing attacks.
-- **Timing Attacks**: Knowing when a user is idle or active could give attackers an advantage in timing their attempts.
-- **Targeted Attacks**: Knowledge of user home directories can focus attacks on those locations.
-
-### Mitigating Privacy Risks:
-To mitigate these risks, consider limiting access to the `finger` command in environments where user privacy is important.
-
----
-
-## The `in.fingerd` Service
-
-It’s important to distinguish between the `finger` command and the **`in.fingerd` service**. The `finger` command is local, while `in.fingerd` is a network daemon that allows remote queries of user information. This service is typically disabled by default in modern systems due to potential security risks.
-
-If enabled, the `in.fingerd` service can expose user information over the network, which could be exploited by attackers. To mitigate this risk, system administrators should ensure the service is disabled if it is not needed.
-
-### Disabling the `in.fingerd` Service:
-
-If you are concerned about remote queries, you can disable the `in.fingerd` service:
+### 2. Show the users who are logged in
 
 ```bash
-sudo systemctl disable in.fingerd
-sudo systemctl stop in.fingerd
+finger
 ```
 
-By disabling the `in.fingerd` service, you prevent remote querying of user information, enhancing system security.
+Example output:
+
+```text
+Login     Name         Tty      Idle  Login Time   Office     Office Phone
+alex      Alex Smith  *pts/0          Dec  5 10:33
+```
+
+If nobody is logged in, `finger` prints `No one logged on.` instead. A `*` before the terminal means the user does not accept messages from `write` or `wall`.
+
+### 3. Use the short format for one user
+
+```bash
+finger -s alex
+```
+
+The output has the same columns as example 2, but only for `alex`.
+
+### 4. Search by real name
+
+```bash
+finger smith
+```
+
+`finger` shows every user whose first or last name is `Smith`. To match only login names, add `-m`:
+
+```bash
+finger -m smith
+```
+
+Example output:
+
+```text
+finger: smith: no such user.
+```
+
+### 5. Show a plan file
+
+Write a short note in the file `.plan` in your home directory:
+
+```bash
+echo "Working on the backup scripts this week." > ~/.plan
+finger alex
+```
+
+Example output:
+
+```text
+Login: alex                             Name: Alex Smith
+Directory: /home/alex                   Shell: /bin/bash
+Never logged in.
+No mail.
+Plan:
+Working on the backup scripts this week.
+```
+
+Other users can read the file only if they have permission to read your home directory and the file.
+
+## Tips and common mistakes
+
+- If you see `command not found`, install the `finger` package or use `pinky` instead.
+- `finger` shows login times, home directories and idle times to every user on the system. On shared servers, some administrators remove it for privacy.
+- Remote queries such as `finger alex@example.com` need a finger server on the other computer. Finger servers are disabled or not installed on almost all modern systems, because they show user information to anyone on the network.
+- The full name, office and phone number come from the comment field in `/etc/passwd`. Change them with `chfn` or `sudo usermod -c`.
+
+## Try it yourself
+
+1. Run `finger $USER` (or `pinky -l $USER` if `finger` is not installed) to see your own details.
+2. Create a `~/.plan` file and run `finger $USER` again.
+3. Change your full name with `chfn` and check the result with `finger $USER`.
+
+## Related commands
+
+- `pinky`: a smaller version of `finger` from GNU coreutils.
+- `who`: shows who is logged in.
+- `w`: shows who is logged in and what they are running.
+- `id`: shows the user ID and groups of a user.
+- `chfn`: changes your full name and other contact details.
