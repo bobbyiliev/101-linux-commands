@@ -1,689 +1,173 @@
 # The `lspci` command
 
-The `lspci` command lists all PCI (Peripheral Component Interconnect) devices connected to the system. It provides detailed information about hardware components including graphics cards, network adapters, sound cards, storage controllers, and other PCI-based devices.
+The `lspci` command lists the PCI devices in your computer, such as the graphics card, network card, sound card and storage controllers.
+
+## What it does
+
+PCI and PCI Express are the connections (buses) that link most internal hardware to the processor. `lspci` lists every device it finds on these buses, one per line, with its address, type and name.
+
+Use `lspci` to find out which graphics or network card a machine has, to check whether Linux sees a new card, or to find out which driver a device uses. This is often the first step when a device does not work.
+
+With no options, `lspci` prints one short line per device. `lspci` is part of the `pciutils` package. If it is missing, install it with `sudo apt install pciutils` on Ubuntu and Debian, or `sudo dnf install pciutils` on Fedora and RHEL. You can run it as a normal user, but some details need `sudo`.
 
 ## Syntax
 
+```bash
+lspci [OPTIONS]
 ```
-lspci [options]
-```
 
-## Key Features
+- `OPTIONS` choose how much detail to show and which devices to list. With no options, `lspci` lists all devices in short form.
 
-- **Hardware Detection**: Lists all PCI devices
-- **Detailed Information**: Vendor, device, class, and capabilities
-- **Tree View**: Shows device hierarchy and relationships
-- **Filtering Options**: Search by vendor, device, or class
-- **Verbose Output**: Multiple levels of detail
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-k` | | Shows the kernel driver that each device uses |
+| `-v` | | Shows more details. Use `-vv` or `-vvv` for even more |
+| `-nn` | | Shows the names and the numeric vendor and device IDs |
+| `-n` | | Shows only the numeric IDs, without names |
+| `-s SLOT` | | Shows only the device at address `SLOT`, for example `-s 00:02.0` |
+| `-d VENDOR:DEVICE` | | Shows only devices with these IDs, for example `-d 10de:` for all NVIDIA devices |
+| `-t` | | Shows the devices as a tree |
+| `-D` | | Always shows the domain number in the address |
+| `-mm` | | Prints output in a format for scripts |
+| `-x` | | Shows a hex dump of the start of the configuration space |
 
-### Simple Device Listing
+## Examples
+
+### 1. List all PCI devices
 
 ```bash
-# List all PCI devices
 lspci
-
-# Example output:
-# 00:00.0 Host bridge: Intel Corporation Device 9b61
-# 00:01.0 PCI bridge: Intel Corporation Device 1901
-# 00:02.0 VGA compatible controller: Intel Corporation Device 9bc4
-# 00:14.0 USB controller: Intel Corporation Device a36d
 ```
 
-### Human-Readable Output
+Example output:
 
-```bash
-# Show device names instead of just IDs
-lspci -nn
-
-# More verbose output
-lspci -v
-
-# Very verbose output (includes everything)
-lspci -vv
-
-# Extremely verbose output
-lspci -vvv
+```text
+00:00.0 Host bridge: Intel Corporation Comet Lake-U v1 4c Host Bridge/DRAM Controller (rev 0c)
+00:02.0 VGA compatible controller: Intel Corporation CometLake-U GT2 [UHD Graphics] (rev 02)
+00:14.0 USB controller: Intel Corporation Comet Lake PCH-LP USB 3.1 xHCI Host Controller
+00:14.3 Network controller: Intel Corporation Comet Lake PCH-LP CNVi WiFi
+00:17.0 SATA controller: Intel Corporation Comet Lake SATA AHCI Controller
+00:1f.3 Audio device: Intel Corporation Comet Lake PCH-LP cAVS
+02:00.0 Non-Volatile memory controller: Samsung Electronics Co Ltd NVMe SSD Controller SM981/PM981/PM983
 ```
 
-## Common Options
+Each line has three parts:
 
-### Basic Options
+1. The address in the form `bus:device.function`, such as `00:02.0`.
+2. The device class, such as `VGA compatible controller` (a graphics card) or `Network controller`.
+3. The vendor and the device name.
+
+### 2. Find the graphics card
 
 ```bash
-# -v: Verbose (show detailed info)
-lspci -v
-
-# -vv: Very verbose
-lspci -vv
-
-# -n: Show numeric IDs instead of names
-lspci -n
-
-# -nn: Show both names and numeric IDs
-lspci -nn
-
-# -k: Show kernel drivers
-lspci -k
+lspci | grep -i -E 'vga|3d|display'
 ```
 
-### Display Options
+Example output:
 
-```bash
-# -t: Tree format
-lspci -t
-
-# -tv: Tree format with verbose info
-lspci -tv
-
-# -x: Show hex dump of config space
-lspci -x
-
-# -xxx: Show full hex dump
-lspci -xxx
+```text
+00:02.0 VGA compatible controller: Intel Corporation CometLake-U GT2 [UHD Graphics] (rev 02)
 ```
 
-## Filtering and Selection
+`grep -i` ignores upper and lower case. Some graphics cards appear as `3D controller` or `Display controller`, so the pattern looks for all three.
 
-### 1. By Device Type
+### 3. Find the network cards
 
 ```bash
-# Graphics cards
-lspci | grep -i vga
-lspci | grep -i display
-
-# Network adapters
-lspci | grep -i network
-lspci | grep -i ethernet
-
-# USB controllers
-lspci | grep -i usb
-
-# Sound cards
-lspci | grep -i audio
-lspci | grep -i sound
-
-# Storage controllers
-lspci | grep -i storage
-lspci | grep -i sata
+lspci | grep -i -E 'network|ethernet'
 ```
 
-### 2. By Vendor
+`Ethernet controller` is a wired network card, and `Network controller` is usually a Wi-Fi card.
+
+### 4. See which driver a device uses
 
 ```bash
-# Intel devices
-lspci | grep -i intel
-
-# AMD devices
-lspci | grep -i amd
-
-# NVIDIA devices
-lspci | grep -i nvidia
-
-# Broadcom devices
-lspci | grep -i broadcom
+lspci -k -s 00:02.0
 ```
 
-### 3. Specific Device Selection
+Example output:
 
-```bash
-# Select specific device by bus ID
-lspci -s 00:02.0
-
-# Select multiple devices
-lspci -s 00:02.0,00:14.0
-
-# Select by vendor ID
-lspci -d 8086:
-
-# Select by vendor and device ID
-lspci -d 8086:9bc4
+```text
+00:02.0 VGA compatible controller: Intel Corporation CometLake-U GT2 [UHD Graphics] (rev 02)
+	Subsystem: Dell CometLake-U GT2 [UHD Graphics]
+	Kernel driver in use: i915
+	Kernel modules: i915
 ```
 
-## Detailed Information
+`Kernel driver in use` is the driver that runs the device now. If this line is missing, no driver is loaded and the device does not work. `Kernel modules` lists the drivers that can handle it.
 
-### 1. Verbose Device Information
+### 5. Show the numeric IDs
 
 ```bash
-# Show capabilities and features
-lspci -v
-
-# Example output includes:
-# - Memory addresses
-# - IRQ assignments
-# - Capabilities (MSI, Power Management, etc.)
-# - Kernel modules/drivers
-
-# Very detailed information
-lspci -vv
-# Includes:
-# - Extended capabilities
-# - Configuration registers
-# - Link status and speeds
+lspci -nn -s 00:14.3
 ```
 
-### 2. Driver Information
+Example output:
 
-```bash
-# Show which kernel drivers are in use
-lspci -k
-
-# Example output:
-# 00:02.0 VGA compatible controller: Intel Corporation Device 9bc4
-#         Subsystem: Dell Device 097d
-#         Kernel driver in use: i915
-#         Kernel modules: i915
-
-# Combine with verbose for more detail
-lspci -vk
+```text
+00:14.3 Network controller [0280]: Intel Corporation Comet Lake PCH-LP CNVi WiFi [8086:02f0]
 ```
 
-### 3. Configuration Space
+`[8086:02f0]` is the vendor ID and the device ID. `8086` is Intel. Search the web for these IDs when you look for a driver. They are more exact than the name.
+
+### 6. Show all devices from one vendor
 
 ```bash
-# Show configuration space (hex dump)
-lspci -x
-
-# Full configuration space
-lspci -xxx
-
-# Specific device configuration
-lspci -s 00:02.0 -xxx
+lspci -d 10de:
 ```
 
-## Tree View and Topology
+This lists only NVIDIA devices (vendor ID `10de`). Other common vendor IDs are `8086` for Intel, `1002` for AMD graphics and `10ec` for Realtek.
 
-### 1. Device Hierarchy
+### 7. Show the devices as a tree
 
 ```bash
-# Show device tree structure
-lspci -t
-
-# Example output:
-# -[0000:00]-+-00.0  Intel Corporation Device 9b61
-#            +-01.0-[01]--
-#            +-02.0  Intel Corporation Device 9bc4
-#            +-14.0  Intel Corporation Device a36d
-
-# Tree with device names
 lspci -tv
 ```
 
-### 2. Bus Information
+Example output:
 
-```bash
-# Show bridges and connections
-lspci -tv | grep -E "(bridge|Bridge)"
-
-# PCI Express information
-lspci -vv | grep -A 5 -B 5 "Express"
-
-# Link capabilities and status
-lspci -vv | grep -E "(Link|Speed|Width)"
+```text
+-[0000:00]-+-00.0  Intel Corporation Comet Lake-U v1 4c Host Bridge/DRAM Controller
+           +-02.0  Intel Corporation CometLake-U GT2 [UHD Graphics]
+           +-14.0  Intel Corporation Comet Lake PCH-LP USB 3.1 xHCI Host Controller
+           +-1d.0-[02]----00.0  Samsung Electronics Co Ltd NVMe SSD Controller SM981/PM981/PM983
 ```
 
-## Hardware Analysis
+The tree shows which bridges the devices are connected to. Here, the NVMe disk is behind the bridge at `1d.0`.
 
-### 1. Graphics Card Information
-
-```bash
-# List graphics devices
-get_gpu_info() {
-    echo "=== Graphics Cards ==="
-    lspci | grep -i -E "(vga|display|3d)"
-    echo
-
-    echo "=== Detailed GPU Information ==="
-    lspci -v | grep -A 10 -B 2 -i -E "(vga|display)"
-    echo
-
-    echo "=== GPU Drivers ==="
-    lspci -k | grep -A 3 -B 1 -i -E "(vga|display)"
-}
-
-get_gpu_info
-```
-
-### 2. Network Interface Analysis
+### 8. Show full details of one device
 
 ```bash
-# Network adapter details
-get_network_info() {
-    echo "=== Network Adapters ==="
-    lspci | grep -i -E "(network|ethernet|wireless)"
-    echo
-
-    echo "=== Network Driver Information ==="
-    lspci -k | grep -A 3 -B 1 -i -E "(network|ethernet)"
-    echo
-
-    echo "=== Wireless Capabilities ==="
-    lspci -vv | grep -A 20 -B 5 -i wireless
-}
-
-get_network_info
+sudo lspci -vv -s 02:00.0
 ```
 
-### 3. Storage Controller Information
+This prints everything `lspci` knows about the device, including the PCI Express link speed (`LnkSta`). Without `sudo`, some lines show `<access denied>`.
 
-```bash
-# Storage device details
-get_storage_info() {
-    echo "=== Storage Controllers ==="
-    lspci | grep -i -E "(storage|sata|ide|scsi|nvme)"
-    echo
+## Tips and common mistakes
 
-    echo "=== Storage Driver Information ==="
-    lspci -k | grep -A 3 -B 1 -i -E "(storage|sata|ahci)"
-    echo
+- If a new card does not appear in `lspci`, Linux cannot see it. Check that it is seated correctly and enabled in the BIOS or UEFI settings.
+- If a device shows `Device 1234` or a number instead of a name, the device database is too old. Run `sudo update-pciids` to download a new one.
+- `lspci` lists only PCI devices. USB devices, such as a mouse or a USB Wi-Fi stick, are not included. Use `lsusb` for them.
+- In a virtual machine, `lspci` shows the virtual devices that the hypervisor provides, such as `Red Hat, Inc. Virtio network device`.
 
-    echo "=== SATA Capabilities ==="
-    lspci -vv | grep -A 10 -B 2 -i sata
-}
+## Try it yourself
 
-get_storage_info
-```
+1. Run `lspci` and find your graphics card and your network card.
+2. Run `lspci -k` and find the driver in use for your network card.
+3. Run `lspci -nn | grep -i audio` to see the IDs of your sound device.
 
-## System Analysis Scripts
+## Going further
 
-### 1. Hardware Inventory
+- `lspci -mm` and `lspci -vmm` print output in a fixed format for scripts.
+- `-x`, `-xxx` and `-xxxx` show hex dumps of the configuration space. These are only useful for driver development. `-xxx` and `-xxxx` need root.
+- The device names come from the file `pci.ids`, which `update-pciids` keeps up to date.
 
-```bash
-#!/bin/bash
-# Complete hardware inventory using lspci
+## Related commands
 
-hardware_inventory() {
-    echo "=== PCI Hardware Inventory ==="
-    echo "Generated: $(date)"
-    echo
-
-    echo "--- System Overview ---"
-    lspci | wc -l | xargs echo "Total PCI devices:"
-    echo
-
-    echo "--- Graphics ---"
-    lspci | grep -i -E "(vga|display|3d)" || echo "No graphics devices found"
-    echo
-
-    echo "--- Network ---"
-    lspci | grep -i -E "(network|ethernet|wireless)" || echo "No network devices found"
-    echo
-
-    echo "--- Storage ---"
-    lspci | grep -i -E "(storage|sata|ide|nvme)" || echo "No storage controllers found"
-    echo
-
-    echo "--- Audio ---"
-    lspci | grep -i -E "(audio|sound|multimedia)" || echo "No audio devices found"
-    echo
-
-    echo "--- USB Controllers ---"
-    lspci | grep -i usb || echo "No USB controllers found"
-    echo
-
-    echo "--- Other Devices ---"
-    lspci | grep -v -i -E "(vga|display|3d|network|ethernet|wireless|storage|sata|ide|nvme|audio|sound|multimedia|usb|bridge|host)" || echo "No other devices"
-}
-
-hardware_inventory > hardware_inventory.txt
-```
-
-### 2. Driver Status Check
-
-```bash
-#!/bin/bash
-# Check driver status for all PCI devices
-
-check_drivers() {
-    echo "=== PCI Driver Status ==="
-
-    lspci | while read line; do
-        device_id=$(echo "$line" | cut -d' ' -f1)
-        device_name=$(echo "$line" | cut -d' ' -f2-)
-
-        driver_info=$(lspci -k -s "$device_id" | grep "Kernel driver in use")
-
-        if [ -n "$driver_info" ]; then
-            driver=$(echo "$driver_info" | cut -d':' -f2 | xargs)
-            echo "✓ $device_id: $device_name -> $driver"
-        else
-            echo "✗ $device_id: $device_name -> NO DRIVER"
-        fi
-    done
-}
-
-check_drivers
-```
-
-### 3. Performance Analysis
-
-```bash
-#!/bin/bash
-# Analyze PCI device performance capabilities
-
-analyze_performance() {
-    echo "=== PCI Performance Analysis ==="
-
-    echo "--- PCIe Link Speeds ---"
-    lspci -vv | grep -A 1 -B 1 "Link.*Speed" | grep -E "(:|Speed|Width)"
-    echo
-
-    echo "--- Memory Mappings ---"
-    lspci -v | grep -E "(Memory at|I/O ports at)" | sort | uniq -c | sort -nr
-    echo
-
-    echo "--- Power Management ---"
-    lspci -vv | grep -c "Power Management" | xargs echo "Devices with power management:"
-    echo
-
-    echo "--- MSI Capabilities ---"
-    lspci -vv | grep -c "MSI:" | xargs echo "Devices with MSI support:"
-    echo
-
-    echo "--- 64-bit Devices ---"
-    lspci -vv | grep -c "64-bit" | xargs echo "64-bit capable devices:"
-}
-
-analyze_performance
-```
-
-## Troubleshooting
-
-### 1. Device Detection Issues
-
-```bash
-# Check if device is detected
-check_device_detection() {
-    local search_term="$1"
-
-    echo "Searching for: $search_term"
-
-    devices=$(lspci | grep -i "$search_term")
-    if [ -n "$devices" ]; then
-        echo "✓ Device(s) found:"
-        echo "$devices"
-        echo
-
-        echo "Driver information:"
-        echo "$devices" | while read line; do
-            device_id=$(echo "$line" | cut -d' ' -f1)
-            lspci -k -s "$device_id" | grep -E "(driver|module)"
-        done
-    else
-        echo "✗ No devices found matching '$search_term'"
-        echo "Try checking:"
-        echo "  - Physical connections"
-        echo "  - BIOS/UEFI settings"
-        echo "  - Power supply"
-    fi
-}
-
-# Usage examples
-check_device_detection "graphics"
-check_device_detection "network"
-```
-
-### 2. Driver Issues
-
-```bash
-# Find devices without drivers
-find_missing_drivers() {
-    echo "=== Devices Without Drivers ==="
-
-    lspci | while read line; do
-        device_id=$(echo "$line" | cut -d' ' -f1)
-        device_name=$(echo "$line" | cut -d' ' -f2-)
-
-        if ! lspci -k -s "$device_id" | grep -q "Kernel driver in use"; then
-            echo "Missing driver: $device_id - $device_name"
-
-            # Try to find available modules
-            modules=$(lspci -k -s "$device_id" | grep "Kernel modules:" | cut -d':' -f2)
-            if [ -n "$modules" ]; then
-                echo "  Available modules:$modules"
-            fi
-        fi
-    done
-}
-
-find_missing_drivers
-```
-
-### 3. Hardware Compatibility
-
-```bash
-# Check hardware compatibility
-check_compatibility() {
-    echo "=== Hardware Compatibility Check ==="
-
-    echo "--- Unsupported Devices ---"
-    lspci -nn | while read line; do
-        if echo "$line" | grep -q "\[ffff:"; then
-            echo "Possible unsupported device: $line"
-        fi
-    done
-    echo
-
-    echo "--- Legacy Devices ---"
-    lspci | grep -i -E "(legacy|isa|parallel|serial|floppy)" || echo "No legacy devices found"
-    echo
-
-    echo "--- Vendor Support ---"
-    echo "Intel devices: $(lspci | grep -i intel | wc -l)"
-    echo "AMD devices: $(lspci | grep -i amd | wc -l)"
-    echo "NVIDIA devices: $(lspci | grep -i nvidia | wc -l)"
-    echo "Other vendors: $(lspci | grep -v -i -E "(intel|amd|nvidia)" | wc -l)"
-}
-
-check_compatibility
-```
-
-## Advanced Usage
-
-### 1. Configuration Space Analysis
-
-```bash
-# Analyze specific device configuration
-analyze_device_config() {
-    local device_id="$1"
-
-    echo "=== Configuration Analysis for $device_id ==="
-
-    echo "--- Basic Information ---"
-    lspci -s "$device_id" -v
-    echo
-
-    echo "--- Configuration Space ---"
-    lspci -s "$device_id" -x
-    echo
-
-    echo "--- Capabilities ---"
-    lspci -s "$device_id" -vv | grep -A 20 "Capabilities:"
-}
-
-# Usage: analyze_device_config "00:02.0"
-```
-
-### 2. Bandwidth Analysis
-
-```bash
-# Analyze PCIe bandwidth
-analyze_bandwidth() {
-    echo "=== PCIe Bandwidth Analysis ==="
-
-    lspci -vv | grep -A 2 -B 2 "Express.*Root Port\|Express.*Endpoint" | \
-    while read line; do
-        if echo "$line" | grep -q "Express"; then
-            echo "Device: $line"
-        elif echo "$line" | grep -q "Link.*Speed"; then
-            echo "  $line"
-        fi
-    done
-}
-
-analyze_bandwidth
-```
-
-### 3. Power Management
-
-```bash
-# Check power management capabilities
-check_power_management() {
-    echo "=== Power Management Status ==="
-
-    lspci -vv | grep -B 5 -A 10 "Power Management" | \
-    grep -E "(^[0-9a-f]{2}:[0-9a-f]{2}\.[0-9]|Power Management|PME)"
-}
-
-check_power_management
-```
-
-## Integration with Other Tools
-
-### 1. Combining with lsmod
-
-```bash
-# Match PCI devices with loaded modules
-match_devices_modules() {
-    echo "=== PCI Devices and Kernel Modules ==="
-
-    lspci -k | grep -E "(^[0-9a-f]{2}:|Kernel driver|Kernel modules)" | \
-    while read line; do
-        if [[ "$line" =~ ^[0-9a-f]{2}: ]]; then
-            echo "$line"
-        elif [[ "$line" =~ "Kernel driver in use:" ]]; then
-            driver=$(echo "$line" | cut -d':' -f2 | xargs)
-            echo "  Active driver: $driver"
-            lsmod | grep "^$driver" && echo "    ✓ Module loaded" || echo "    ✗ Module not found"
-        fi
-    done
-}
-```
-
-### 2. Combining with udev
-
-```bash
-# Check udev rules for PCI devices
-check_udev_rules() {
-    local device_id="$1"
-
-    echo "Checking udev rules for device: $device_id"
-
-    # Get vendor and device IDs
-    vendor_device=$(lspci -n -s "$device_id" | awk '{print $3}')
-    vendor_id=$(echo "$vendor_device" | cut -d':' -f1)
-    device_id_hex=$(echo "$vendor_device" | cut -d':' -f2)
-
-    echo "Vendor ID: $vendor_id, Device ID: $device_id_hex"
-
-    # Search udev rules
-    find /etc/udev/rules.d /lib/udev/rules.d -name "*.rules" -exec grep -l "$vendor_id\|$device_id_hex" {} \; 2>/dev/null
-}
-```
-
-## Security Considerations
-
-### 1. Hardware Security
-
-```bash
-# Check for security-relevant hardware
-check_security_hardware() {
-    echo "=== Security Hardware Check ==="
-
-    echo "--- TPM Devices ---"
-    lspci | grep -i tpm || echo "No TPM devices found"
-    echo
-
-    echo "--- Virtualization Support ---"
-    lspci -vv | grep -i -E "(vt-x|amd-v|virtualization)" || echo "Check CPU flags for virtualization"
-    echo
-
-    echo "--- IOMMU Support ---"
-    lspci -vv | grep -i iommu || echo "No explicit IOMMU references found"
-    echo
-
-    echo "--- Hardware Security Modules ---"
-    lspci | grep -i -E "(security|crypto|hsm)" || echo "No HSM devices found"
-}
-
-check_security_hardware
-```
-
-## Best Practices
-
-### 1. Regular Hardware Monitoring
-
-```bash
-# Create hardware monitoring script
-#!/bin/bash
-# Monitor hardware changes
-
-BASELINE_FILE="/var/lib/hardware_baseline.txt"
-CURRENT_FILE="/tmp/current_hardware.txt"
-
-# Generate current state
-lspci -nn > "$CURRENT_FILE"
-
-# Compare with baseline
-if [ -f "$BASELINE_FILE" ]; then
-    if ! diff -q "$BASELINE_FILE" "$CURRENT_FILE" >/dev/null; then
-        echo "Hardware configuration changed!"
-        echo "Changes:"
-        diff "$BASELINE_FILE" "$CURRENT_FILE"
-    fi
-else
-    echo "Creating hardware baseline"
-fi
-
-# Update baseline
-cp "$CURRENT_FILE" "$BASELINE_FILE"
-```
-
-### 2. Documentation
-
-```bash
-# Generate hardware documentation
-document_hardware() {
-    local output_file="hardware_documentation_$(date +%Y%m%d).txt"
-
-    {
-        echo "Hardware Documentation"
-        echo "Generated: $(date)"
-        echo "Hostname: $(hostname)"
-        echo "========================="
-        echo
-
-        echo "PCI Device Summary:"
-        lspci | wc -l | xargs echo "Total devices:"
-        echo
-
-        echo "Detailed Device List:"
-        lspci -nn
-        echo
-
-        echo "Driver Status:"
-        lspci -k
-        echo
-
-        echo "Device Tree:"
-        lspci -tv
-
-    } > "$output_file"
-
-    echo "Documentation saved to: $output_file"
-}
-```
-
-## Important Notes
-
-- **Root Access**: Some detailed information requires root privileges
-- **Hardware Detection**: Only shows devices connected to PCI bus
-- **Driver Status**: Shows currently loaded drivers, not all available drivers
-- **Updates**: Device information is read from kernel, may require hardware rescan
-- **Vendor IDs**: Numeric IDs are standardized, names come from PCI ID database
-- **Tree View**: Shows physical bus topology and device relationships
-
-The `lspci` command is essential for hardware troubleshooting, driver management, and system analysis.
-
-For more details, check the manual: `man lspci`
+- `lsusb`: lists USB devices.
+- `lsblk`: lists disks and partitions.
+- `lscpu`: shows details about the processor.
+- `lsmod`: lists the kernel modules (drivers) that are loaded.
+- `dmidecode`: shows hardware details from the BIOS, such as the model and the memory modules.
