@@ -1,499 +1,172 @@
 # The `badblocks` command
 
-The `badblocks` command is used to search for bad blocks on a storage device. It can scan hard drives, SSDs, USB drives, and other storage media to identify sectors that cannot reliably store data. This is essential for maintaining data integrity and system reliability.
+The `badblocks` command searches a disk or partition for blocks that cannot be read or written correctly.
+
+## What it does
+
+A bad block is a small area of a disk that no longer stores data reliably. Old hard drives, cheap USB sticks and SD cards often develop bad blocks. `badblocks` tests a device block by block and prints the number of each block that fails.
+
+`badblocks` has three test modes:
+
+- **Read-only test** (the default): reads every block. It is safe for your data.
+- **Non-destructive read-write test** (`-n`): reads each block, writes test patterns, then writes the original data back. It is slower, and the device must not be mounted.
+- **Destructive write test** (`-w`): writes test patterns over the whole device and reads them back. It **erases all data** on the device.
+
+The `badblocks` command is part of the `e2fsprogs` package, which is installed on most Linux systems. It needs root rights for real devices, so you run it with `sudo`.
 
 ## Syntax
 
+```bash
+badblocks [OPTIONS] DEVICE [LAST_BLOCK [FIRST_BLOCK]]
 ```
-badblocks [options] device [last-block] [first-block]
-```
 
-## Key Features
+- `OPTIONS` choose the test mode and the output.
+- `DEVICE` is the disk or partition to test, such as `/dev/sdb`.
+- `LAST_BLOCK` and `FIRST_BLOCK` limit the test to a range of blocks. If you leave them out, the whole device is tested.
 
-- **Non-destructive Testing**: Read-only tests by default
-- **Destructive Testing**: Write tests for thorough checking
-- **Pattern Testing**: Uses specific patterns to detect errors
-- **Progress Reporting**: Shows scan progress and results
-- **Output Options**: Various formats for different use cases
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-s` | | Shows the progress of the test |
+| `-v` | | Verbose mode, prints more details and the error count |
+| `-n` | | Non-destructive read-write test |
+| `-w` | | Destructive write test. Erases all data on the device |
+| `-o` | | Writes the list of bad blocks to a file |
+| `-b` | | Sets the block size in bytes (default `1024`) |
+| `-c` | | Sets how many blocks are tested at once (default `64`) |
+| `-p` | | Repeats the test until this many passes find no new bad blocks |
+| `-t` | | Sets the test pattern for `-w`, such as `0xaa` or `random` |
+| `-e` | | Stops the test after this many bad blocks |
 
-### Simple Read Test
+## Examples
+
+### 1. Run a read-only test
 
 ```bash
-# Basic read test (non-destructive)
-sudo badblocks /dev/sdb
-
-# Test specific partition
-sudo badblocks /dev/sdb1
-
-# Verbose output
-sudo badblocks -v /dev/sdb
-```
-
-### Show Progress
-
-```bash
-# Show progress during scan
-sudo badblocks -s /dev/sdb
-
-# Show progress with verbose output
 sudo badblocks -sv /dev/sdb
 ```
 
-## Testing Modes
+Example output:
 
-### 1. Read-Only Test (Default)
-
-```bash
-# Non-destructive read test
-sudo badblocks /dev/sdb
-
-# Read test with verbose output
-sudo badblocks -v /dev/sdb
-
-# Read test showing progress
-sudo badblocks -sv /dev/sdb
+```text
+Checking blocks 0 to 15297535
+Checking for bad blocks (read-only test): done                                                 
+Pass completed, 0 bad blocks found. (0/0/0 errors)
 ```
 
-### 2. Non-Destructive Read-Write Test
+The three numbers in brackets are read errors, write errors and data errors (corruption). On a large disk, this test can take hours.
+
+### 2. Save the list of bad blocks to a file
 
 ```bash
-# Non-destructive read-write test
-sudo badblocks -n /dev/sdb
-
-# Backup original data, test, then restore
-sudo badblocks -nv /dev/sdb
+sudo badblocks -sv -o sdb-bad.txt /dev/sdb
 ```
 
-### 3. Destructive Write Test
+The file has one block number per line. It is empty if no bad blocks were found.
+
+### 3. Use a larger block size
 
 ```bash
-# WARNING: This will destroy all data!
-sudo badblocks -w /dev/sdb
+sudo badblocks -sv -b 4096 /dev/sdb
+```
 
-# Destructive test with verbose output
-sudo badblocks -wv /dev/sdb
+A block size of 4096 bytes matches most modern disks and ext4 file systems. The block numbers in the output use this size, so the range now ends at a smaller number.
 
-# Write test with progress
+### 4. Run a non-destructive read-write test
+
+Unmount the device first.
+
+```bash
+sudo umount /dev/sdb1
+sudo badblocks -nsv /dev/sdb1
+```
+
+Example output:
+
+```text
+Checking for bad blocks in non-destructive read-write mode
+From block 0 to 15296511
+Testing with random pattern: done                                                 
+Pass completed, 0 bad blocks found. (0/0/0 errors)
+```
+
+### 5. Run a destructive write test on an empty disk
+
+Use this mode only on a new disk, or a disk whose data you no longer need.
+
+```bash
 sudo badblocks -wsv /dev/sdb
 ```
 
-## Common Options
+Example output:
 
-### Basic Options
-
-```bash
-# -v: Verbose output
-sudo badblocks -v /dev/sdb
-
-# -s: Show progress
-sudo badblocks -s /dev/sdb
-
-# -o: Output bad blocks to file
-sudo badblocks -o badblocks.txt /dev/sdb
-
-# -b: Specify block size (default 1024)
-sudo badblocks -b 4096 /dev/sdb
+```text
+Checking for bad blocks in read-write mode
+From block 0 to 15297535
+Testing with pattern 0xaa: done                                                 
+Reading and comparing: done                                                 
+Testing with pattern 0x55: done                                                 
+Reading and comparing: done                                                 
+Testing with pattern 0xff: done                                                 
+Reading and comparing: done                                                 
+Testing with pattern 0x00: done                                                 
+Reading and comparing: done                                                 
+Pass completed, 0 bad blocks found. (0/0/0 errors)
 ```
 
-### Advanced Options
+The test writes four patterns to every block and reads each one back. It is the most thorough test, and it takes the longest.
+
+### 6. Let the file system avoid bad blocks
+
+For ext4, do not call `badblocks` by hand for this. Let `e2fsck` run it with the right block size and record the result:
 
 ```bash
-# -c: Number of blocks to test at once
-sudo badblocks -c 65536 /dev/sdb
-
-# -p: Number of passes (for write tests)
-sudo badblocks -w -p 2 /dev/sdb
-
-# -t: Test pattern for write tests
-sudo badblocks -w -t 0xaa /dev/sdb
-
-# -f: Force operation even if mounted
-sudo badblocks -f /dev/sdb
-```
-
-## Practical Examples
-
-### 1. Basic Drive Health Check
-
-```bash
-# Unmount the device first
 sudo umount /dev/sdb1
-
-# Run basic read test
-sudo badblocks -sv /dev/sdb
-
-# Save results to file
-sudo badblocks -sv -o badblocks_sdb.txt /dev/sdb
+sudo e2fsck -fc /dev/sdb1
 ```
 
-### 2. Thorough Drive Testing
+After this, the file system does not use the bad blocks it found.
+
+## Tips and common mistakes
+
+- **Warning: `-w` erases everything on the device.** Never use `-w` on a disk with data you want to keep. Check the device name with `lsblk` first, because testing `/dev/sda` instead of `/dev/sdb` can wipe your system.
+- Unmount the device before a `-n` or `-w` test. `badblocks` refuses to run these tests on a mounted device.
+- If you save a list with `-o` for use with `e2fsck -l` or `mkfs.ext4 -l`, use the same block size as the file system (`-b 4096` for most ext4 file systems). A wrong block size marks the wrong blocks.
+- Modern disks hide bad sectors by moving them to spare areas. If `badblocks` finds errors on such a disk, the spare areas are often used up. Back up your data and replace the disk.
+- On SSDs, prefer the read-only test or the SMART self-test (`smartctl`). Write tests add wear to the SSD and tell you little.
+- Tests on large disks can take many hours. Run them in a `tmux` or `screen` session, or with `nohup`, so they keep running if your connection drops.
+
+## Try it yourself
+
+Practice on a file instead of a real disk. You do not need `sudo` for a file you own.
+
+1. Create a 20 MB file:
 
 ```bash
-# Full destructive test (destroys data!)
-# Make sure to backup first!
-sudo badblocks -wsv /dev/sdb
-
-# Multiple pass destructive test
-sudo badblocks -wsv -p 3 /dev/sdb
+truncate -s 20M disk.img
 ```
 
-### 3. Testing Specific Range
+2. Run a read-only test, then a destructive write test, on the file:
 
 ```bash
-# Test blocks 1000 to 2000
-sudo badblocks -sv /dev/sdb 2000 1000
-
-# Test first 1GB (assuming 4K blocks)
-sudo badblocks -sv -b 4096 /dev/sdb 262144 0
+badblocks -sv disk.img
+badblocks -wsv disk.img
 ```
 
-### 4. Integration with fsck
+3. Save the result to a file with `badblocks -v -o bad.txt disk.img`, and check with `wc -l bad.txt` that the list is empty. Remove both files with `rm disk.img bad.txt`.
 
-```bash
-# Create bad blocks file
-sudo badblocks -sv -o /tmp/badblocks /dev/sdb1
+## Going further
 
-# Use with fsck to mark bad blocks
-sudo fsck.ext4 -l /tmp/badblocks /dev/sdb1
+- `sudo e2fsck -fcc /dev/sdb1` runs the non-destructive read-write test instead of the read-only test.
+- `sudo mkfs.ext4 -c /dev/sdb1` checks for bad blocks before it creates a file system.
+- `-t random` makes `-w` use random data. You can give `-t` several times to use several patterns.
+- `sudo smartctl -a /dev/sdb` (from the `smartmontools` package) shows the disk's own health data, such as the number of reallocated sectors.
 
-# For new filesystem
-sudo mke2fs -l /tmp/badblocks /dev/sdb1
-```
+## Related commands
 
-## Different Block Sizes
-
-### Choosing Block Size
-
-```bash
-# 1KB blocks (default)
-sudo badblocks -b 1024 /dev/sdb
-
-# 4KB blocks (common for modern drives)
-sudo badblocks -b 4096 /dev/sdb
-
-# 512 byte blocks (traditional sector size)
-sudo badblocks -b 512 /dev/sdb
-
-# Match filesystem block size
-sudo tune2fs -l /dev/sdb1 | grep "Block size"
-sudo badblocks -b 4096 /dev/sdb1
-```
-
-## Test Patterns
-
-### Write Test Patterns
-
-```bash
-# Alternating pattern (0xaa = 10101010)
-sudo badblocks -w -t 0xaa /dev/sdb
-
-# All ones pattern
-sudo badblocks -w -t 0xff /dev/sdb
-
-# All zeros pattern
-sudo badblocks -w -t 0x00 /dev/sdb
-
-# Random pattern
-sudo badblocks -w -t random /dev/sdb
-```
-
-### Multiple Patterns
-
-```bash
-# Test with multiple patterns
-sudo badblocks -w -t 0xaa -t 0x55 -t 0xff -t 0x00 /dev/sdb
-
-# Four-pass test with different patterns
-sudo badblocks -wsv -p 4 -t 0xaa -t 0x55 -t 0xff -t 0x00 /dev/sdb
-```
-
-## Output and Reporting
-
-### Standard Output
-
-```bash
-# Basic output (just bad block numbers)
-sudo badblocks /dev/sdb
-
-# Verbose output with details
-sudo badblocks -v /dev/sdb
-
-# Progress indicator
-sudo badblocks -s /dev/sdb
-```
-
-### Save Results to File
-
-```bash
-# Save bad blocks list
-sudo badblocks -o badblocks.txt /dev/sdb
-
-# Append to existing file
-sudo badblocks -o badblocks.txt /dev/sdb >> all_badblocks.txt
-
-# Save with verbose output to different files
-sudo badblocks -v -o badblocks.txt /dev/sdb 2> scan_log.txt
-```
-
-## Working with Different Storage Types
-
-### 1. Traditional Hard Drives
-
-```bash
-# Standard test for HDDs
-sudo badblocks -sv /dev/sda
-
-# Thorough test with multiple passes
-sudo badblocks -wsv -p 4 /dev/sda
-```
-
-### 2. Solid State Drives
-
-```bash
-# Read-only test (preferred for SSDs)
-sudo badblocks -sv /dev/sdb
-
-# Non-destructive test
-sudo badblocks -nsv /dev/sdb
-
-# Avoid excessive write tests on SSDs
-```
-
-### 3. USB Drives
-
-```bash
-# Test USB drive
-sudo badblocks -sv /dev/sdc
-
-# Fast test for quick verification
-sudo badblocks -sv -c 65536 /dev/sdc
-```
-
-### 4. SD Cards
-
-```bash
-# Test SD card
-sudo badblocks -sv /dev/mmcblk0
-
-# Write test for fake capacity detection
-sudo badblocks -wsv /dev/mmcblk0
-```
-
-## Integration with File Systems
-
-### 1. ext2/ext3/ext4
-
-```bash
-# Create filesystem with bad block check
-sudo mke2fs -c /dev/sdb1
-
-# Check existing filesystem
-sudo fsck.ext4 -c /dev/sdb1
-
-# Thorough check
-sudo fsck.ext4 -cc /dev/sdb1
-```
-
-### 2. Using with e2fsck
-
-```bash
-# Create bad blocks list
-sudo badblocks -sv -o /tmp/badblocks /dev/sdb1
-
-# Apply to filesystem
-sudo e2fsck -l /tmp/badblocks /dev/sdb1
-```
-
-## Monitoring and Automation
-
-### 1. Scheduled Checking
-
-```bash
-# Create script for regular checking
-#!/bin/bash
-DEVICE="/dev/sdb"
-LOGFILE="/var/log/badblocks_$(date +%Y%m%d).log"
-
-sudo badblocks -sv -o /tmp/badblocks "$DEVICE" > "$LOGFILE" 2>&1
-
-if [ -s /tmp/badblocks ]; then
-    echo "Bad blocks found on $DEVICE!" | mail -s "Bad Blocks Alert" admin@domain.com
-fi
-```
-
-### 2. SMART Integration
-
-```bash
-# Check SMART status first
-sudo smartctl -a /dev/sdb
-
-# Run badblocks if SMART shows issues
-sudo smartctl -t short /dev/sdb
-sleep 300
-sudo smartctl -a /dev/sdb
-sudo badblocks -sv /dev/sdb
-```
-
-## Performance Considerations
-
-### 1. Speed Optimization
-
-```bash
-# Increase block count for faster scanning
-sudo badblocks -c 65536 /dev/sdb
-
-# Use larger block size
-sudo badblocks -b 4096 -c 16384 /dev/sdb
-
-# Combine options for maximum speed
-sudo badblocks -sv -b 4096 -c 65536 /dev/sdb
-```
-
-### 2. System Impact
-
-```bash
-# Run with lower priority
-sudo nice -n 19 badblocks -sv /dev/sdb
-
-# Limit I/O impact
-sudo ionice -c 3 badblocks -sv /dev/sdb
-
-# Combine nice and ionice
-sudo nice -n 19 ionice -c 3 badblocks -sv /dev/sdb
-```
-
-## Interpreting Results
-
-### 1. No Bad Blocks
-
-```bash
-# Output: "Pass completed, 0 bad blocks found."
-# This indicates a healthy drive
-```
-
-### 2. Bad Blocks Found
-
-```bash
-# Output shows block numbers of bad sectors
-# Example:
-# Pass completed, 5 bad blocks found. (0/0/5 errors)
-# 1024
-# 2048
-# 4096
-# 8192
-# 16384
-```
-
-### 3. Understanding Block Numbers
-
-```bash
-# Convert block numbers to byte offsets
-# Block 1024 with 4KB block size = 1024 * 4096 = 4,194,304 bytes
-# This helps locate physical position on drive
-```
-
-## Troubleshooting
-
-### 1. Permission Denied
-
-```bash
-# Must run as root
-sudo badblocks /dev/sdb
-
-# Check device permissions
-ls -l /dev/sdb
-```
-
-### 2. Device Busy
-
-```bash
-# Unmount all partitions first
-sudo umount /dev/sdb1
-sudo umount /dev/sdb2
-
-# Check for active processes
-lsof /dev/sdb*
-
-# Use force option if necessary
-sudo badblocks -f /dev/sdb
-```
-
-### 3. Slow Performance
-
-```bash
-# Increase block count
-sudo badblocks -c 65536 /dev/sdb
-
-# Use appropriate block size
-sudo badblocks -b 4096 /dev/sdb
-
-# Check system load
-iostat 1
-```
-
-## Safety Considerations
-
-### 1. Data Backup
-
-```bash
-# Always backup before destructive tests
-sudo dd if=/dev/sdb of=/backup/sdb_backup.img bs=1M
-
-# Or use filesystem-level backup
-sudo rsync -av /mount/point/ /backup/location/
-```
-
-### 2. Drive Health Assessment
-
-```bash
-# Check SMART data first
-sudo smartctl -a /dev/sdb
-
-# Look for reallocated sectors
-sudo smartctl -A /dev/sdb | grep Reallocated
-```
-
-### 3. When to Replace Drive
-
-```bash
-# Replace if:
-# - Many bad blocks found (>50-100)
-# - Bad blocks increasing over time
-# - SMART indicates drive failure
-# - Critical system drive affected
-```
-
-## Alternative Tools
-
-### 1. SMART Tools
-
-```bash
-# Use smartctl for health monitoring
-sudo smartctl -t long /dev/sdb
-sudo smartctl -a /dev/sdb
-```
-
-### 2. Manufacturer Tools
-
-```bash
-# Many manufacturers provide specific tools
-# - Western Digital: WD Data Lifeguard
-# - Seagate: SeaTools
-# - Samsung: Samsung Magician
-```
-
-## Important Notes
-
-- Read tests are safe and non-destructive
-- Write tests destroy all data on the device
-- Always unmount devices before testing
-- Test results should be interpreted with other health indicators
-- Regular testing helps prevent data loss
-- Consider drive replacement if many bad blocks are found
-- Modern drives have spare sectors for bad block management
-
-The `badblocks` command is an essential tool for maintaining storage device health and preventing data loss.
-
-For more details, check the manual: `man badblocks`
+- `e2fsck`: checks an ext4 file system and can run `badblocks` for you with `-c`.
+- `mkfs`: creates a file system, and can check for bad blocks first.
+- `smartctl`: shows the health data that a disk reports about itself.
+- `lsblk`: lists disks and partitions, so you can find the right device.
+- `fsck`: checks and repairs file systems.

@@ -1,491 +1,203 @@
 # The `fsck` command
 
-The `fsck` (file system check) command is used to check and repair Linux file systems. It can detect and fix various file system inconsistencies, corruption issues, and structural problems. It's an essential tool for maintaining file system integrity and recovering from system crashes.
+The `fsck` command checks a file system for errors and can repair them.
+
+## What it does
+
+A file system can get damaged when the power fails, when a disk is unplugged without unmounting, or when the system crashes. Then the records of which blocks belong to which file can disagree with each other. `fsck` (file system check) reads these records, finds the problems and fixes them.
+
+`fsck` is a front end. It finds out the file system type and runs the right checker, such as `e2fsck` (also called `fsck.ext4`) for ext2, ext3 and ext4, or `fsck.fat` for FAT. Options that `fsck` does not know, such as `-n` or `-y`, are passed on to that checker.
+
+By default, `fsck` checks a file system only if it is marked as not clean, and it asks before each repair. Most Linux systems also run it at boot. Run `fsck` only on file systems that are not mounted, and use `sudo`.
 
 ## Syntax
 
+```bash
+fsck [OPTIONS] [DEVICE...]
 ```
-fsck [options] [filesystem...]
-```
 
-## Key Features
+- `OPTIONS` change what `fsck` checks and how it repairs.
+- `DEVICE` is the partition to check, such as `/dev/sdb1`. You can also give a mount point or label from `/etc/fstab`.
 
-- **Multiple File System Support**: Works with ext2, ext3, ext4, XFS, and more
-- **Automatic Detection**: Can auto-detect file system type
-- **Interactive Repair**: Prompts for confirmation before fixes
-- **Batch Mode**: Can run automatically without user interaction
-- **Read-Only Mode**: Check without making changes
+## Common options
 
-## Basic Usage
+The options `-n`, `-y`, `-f` and `-p` are passed to the checker. They work for ext2, ext3 and ext4, and most other checkers support them as well.
 
-### Simple File System Check
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-n` | | Checks only, makes no changes, and answers "no" to every question |
+| `-y` | | Answers "yes" to every question and repairs everything it can |
+| `-p` | | Repairs safe problems without asking (preen mode, used at boot) |
+| `-f` | | Forces a full check, even if the file system is marked clean |
+| `-A` | | Checks all file systems listed in `/etc/fstab` |
+| `-R` | | With `-A`, skips the root file system |
+| `-M` | | Skips file systems that are mounted |
+| `-N` | | Shows what `fsck` would run, without running it |
+| `-t` | | Sets the file system type, such as `-t ext4` |
+| `-C` | | Shows a progress bar |
+| `-V` | | Shows what `fsck` does (verbose) |
+
+## Examples
+
+### 1. Check an unmounted partition
 
 ```bash
-# Check specific partition
+sudo umount /dev/sdb1
 sudo fsck /dev/sdb1
-
-# Check by mount point
-sudo fsck /home
-
-# Check with verbose output
-sudo fsck -v /dev/sdb1
 ```
 
-### Check All File Systems
+Example output:
 
-```bash
-# Check all file systems in /etc/fstab
-sudo fsck -A
-
-# Check all except root
-sudo fsck -AR
-
-# Check all with progress
-sudo fsck -AV
+```text
+fsck from util-linux 2.39.3
+e2fsck 1.47.0 (5-Feb-2023)
+/dev/sdb1: clean, 11/950272 files, 88239/3801088 blocks
 ```
 
-## Common Options
+The file system is marked clean, so `fsck` does not run a full check. It shows how many files (inodes) and blocks are in use.
 
-### Basic Options
-
-```bash
-# -y: Answer "yes" to all questions
-sudo fsck -y /dev/sdb1
-
-# -n: Answer "no" to all questions (read-only)
-sudo fsck -n /dev/sdb1
-
-# -f: Force check even if file system seems clean
-sudo fsck -f /dev/sdb1
-
-# -v: Verbose output
-sudo fsck -v /dev/sdb1
-```
-
-### Advanced Options
+### 2. Force a full check
 
 ```bash
-# -p: Automatically repair (preen mode)
-sudo fsck -p /dev/sdb1
-
-# -r: Interactive repair mode
-sudo fsck -r /dev/sdb1
-
-# -t: Specify file system type
-sudo fsck -t ext4 /dev/sdb1
-
-# -C: Show progress bar
-sudo fsck -C /dev/sdb1
-```
-
-## File System Specific Commands
-
-### 1. ext2/ext3/ext4 (e2fsck)
-
-```bash
-# Check ext4 file system
-sudo fsck.ext4 /dev/sdb1
-
-# Force check
-sudo e2fsck -f /dev/sdb1
-
-# Fix bad blocks
-sudo e2fsck -c /dev/sdb1
-
-# Thorough check with bad block scan
-sudo e2fsck -cc /dev/sdb1
-```
-
-### 2. XFS (xfs_repair)
-
-```bash
-# Check XFS file system (read-only)
-sudo xfs_repair -n /dev/sdb1
-
-# Repair XFS file system
-sudo xfs_repair /dev/sdb1
-
-# Verbose repair
-sudo xfs_repair -v /dev/sdb1
-```
-
-### 3. FAT32 (fsck.fat)
-
-```bash
-# Check FAT32 file system
-sudo fsck.fat /dev/sdb1
-
-# Repair FAT32
-sudo fsck.fat -r /dev/sdb1
-
-# Verbose check
-sudo fsck.fat -v /dev/sdb1
-```
-
-## Practical Examples
-
-### 1. Check Before Mounting
-
-```bash
-# Always check before mounting suspicious drives
-sudo fsck -n /dev/sdb1
-
-# If clean, mount normally
-sudo mount /dev/sdb1 /mnt/usb
-
-# If errors found, repair first
-sudo fsck -y /dev/sdb1
-sudo mount /dev/sdb1 /mnt/usb
-```
-
-### 2. System Recovery After Crash
-
-```bash
-# Boot from live CD/USB
-# Check root file system
-sudo fsck -f /dev/sda1
-
-# Check other partitions
-sudo fsck -f /dev/sda2
-sudo fsck -f /dev/sda3
-
-# Reboot if repairs were made
-sudo reboot
-```
-
-### 3. Scheduled Maintenance
-
-```bash
-# Force check on all file systems
-sudo fsck -Af
-
-# Check with automatic repair
-sudo fsck -Ap
-
-# Check with progress indicators
-sudo fsck -AVC
-```
-
-## Working with Different Scenarios
-
-### 1. Read-Only Check
-
-```bash
-# Check without making changes
-sudo fsck -n /dev/sdb1
-
-# Verbose read-only check
-sudo fsck -nv /dev/sdb1
-
-# Generate report only
-sudo fsck -n /dev/sdb1 > fsck_report.txt 2>&1
-```
-
-### 2. Automatic Repair
-
-```bash
-# Repair automatically (dangerous!)
-sudo fsck -y /dev/sdb1
-
-# Safer automatic repair
-sudo fsck -p /dev/sdb1
-
-# Batch mode for multiple file systems
-sudo fsck -Ap
-```
-
-### 3. Interactive Repair
-
-```bash
-# Interactive mode (default)
-sudo fsck /dev/sdb1
-
-# Ask before each fix
-sudo fsck -r /dev/sdb1
-
-# Show detailed information
-sudo fsck -rv /dev/sdb1
-```
-
-## Boot-Time File System Checks
-
-### 1. Automatic Checks
-
-```bash
-# Configure automatic checks in /etc/fstab
-# Sixth field controls fsck behavior:
-# 0 = no check
-# 1 = check first (root filesystem)
-# 2 = check after root filesystem
-
-# Example /etc/fstab entry:
-# /dev/sda1 / ext4 defaults 1 1
-# /dev/sda2 /home ext4 defaults 1 2
-```
-
-### 2. Force Check on Next Boot
-
-```bash
-# Create forcefsck file (traditional method)
-sudo touch /forcefsck
-
-# Or use tune2fs for ext filesystems
-sudo tune2fs -C 1 -c 1 /dev/sda1
-
-# Set maximum mount count
-sudo tune2fs -c 30 /dev/sda1
-```
-
-### 3. Check Intervals
-
-```bash
-# Set check interval (ext filesystems)
-sudo tune2fs -i 30d /dev/sda1  # Check every 30 days
-sudo tune2fs -i 0 /dev/sda1    # Disable time-based checks
-
-# Set mount count interval
-sudo tune2fs -c 25 /dev/sda1   # Check every 25 mounts
-sudo tune2fs -c 0 /dev/sda1    # Disable mount-based checks
-```
-
-## Troubleshooting Common Issues
-
-### 1. Unmountable File System
-
-```bash
-# Try read-only check first
-sudo fsck -n /dev/sdb1
-
-# If errors found, try repair
-sudo fsck -y /dev/sdb1
-
-# For severe corruption
 sudo fsck -f /dev/sdb1
 ```
 
-### 2. Bad Superblock
+Example output:
 
-```bash
-# List backup superblocks
-sudo mke2fs -n /dev/sdb1
-
-# Use backup superblock
-sudo e2fsck -b 32768 /dev/sdb1
-
-# Try different backup
-sudo e2fsck -b 98304 /dev/sdb1
+```text
+fsck from util-linux 2.39.3
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+/dev/sdb1: 11/950272 files (0.0% non-contiguous), 88239/3801088 blocks
 ```
 
-### 3. Lost+Found Directory
+The check for ext4 has five passes. If none of them prints a message, the file system has no errors.
+
+### 3. Check without changing anything
 
 ```bash
-# Recovered files appear in lost+found
-ls -la /mnt/partition/lost+found/
-
-# Files are numbered by inode
-# Use file command to identify type
-file /mnt/partition/lost+found/*
-
-# Restore files based on content
+sudo fsck -n /dev/sdb1
 ```
 
-## Advanced Repair Options
+Start with `-n` when you are not sure about the state of a disk. It reports problems but does not touch the disk.
 
-### 1. Bad Block Handling
+### 4. Repair all problems without questions
 
 ```bash
-# Scan for bad blocks during check
-sudo e2fsck -c /dev/sdb1
-
-# Thorough bad block scan
-sudo e2fsck -cc /dev/sdb1
-
-# Use existing bad block list
-sudo badblocks -sv /dev/sdb1 > badblocks.list
-sudo e2fsck -l badblocks.list /dev/sdb1
+sudo fsck -fy /dev/sdb1
 ```
 
-### 2. Journal Recovery
+Example output:
+
+```text
+fsck from util-linux 2.39.3
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Unconnected directory inode 12 (was in /)
+Connect to /lost+found? yes
+
+Pass 4: Checking reference counts
+Inode 12 ref count is 3, should be 2.  Fix? yes
+
+Pass 5: Checking group summary information
+
+/dev/sdb1: ***** FILE SYSTEM WAS MODIFIED *****
+/dev/sdb1: 12/950272 files (8.3% non-contiguous), 88240/3801088 blocks
+```
+
+Files and directories that lost their place are moved to the `lost+found` directory at the top of the file system. Their names are replaced by numbers, such as `#12`.
+
+### 5. See which checker fsck would run
 
 ```bash
-# ext3/ext4 journal recovery
-sudo e2fsck -y /dev/sdb1
-
-# Force journal recovery
-sudo tune2fs -O ^has_journal /dev/sdb1
-sudo e2fsck -f /dev/sdb1
-sudo tune2fs -j /dev/sdb1
+sudo fsck -N /dev/sdb1
 ```
 
-### 3. Inode Problems
+Example output:
+
+```text
+fsck from util-linux 2.39.3
+[/usr/sbin/fsck.ext4 (1) -- /dev/sdb1] fsck.ext4 /dev/sdb1 
+```
+
+### 6. Check the exit status
+
+`fsck` reports the result in its exit status. Show it with `echo $?` right after `fsck`.
 
 ```bash
-# Check inode usage
-sudo e2fsck -D /dev/sdb1
-
-# Rebuild directory index
-sudo e2fsck -D -f /dev/sdb1
-
-# Fix inode count problems
-sudo e2fsck -f /dev/sdb1
+sudo fsck -n /dev/sdb1
+echo $?
 ```
 
-## Monitoring and Logging
+The most important values are:
 
-### 1. Check Results
+- `0`: no errors.
+- `1`: errors were found and fixed.
+- `2`: errors were fixed, and the system should be rebooted.
+- `4`: errors were found and not fixed.
+- `8`: `fsck` itself failed, for example because the device does not exist.
+
+## Tips and common mistakes
+
+- **Warning: never run `fsck` on a mounted file system.** Repairing a file system while it is in use can destroy data. Unmount it first. For ext4, `e2fsck` stops with `/dev/sdb1 is mounted.` and `Cannot continue, aborting.`
+- **Warning: `-y` can make things worse on a badly damaged disk.** It accepts every repair without asking. If the data is important, copy the whole disk first (for example with `ddrescue`) and run `fsck` on the copy.
+- To check the root file system (`/`), you cannot unmount it. Boot from a live USB stick and check it from there, or let the system check it at the next boot.
+- Do not stop `fsck` while it repairs. Wait until it finishes, even if it takes a long time on a large disk.
+- Give `fsck` a partition (`/dev/sdb1`), not the whole disk (`/dev/sdb`).
+- XFS does not use `fsck`. Use `sudo xfs_repair -n /dev/sdb1` to check and `sudo xfs_repair /dev/sdb1` to repair.
+- `fsck` skips plain image files. To check a file system inside a file, run the checker directly, for example `fsck.ext4 disk.img`.
+
+## Try it yourself
+
+Practice on a file, not on a real disk.
+
+1. Create a file with an ext4 file system and attach it as a loop device (a file used as a disk):
 
 ```bash
-# View fsck results
-dmesg | grep -i fsck
-
-# Check system logs
-journalctl | grep fsck
-tail -f /var/log/messages | grep fsck
+truncate -s 100M disk.img
+mkfs.ext4 -q disk.img
+sudo losetup --find --show disk.img
 ```
 
-### 2. File System Status
+`losetup` prints the device it used, for example `/dev/loop0`. Use that name in the next steps.
+
+2. Check it, then force a full check:
 
 ```bash
-# Check filesystem status
-sudo tune2fs -l /dev/sda1 | grep -i "filesystem state"
-
-# Check last fsck time
-sudo tune2fs -l /dev/sda1 | grep -i "last checked"
-
-# Check mount count
-sudo tune2fs -l /dev/sda1 | grep -i "mount count"
+sudo fsck /dev/loop0
+sudo fsck -f /dev/loop0
+sudo losetup -d /dev/loop0
 ```
 
-### 3. Automated Monitoring
+3. Damage the file system on purpose and repair it. The `debugfs` command here removes the directory entry of `docs`, so `docs` loses its place:
 
 ```bash
-# Script to check filesystem health
-#!/bin/bash
-for fs in $(awk '$3 ~ /^ext[234]$/ && $2 != "/" {print $1}' /etc/fstab); do
-    echo "Checking $fs..."
-    sudo fsck -n "$fs" || echo "Errors found on $fs"
-done
+debugfs -w -R "mkdir docs" disk.img
+debugfs -w -R "unlink docs" disk.img
+fsck.ext4 -fy disk.img
 ```
 
-## Prevention and Best Practices
+You see the same messages as in example 4. Remove the file with `rm disk.img` when you are done.
 
-### 1. Regular Maintenance
+## Going further
 
-```bash
-# Schedule regular checks
-# Add to crontab for non-critical systems
-# 0 3 * * 0 /sbin/fsck -Ap > /var/log/fsck.log 2>&1
-```
+- If the main superblock (the block that describes the file system) is damaged, `e2fsck` can use a backup copy: `sudo e2fsck -b 32768 /dev/sdb1`. Run `sudo mkfs.ext4 -n /dev/sdb1` to list the backup locations without writing anything.
+- `sudo e2fsck -fc /dev/sdb1` runs `badblocks` and marks bad blocks so that the file system does not use them.
+- `sudo tune2fs -l /dev/sdb1 | grep -i 'last checked'` shows when the file system was last checked.
+- The last field of each line in `/etc/fstab` sets the check order at boot: `1` for the root file system, `2` for others, `0` for no check.
+- On systems with systemd, add `fsck.mode=force` to the kernel command line to force a check at the next boot.
 
-### 2. Proper Shutdown
+## Related commands
 
-```bash
-# Always shutdown properly
-sudo shutdown -h now
-
-# Use sync before emergency shutdown
-sync
-sudo shutdown -h now
-```
-
-### 3. UPS Protection
-
-```bash
-# Install UPS monitoring
-sudo apt install apcupsd  # For APC UPS
-sudo apt install nut      # Network UPS Tools
-
-# Configure automatic shutdown on power loss
-```
-
-## Recovery Scenarios
-
-### 1. Boot Failure
-
-```bash
-# Boot from live USB/CD
-# Mount root filesystem read-only
-sudo mount -o ro /dev/sda1 /mnt
-
-# Copy important data
-sudo cp -r /mnt/home/user/important /backup/
-
-# Unmount and check
-sudo umount /mnt
-sudo fsck -f /dev/sda1
-```
-
-### 2. Data Recovery
-
-```bash
-# Use ddrescue for severely damaged drives
-sudo ddrescue /dev/sdb /backup/disk.img /backup/disk.log
-
-# Then fsck the image
-sudo fsck -f /backup/disk.img
-
-# Mount and recover data
-sudo mount -o loop /backup/disk.img /mnt/recovery
-```
-
-### 3. Multiple Errors
-
-```bash
-# Progressive repair approach
-sudo fsck -n /dev/sdb1           # Check first
-sudo fsck -p /dev/sdb1           # Auto-repair safe issues
-sudo fsck -y /dev/sdb1           # Force repair remaining issues
-sudo fsck -f /dev/sdb1           # Final thorough check
-```
-
-## Performance Considerations
-
-### 1. Speed Optimization
-
-```bash
-# Use progress indicator
-sudo fsck -C /dev/sdb1
-
-# Parallel checking (careful with dependencies)
-sudo fsck -A -P
-
-# Skip time-consuming checks when appropriate
-sudo fsck -p /dev/sdb1
-```
-
-### 2. System Impact
-
-```bash
-# Run during low-activity periods
-# Schedule during maintenance windows
-# Use ionice for lower priority
-sudo ionice -c 3 fsck /dev/sdb1
-```
-
-## Important Safety Notes
-
-- **Always unmount** file systems before checking
-- **Backup important data** before repairs
-- **Never interrupt** fsck during operation
-- **Use read-only mode** first to assess damage
-- **Understand risks** of automatic repair modes
-- **Boot from live media** for root filesystem checks
-- **Have recovery plan** ready before starting repairs
-
-## Exit Codes
-
-```bash
-# fsck exit codes:
-# 0: No errors
-# 1: Filesystem errors corrected
-# 2: System should be rebooted
-# 4: Filesystem errors left uncorrected
-# 8: Operational error
-# 16: Usage or syntax error
-# 32: Checking canceled by user request
-# 128: Shared-library error
-```
-
-The `fsck` command is crucial for maintaining file system integrity and recovering from corruption issues.
-
-For more details, check the manual: `man fsck`
+- `e2fsck`: the checker for ext2, ext3 and ext4 that `fsck` calls.
+- `umount`: unmounts a file system before you check it.
+- `mkfs`: creates a new file system.
+- `badblocks`: searches a device for damaged blocks.
+- `tune2fs`: shows and changes settings of an ext4 file system.
+- `lsblk`: lists disks and partitions, so you can find the right device.

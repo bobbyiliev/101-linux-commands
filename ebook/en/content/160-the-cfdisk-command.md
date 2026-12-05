@@ -1,360 +1,139 @@
 # The `cfdisk` command
 
-The `cfdisk` command is a curses-based disk partitioning tool for Linux. It provides a user-friendly, text-based interface for creating, deleting, and managing disk partitions. Unlike `fdisk`, `cfdisk` offers a more intuitive menu-driven approach.
+The `cfdisk` command edits the partition table of a disk through a full-screen menu in the terminal.
+
+## What it does
+
+`cfdisk` does the same job as `fdisk`: it creates, deletes, resizes and changes the type of partitions. The difference is the interface. `cfdisk` shows the disk as a table of partitions and free space, with a row of buttons at the bottom. You move with the arrow keys and press Enter to choose an action.
+
+Changes stay in memory until you choose `[ Write ]` and type `yes`. If you choose `[ Quit ]` before that, the disk stays as it was. Like `fdisk`, `cfdisk` only edits the partition table. It does not create file systems, so you run `mkfs` afterwards.
+
+If the disk has no partition table, `cfdisk` first asks you to choose a table type: `gpt` (for modern systems), `dos` (MBR, for old systems), `sgi` or `sun`. You need root rights for real disks, so run it with `sudo`.
 
 ## Syntax
 
+```bash
+cfdisk [OPTIONS] [DISK]
 ```
-cfdisk [options] [device]
-```
 
-## Key Features
+- `OPTIONS` change how `cfdisk` starts.
+- `DISK` is a whole disk, such as `/dev/sdb`. If you leave it out, `cfdisk` opens `/dev/sda`, so always name the disk.
 
-- **Interactive Interface**: Menu-driven partition management
-- **Real-time Display**: Shows current partition table
-- **Safe Operations**: Requires explicit write command to save changes
-- **Multiple File Systems**: Supports various partition types
-- **Resize Support**: Can resize existing partitions
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-r` | `--read-only` | Opens the disk in read-only mode, so you can look without risk |
+| `-z` | `--zero` | Starts with an empty partition table and ignores the current one |
+| `-L` | `--color` | Turns colors on or off: `auto`, `always` or `never` |
+| | `--lock` | Locks the disk while you edit it: `yes`, `no` or `nonblock` |
+| `-h` | `--help` | Shows the options |
+| `-V` | `--version` | Shows the version |
 
-### Starting cfdisk
+## Examples
+
+### 1. Look at a disk without changing it
 
 ```bash
-# Open cfdisk on primary disk
-sudo cfdisk /dev/sda
+sudo cfdisk -r /dev/sda
+```
 
-# Open cfdisk on secondary disk
+Example output:
+
+```text
+                    Disk: /dev/sda
+     Size: 238.47 GiB, 256060514304 bytes, 500118192 sectors
+  Label: gpt, identifier: 3F8483F4-EA5B-41DB-9471-964B428BF863
+
+    Device          Start        End    Sectors   Size Type
+>>  /dev/sda1        2048    1050623    1048576   512M EFI System
+    /dev/sda2     1050624    3147775    2097152     1G Linux filesystem
+    /dev/sda3     3147776  500115455  496967680   237G Linux filesystem
+
+ [ Delete ]  [ Resize ]  [  Quit  ]  [  Type  ]  [  Help  ]  [  Dump  ]
+```
+
+The `>>` marks the selected row. The lower part of the screen shows details about it, such as the partition UUID and type. In read-only mode there is no `[ Write ]` button, and the screen shows `Device is open in read-only mode`.
+
+### 2. Open a disk to edit it
+
+```bash
 sudo cfdisk /dev/sdb
-
-# Auto-detect and use first available disk
-sudo cfdisk
 ```
 
-### Navigation
+When a partition is selected, the buttons are `[ Delete ]`, `[ Resize ]`, `[ Quit ]`, `[ Type ]`, `[ Help ]`, `[ Write ]` and `[ Dump ]`. When free space is selected, you see `[ New ]` instead of `[ Delete ]` and `[ Resize ]`. On a `dos` disk there is also `[ Bootable ]`.
 
-- **Up/Down Arrows**: Navigate between partitions
-- **Left/Right Arrows**: Navigate between menu options
-- **Enter**: Select menu option
-- **Tab**: Move between interface elements
+Use these keys:
 
-## Menu Options
+- Up and Down arrows: select a partition or free space.
+- Left and Right arrows: select a button.
+- Enter: run the selected button.
+- `q`: quit without writing.
 
-### Main Operations
+### 3. Create a new partition
 
-- **New**: Create a new partition
-- **Delete**: Delete selected partition
-- **Resize**: Resize selected partition
-- **Type**: Change partition type
-- **Write**: Write changes to disk
-- **Quit**: Exit without saving (if no changes written)
+1. Select the `Free space` row.
+2. Choose `[ New ]`.
+3. Type a size, such as `20G`, or press Enter to use all free space.
+4. On a `dos` disk, choose `primary` or `extended`.
+5. Choose `[ Write ]` and type `yes` to save.
+6. Choose `[ Quit ]`.
 
-### Additional Options
+### 4. Change the type of a partition
 
-- **Bootable**: Toggle bootable flag
-- **Verify**: Check partition table consistency
-- **Print**: Display partition information
+Select the partition, choose `[ Type ]`, and pick a type from the list, for example `Linux swap` or `EFI System`. Then choose `[ Write ]` and type `yes`.
 
-## Common Tasks
-
-### 1. Creating a New Partition
+### 5. Start with an empty partition table
 
 ```bash
-# Start cfdisk
-sudo cfdisk /dev/sdb
-
-# Steps in cfdisk:
-# 1. Select "New" from menu
-# 2. Choose partition size
-# 3. Select partition type (primary/extended)
-# 4. Choose partition type (Linux, swap, etc.)
-# 5. Select "Write" to save changes
-# 6. Type "yes" to confirm
-# 7. Select "Quit" to exit
+sudo cfdisk -z /dev/sdb
 ```
 
-### 2. Deleting a Partition
+`cfdisk` ignores the current table and asks you to choose a table type. Nothing changes on the disk until you choose `[ Write ]`, but if you write, all old partitions are gone.
+
+### 6. Format and mount the new partition
+
+`cfdisk` does not format partitions. After you write and quit, create a file system and mount it:
 
 ```bash
-# In cfdisk interface:
-# 1. Navigate to partition to delete
-# 2. Select "Delete" from menu
-# 3. Confirm deletion
-# 4. Select "Write" to save changes
-# 5. Type "yes" to confirm
-```
-
-### 3. Changing Partition Type
-
-```bash
-# In cfdisk interface:
-# 1. Navigate to target partition
-# 2. Select "Type" from menu
-# 3. Choose new partition type from list
-# 4. Select "Write" to save changes
-```
-
-## Common Partition Types
-
-### Linux Partition Types
-
-- **83**: Linux filesystem
-- **82**: Linux swap
-- **8e**: Linux LVM
-- **fd**: Linux RAID autodetect
-
-### Other Common Types
-
-- **07**: NTFS/HPFS
-- **0c**: FAT32 LBA
-- **ef**: EFI System Partition
-- **01**: FAT12
-
-## Command Line Options
-
-```bash
-# Show help
-cfdisk --help
-
-# Show version
-cfdisk --version
-
-# Use alternative device
-cfdisk /dev/sdc
-
-# Start with specific partition table type
-cfdisk -t gpt /dev/sdb
-cfdisk -t dos /dev/sdb
-```
-
-## Practical Examples
-
-### 1. Partitioning a New USB Drive
-
-```bash
-# Insert USB drive (assume it's /dev/sdc)
-# Check device name
-lsblk
-
-# Start cfdisk
-sudo cfdisk /dev/sdc
-
-# Create new partition table if needed
-# Create partitions as needed
-# Write changes and quit
-```
-
-### 2. Adding Swap Partition
-
-```bash
-# Start cfdisk on target disk
-sudo cfdisk /dev/sda
-
-# Create new partition
-# Set type to "82" (Linux swap)
-# Write changes
-
-# Format as swap
-sudo mkswap /dev/sda3
-
-# Enable swap
-sudo swapon /dev/sda3
-```
-
-### 3. Preparing Disk for LVM
-
-```bash
-# Start cfdisk
-sudo cfdisk /dev/sdb
-
-# Create partition
-# Set type to "8e" (Linux LVM)
-# Write changes
-
-# Create physical volume
-sudo pvcreate /dev/sdb1
-```
-
-## Safety Features
-
-### 1. Change Tracking
-
-```bash
-# cfdisk tracks all changes
-# Shows asterisk (*) next to modified partitions
-# Changes only applied when "Write" is selected
-```
-
-### 2. Confirmation Required
-
-```bash
-# Writing changes requires typing "yes"
-# Provides final warning before applying changes
-# Can quit without saving if no "Write" performed
-```
-
-### 3. Verification
-
-```bash
-# Built-in partition table verification
-# Warns about potential issues
-# Suggests corrections for problems
-```
-
-## Working with Different Partition Tables
-
-### 1. GPT (GUID Partition Table)
-
-```bash
-# Create GPT partition table
-sudo cfdisk -t gpt /dev/sdb
-
-# Features:
-# - Supports >2TB disks
-# - Up to 128 partitions
-# - Backup partition table
-# - 64-bit LBA addressing
-```
-
-### 2. MBR/DOS Partition Table
-
-```bash
-# Create MBR partition table
-sudo cfdisk -t dos /dev/sdb
-
-# Limitations:
-# - 4 primary partitions maximum
-# - 2TB disk size limit
-# - Extended partitions for >4 partitions
-```
-
-## Integration with Other Tools
-
-### 1. After Partitioning
-
-```bash
-# Verify partition creation
-lsblk /dev/sdb
-fdisk -l /dev/sdb
-
-# Format partitions
 sudo mkfs.ext4 /dev/sdb1
-sudo mkfs.xfs /dev/sdb2
-
-# Mount partitions
-sudo mkdir /mnt/partition1
-sudo mount /dev/sdb1 /mnt/partition1
+sudo mkdir -p /mnt/data
+sudo mount /dev/sdb1 /mnt/data
 ```
 
-### 2. Backup Before Changes
+## Tips and common mistakes
+
+- **Warning: `cfdisk` can destroy all data on a disk.** After you choose `[ Write ]` and type `yes`, deleted partitions are gone. Check the disk name with `lsblk` first, and back up important data.
+- Always name the disk. Running `sudo cfdisk` with no disk opens `/dev/sda`, which is often the disk your system runs from.
+- Use `-r` when you only want to look. In read-only mode, `cfdisk` cannot write.
+- Unmount all partitions on the disk before you change them.
+- Before big changes, save the current table: `sudo sfdisk -d /dev/sdb > sdb-table.txt`. You can restore it with `sudo sfdisk /dev/sdb < sdb-table.txt`.
+- If the kernel does not see the new partitions, run `sudo partprobe /dev/sdb` or reboot.
+
+## Try it yourself
+
+Practice on a file instead of a real disk. You do not need `sudo` for a file you own.
+
+1. Create a 100 MB file and open it:
 
 ```bash
-# Backup partition table before changes
-sudo sfdisk -d /dev/sdb > sdb_partition_backup.txt
-
-# Restore if needed
-sudo sfdisk /dev/sdb < sdb_partition_backup.txt
+truncate -s 100M disk.img
+cfdisk disk.img
 ```
 
-## Troubleshooting
+2. Choose `gpt` as the label type. Select `Free space`, choose `[ New ]` and type `50M`. Create a second partition from the rest of the free space, and set its type to `Linux swap` with `[ Type ]`.
+3. Choose `[ Write ]`, type `yes`, then `[ Quit ]`. Run `fdisk -l disk.img` to check the result, then remove the file with `rm disk.img`.
 
-### 1. Permission Issues
+## Going further
 
-```bash
-# Must run as root or with sudo
-sudo cfdisk /dev/sdb
+- `[ Dump ]` saves the partition layout to a script file in `sfdisk` format. Press `L` on the label type screen to load such a file.
+- `[ Resize ]` changes only the partition. Grow or shrink the file system with a tool such as `resize2fs` as well.
+- On a `dos` (MBR) disk you can have at most four primary partitions. Create an extended partition if you need more. GPT does not have this limit.
 
-# Check device permissions
-ls -l /dev/sdb
-```
+## Related commands
 
-### 2. Device Busy
-
-```bash
-# Unmount all partitions on device first
-sudo umount /dev/sdb1
-sudo umount /dev/sdb2
-
-# Check for active processes
-lsof /dev/sdb*
-```
-
-### 3. Partition Table Corruption
-
-```bash
-# Verify partition table
-sudo cfdisk /dev/sdb
-
-# If corrupted, recreate partition table
-# (This will destroy all data!)
-sudo cfdisk -t gpt /dev/sdb  # For GPT
-sudo cfdisk -t dos /dev/sdb  # For MBR
-```
-
-## Best Practices
-
-### 1. Always Backup
-
-```bash
-# Backup important data before partitioning
-# Create partition table backup
-sudo sfdisk -d /dev/sdb > partition_backup.txt
-```
-
-### 2. Verify Device
-
-```bash
-# Double-check device name before starting
-lsblk
-fdisk -l
-
-# Ensure you're working on correct disk
-```
-
-### 3. Plan Partition Layout
-
-```bash
-# Plan your partition scheme:
-# - Root partition (/)
-# - Swap partition
-# - Home partition (/home)
-# - Boot partition (/boot) if needed
-```
-
-### 4. Consider Alignment
-
-```bash
-# Modern cfdisk handles alignment automatically
-# Uses 1MB alignment by default
-# Optimal for SSDs and advanced format drives
-```
-
-## Comparison with Other Tools
-
-### vs fdisk
-
-- **cfdisk**: Menu-driven, user-friendly
-- **fdisk**: Command-driven, more scriptable
-
-### vs parted
-
-- **cfdisk**: Simpler interface, basic operations
-- **parted**: More advanced features, command-line scriptable
-
-### vs gparted
-
-- **cfdisk**: Text-based, lightweight
-- **gparted**: Graphical interface, requires X11
-
-## Important Notes
-
-- Always unmount partitions before modifying them
-- Changes are not written until you explicitly choose "Write"
-- Backup important data before making partition changes
-- Some operations may require a system reboot to take effect
-- Be extremely careful when working with system disks
-- Consider using LVM for more flexible partition management
-
-The `cfdisk` command provides an excellent balance between ease of use and functionality for disk partitioning tasks.
-
-For more details, check the manual: `man cfdisk`
+- `fdisk`: a partition editor where you type one-letter commands.
+- `parted`: a partition editor that can also run from scripts.
+- `lsblk`: lists disks and partitions, so you can find the right device.
+- `mkfs`: creates a file system on a partition.
+- `sfdisk`: saves and restores partition tables.

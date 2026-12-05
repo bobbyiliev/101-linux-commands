@@ -1,490 +1,181 @@
 # The `mkfs` command
 
-The `mkfs` (make file system) command is used to create file systems on storage devices. It formats partitions or entire disks with specific file system types like ext4, XFS, FAT32, and others. This is essential for preparing storage devices for use with Linux systems.
+The `mkfs` command formats a partition or disk by creating a new file system on it.
+
+## What it does
+
+A new partition is empty space. Before you can store files on it, it needs a file system: the structure that keeps track of file names, folders and where the data is. `mkfs` (make file system) writes this structure. Common file systems are ext4 (the default on most Linux systems), XFS (the default on Fedora Server and RHEL), FAT32 and exFAT (for USB sticks that also work on Windows and macOS) and NTFS (for Windows).
+
+`mkfs` is a front end. It calls a separate tool for each file system type, such as `mkfs.ext4`, `mkfs.xfs` or `mkfs.fat`. You can use either form: `mkfs -t ext4 /dev/sdb1` and `mkfs.ext4 /dev/sdb1` do the same thing. If you do not give a type, `mkfs` creates ext2, which is old, so always choose a type.
+
+Creating a file system replaces everything that was on the partition. You need root rights for real devices, so you run it with `sudo`.
 
 ## Syntax
 
+```bash
+mkfs [-t TYPE] [FS_OPTIONS] DEVICE
+mkfs.TYPE [FS_OPTIONS] DEVICE
 ```
-mkfs [options] [-t type] device
-mkfs.type [options] device
-```
 
-## Key Features
+- `TYPE` is the file system type, such as `ext4`, `xfs` or `vfat`.
+- `FS_OPTIONS` are options for that type. They are passed on to `mkfs.TYPE`.
+- `DEVICE` is the partition to format, such as `/dev/sdb1`. It can also be an image file.
 
-- **Multiple File System Support**: ext2/3/4, XFS, FAT32, NTFS, and more
-- **Custom Parameters**: Block size, inode ratio, labels, and features
-- **Quick vs Full Format**: Fast formatting or thorough initialization
-- **Advanced Options**: Encryption, compression, and performance tuning
+## Common options
 
-## Basic Usage
+The `-t` option belongs to `mkfs` itself. The other options in this table are for `mkfs.ext4`, the most used tool. Other types use different options (see the examples).
 
-### Create File Systems
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-t` | `--type` | Sets the file system type for `mkfs`, for example `-t ext4` |
+| `-L` | | Sets a label (a name) for the file system |
+| `-F` | | Forces formatting, even if the device already has a file system or is not a partition |
+| `-q` | | Quiet mode, prints less output |
+| `-n` | | Dry run: shows what would be done without writing anything |
+| `-m` | | Sets the percentage of space reserved for root (default `5`) |
+| `-b` | | Sets the block size in bytes, such as `4096` |
+| `-T` | | Tunes the file system for a usage type, such as `largefile` or `small` |
+| `-c` | | Checks the device for bad blocks before formatting |
+| `-U` | | Sets the UUID of the file system |
+
+## Examples
+
+### 1. Create an ext4 file system
 
 ```bash
-# Auto-detect and create default filesystem
-sudo mkfs /dev/sdb1
+sudo mkfs.ext4 /dev/sdb1
+```
 
-# Specify filesystem type
+Example output:
+
+```text
+mke2fs 1.47.0 (5-Feb-2023)
+Creating filesystem with 3801088 4k blocks and 950272 inodes
+Filesystem UUID: 6a1f2c3d-8e4b-4f5a-9c7d-0b1e2f3a4b5c
+Superblock backups stored on blocks: 
+	32768, 98304, 163840, 229376, 294912, 819200, 884736, 1605632, 2654208
+
+Allocating group tables: done                            
+Writing inode tables: done                            
+Creating journal (16384 blocks): done
+Writing superblocks and filesystem accounting information: done
+```
+
+The tool that does the work for ext4 is called `mke2fs`, so its name appears in the output. Keep a note of the superblock backups. `fsck` can use them to repair a damaged file system.
+
+### 2. Use the -t form
+
+```bash
 sudo mkfs -t ext4 /dev/sdb1
+```
 
-# Direct filesystem creation
+This gives the same result as example 1.
+
+### 3. Give the file system a label
+
+```bash
+sudo mkfs.ext4 -L backup /dev/sdb1
+```
+
+A label makes the disk easy to recognize. It shows in `lsblk -f`, and you can mount by label with `sudo mount LABEL=backup /mnt/backup`.
+
+### 4. Format a USB stick for Windows and macOS
+
+FAT32 works on almost every system. The label for FAT is set with `-n`, and should be in capital letters.
+
+```bash
+sudo mkfs.fat -F 32 -n MYUSB /dev/sdb1
+```
+
+FAT32 cannot store a file larger than 4 GB. For bigger files, use exFAT with `sudo mkfs.exfat -L MYUSB /dev/sdb1`.
+
+### 5. Create an XFS file system
+
+```bash
+sudo mkfs.xfs -L data /dev/sdb1
+```
+
+If the partition already has a file system, `mkfs.xfs` refuses to continue. Add `-f` to overwrite it.
+
+### 6. Answer the safety question
+
+When `mkfs.ext4` finds an old file system on the device, it asks before it continues.
+
+```bash
 sudo mkfs.ext4 /dev/sdb1
-sudo mkfs.xfs /dev/sdb2
-sudo mkfs.fat /dev/sdb3
 ```
 
-### Common File System Types
+Example output:
+
+```text
+mke2fs 1.47.0 (5-Feb-2023)
+/dev/sdb1 contains a ext4 file system labelled 'old'
+	created on Sat Dec  5 10:35:31 2026
+Proceed anyway? (y,N) 
+```
+
+Type `y` only if you are sure that you no longer need the data. Press Enter to cancel.
+
+### 7. Check what mkfs would do without writing
 
 ```bash
-# ext4 (recommended for Linux)
-sudo mkfs.ext4 /dev/sdb1
-
-# XFS (good for large files)
-sudo mkfs.xfs /dev/sdb1
-
-# FAT32 (cross-platform compatibility)
-sudo mkfs.fat -F32 /dev/sdb1
-
-# NTFS (Windows compatibility)
-sudo mkfs.ntfs /dev/sdb1
+sudo mkfs.ext4 -n /dev/sdb1
 ```
 
-## File System Specific Options
+The `-n` option prints the same summary as a real run, but writes nothing. This is useful to find the superblock backup locations of an existing file system.
 
-### 1. ext4 File System
+## Tips and common mistakes
+
+- **Warning: `mkfs` erases everything on the device.** Run `lsblk -f` first and check the device name twice. Formatting `/dev/sda1` instead of `/dev/sdb1` can wipe your system.
+- Format a partition (`/dev/sdb1`), not the whole disk (`/dev/sdb`), unless you know you want no partition table.
+- Unmount the partition before you format it. `mkfs` refuses to format a mounted file system.
+- A new ext4 file system is owned by `root`. After you mount it, give your user access with `sudo chown alex:alex /mnt/data` (use your own user name).
+- Some tools are in separate packages. Install `dosfstools` for `mkfs.fat`, `exfatprogs` for `mkfs.exfat`, `xfsprogs` for `mkfs.xfs` and `ntfs-3g` for `mkfs.ntfs`. Use `apt` on Ubuntu and Debian, or `dnf` on Fedora and RHEL.
+- Run `ls /sbin/mkfs.*` to see which file system types your system can create.
+
+## Try it yourself
+
+Practice on a file instead of a real disk. You do not need `sudo` for a file you own.
+
+1. Create a 100 MB file and format it as ext4 with a label:
 
 ```bash
-# Basic ext4 creation
-sudo mkfs.ext4 /dev/sdb1
-
-# With label
-sudo mkfs.ext4 -L MyData /dev/sdb1
-
-# Custom block size
-sudo mkfs.ext4 -b 4096 /dev/sdb1
-
-# Custom inode ratio
-sudo mkfs.ext4 -i 4096 /dev/sdb1
-
-# With journal
-sudo mkfs.ext4 -J size=128 /dev/sdb1
+truncate -s 100M disk.img
+mkfs.ext4 -L practice disk.img
 ```
 
-### Advanced ext4 Options
+2. Check the result with `blkid disk.img`. It shows the label, the UUID and the type.
+
+Example output:
+
+```text
+disk.img: LABEL="practice" UUID="b3482035-365c-4f99-abd7-61b16be8c0bd" BLOCK_SIZE="4096" TYPE="ext4"
+```
+
+3. Mount it to look inside, then clean up:
 
 ```bash
-# Disable journaling (ext2-like)
-sudo mkfs.ext4 -O ^has_journal /dev/sdb1
-
-# Enable encryption support
-sudo mkfs.ext4 -O encrypt /dev/sdb1
-
-# Set reserved blocks percentage
-sudo mkfs.ext4 -m 1 /dev/sdb1
-
-# Custom UUID
-sudo mkfs.ext4 -U 12345678-1234-1234-1234-123456789012 /dev/sdb1
+sudo mkdir -p /mnt/practice
+sudo mount -o loop disk.img /mnt/practice
+ls /mnt/practice
+sudo umount /mnt/practice
+rm disk.img
 ```
 
-### 2. XFS File System
-
-```bash
-# Basic XFS creation
-sudo mkfs.xfs /dev/sdb1
-
-# Force creation (overwrite existing)
-sudo mkfs.xfs -f /dev/sdb1
-
-# With label
-sudo mkfs.xfs -L MyXFS /dev/sdb1
-
-# Custom block size
-sudo mkfs.xfs -b size=4096 /dev/sdb1
-
-# Custom sector size
-sudo mkfs.xfs -s size=4096 /dev/sdb1
-```
-
-### Advanced XFS Options
-
-```bash
-# Separate log device
-sudo mkfs.xfs -l logdev=/dev/sdc1 /dev/sdb1
-
-# Real-time device
-sudo mkfs.xfs -r rtdev=/dev/sdd1 /dev/sdb1
-
-# Custom inode size
-sudo mkfs.xfs -i size=512 /dev/sdb1
-
-# Allocation group size
-sudo mkfs.xfs -d agcount=8 /dev/sdb1
-```
-
-### 3. FAT32 File System
-
-```bash
-# Basic FAT32 creation
-sudo mkfs.fat -F32 /dev/sdb1
-
-# With label
-sudo mkfs.fat -F32 -n USBDRIVE /dev/sdb1
-
-# Custom cluster size
-sudo mkfs.fat -F32 -s 8 /dev/sdb1
-
-# Custom volume ID
-sudo mkfs.fat -F32 -i 12345678 /dev/sdb1
-```
-
-### 4. NTFS File System
-
-```bash
-# Basic NTFS creation
-sudo mkfs.ntfs /dev/sdb1
-
-# Quick format
-sudo mkfs.ntfs -Q /dev/sdb1
-
-# With label
-sudo mkfs.ntfs -L WindowsData /dev/sdb1
-
-# Custom cluster size
-sudo mkfs.ntfs -c 4096 /dev/sdb1
-```
-
-## Practical Examples
-
-### 1. Preparing a USB Drive
-
-```bash
-# Check device name
-lsblk
-
-# Create partition table (if needed)
-sudo fdisk /dev/sdc
-# or
-sudo cfdisk /dev/sdc
-
-# Format with FAT32 for compatibility
-sudo mkfs.fat -F32 -n MYUSB /dev/sdc1
-
-# Mount and test
-sudo mkdir /mnt/usb
-sudo mount /dev/sdc1 /mnt/usb
-```
-
-### 2. Setting Up a Data Drive
-
-```bash
-# Create ext4 with optimal settings
-sudo mkfs.ext4 -L DataDrive -b 4096 -m 1 /dev/sdb1
-
-# Create mount point
-sudo mkdir /mnt/data
-
-# Add to fstab for automatic mounting
-echo "LABEL=DataDrive /mnt/data ext4 defaults 0 2" | sudo tee -a /etc/fstab
-
-# Mount
-sudo mount /mnt/data
-```
-
-### 3. High-Performance Storage
-
-```bash
-# XFS for large files and high performance
-sudo mkfs.xfs -f -L HighPerf -b size=4096 -d agcount=8 /dev/sdb1
-
-# Or ext4 with performance optimizations
-sudo mkfs.ext4 -L HighPerf -b 4096 -E stride=32,stripe-width=64 /dev/sdb1
-```
-
-### 4. SSD Optimization
-
-```bash
-# ext4 for SSD with TRIM support
-sudo mkfs.ext4 -L SSD -b 4096 -E discard /dev/sdb1
-
-# XFS for SSD
-sudo mkfs.xfs -f -L SSD -K /dev/sdb1
-
-# Add discard option in fstab
-# /dev/sdb1 /mnt/ssd ext4 defaults,discard 0 2
-```
-
-## Advanced Configuration
-
-### 1. Large File Systems
-
-```bash
-# ext4 for very large filesystems
-sudo mkfs.ext4 -T largefile4 /dev/sdb1
-
-# XFS with optimizations for large files
-sudo mkfs.xfs -f -i size=512 -d agcount=32 /dev/sdb1
-
-# Increase inode ratio for many small files
-sudo mkfs.ext4 -T small /dev/sdb1
-```
-
-### 2. RAID Configurations
-
-```bash
-# ext4 for RAID arrays
-sudo mkfs.ext4 -b 4096 -E stride=16,stripe-width=32 /dev/md0
-
-# XFS for RAID
-sudo mkfs.xfs -f -d su=64k,sw=2 /dev/md0
-
-# Where:
-# stride = (chunk-size / block-size)
-# stripe-width = (number-of-data-disks * stride)
-```
-
-### 3. Encryption Support
-
-```bash
-# ext4 with encryption
-sudo mkfs.ext4 -O encrypt /dev/sdb1
-
-# Setup LUKS encryption first
-sudo cryptsetup luksFormat /dev/sdb1
-sudo cryptsetup open /dev/sdb1 encrypted_disk
-sudo mkfs.ext4 /dev/mapper/encrypted_disk
-```
-
-## Backup and Safety
-
-### 1. Check Before Formatting
-
-```bash
-# Verify device
-lsblk /dev/sdb
-fdisk -l /dev/sdb
-
-# Check for mounted filesystems
-mount | grep /dev/sdb
-lsof /dev/sdb*
-
-# Backup important data
-sudo dd if=/dev/sdb of=/backup/sdb_backup.img bs=1M
-```
-
-### 2. Partition Table Backup
-
-```bash
-# Backup partition table
-sudo sfdisk -d /dev/sdb > sdb_partition_table.txt
-
-# Restore if needed
-sudo sfdisk /dev/sdb < sdb_partition_table.txt
-```
-
-### 3. Test Before Use
-
-```bash
-# Create filesystem
-sudo mkfs.ext4 /dev/sdb1
-
-# Mount and test
-sudo mkdir /mnt/test
-sudo mount /dev/sdb1 /mnt/test
-
-# Basic functionality test
-echo "test" | sudo tee /mnt/test/testfile
-cat /mnt/test/testfile
-sudo rm /mnt/test/testfile
-
-# Unmount
-sudo umount /mnt/test
-```
-
-## Troubleshooting
-
-### 1. Device Busy Errors
-
-```bash
-# Check what's using the device
-lsof /dev/sdb1
-fuser -v /dev/sdb1
-
-# Unmount if mounted
-sudo umount /dev/sdb1
-
-# Kill processes if necessary
-sudo fuser -k /dev/sdb1
-```
-
-### 2. Insufficient Space
-
-```bash
-# Check available space
-fdisk -l /dev/sdb
-
-# Verify partition size
-cat /proc/partitions
-
-# Check for existing filesystems
-file -s /dev/sdb1
-```
-
-### 3. Permission Issues
-
-```bash
-# Must run as root
-sudo mkfs.ext4 /dev/sdb1
-
-# Check device permissions
-ls -l /dev/sdb1
-
-# Add user to disk group if needed
-sudo usermod -a -G disk username
-```
-
-## Performance Optimization
-
-### 1. Block Size Selection
-
-```bash
-# For small files (default: 4096)
-sudo mkfs.ext4 -b 1024 /dev/sdb1
-
-# For large files
-sudo mkfs.ext4 -b 4096 /dev/sdb1
-
-# For very large files (ext4 only)
-sudo mkfs.ext4 -b 65536 /dev/sdb1
-```
-
-### 2. Inode Configuration
-
-```bash
-# More inodes for many small files
-sudo mkfs.ext4 -i 1024 /dev/sdb1
-
-# Fewer inodes for large files
-sudo mkfs.ext4 -i 16384 /dev/sdb1
-
-# Fixed number of inodes
-sudo mkfs.ext4 -N 1000000 /dev/sdb1
-```
-
-### 3. Journal Optimization
-
-```bash
-# Large journal for write-heavy workloads
-sudo mkfs.ext4 -J size=128 /dev/sdb1
-
-# External journal device
-sudo mkfs.ext4 -J device=/dev/sdc1 /dev/sdb1
-
-# Disable journal for read-only media
-sudo mkfs.ext4 -O ^has_journal /dev/sdb1
-```
-
-## Specialized Use Cases
-
-### 1. Bootable Media
-
-```bash
-# FAT32 for UEFI boot
-sudo mkfs.fat -F32 -n BOOT /dev/sdb1
-
-# ext4 for Linux boot
-sudo mkfs.ext4 -L BOOT /dev/sdb2
-
-# Install bootloader after filesystem creation
-```
-
-### 2. Network Storage
-
-```bash
-# XFS for NFS exports
-sudo mkfs.xfs -f -L NFSSHARE /dev/sdb1
-
-# ext4 for Samba shares
-sudo mkfs.ext4 -L SAMBA /dev/sdb1
-```
-
-### 3. Container Storage
-
-```bash
-# ext4 with specific features for containers
-sudo mkfs.ext4 -O project -L CONTAINERS /dev/sdb1
-
-# XFS with project quotas
-sudo mkfs.xfs -f -i size=512 /dev/sdb1
-```
-
-## Monitoring and Verification
-
-### 1. Filesystem Information
-
-```bash
-# ext4 information
-sudo tune2fs -l /dev/sdb1
-
-# XFS information
-sudo xfs_info /dev/sdb1
-
-# General filesystem info
-df -T /mnt/mountpoint
-```
-
-### 2. Health Checks
-
-```bash
-# Check filesystem after creation
-sudo fsck -n /dev/sdb1
-
-# Mount and verify
-sudo mount /dev/sdb1 /mnt/test
-sudo df -h /mnt/test
-sudo ls -la /mnt/test
-```
-
-## Best Practices
-
-### 1. Planning
-
-```bash
-# Determine optimal filesystem type based on use case:
-# - ext4: General purpose, good for most Linux use cases
-# - XFS: Large files, high performance, NAS/database storage
-# - FAT32: Cross-platform compatibility, small devices
-# - NTFS: Windows compatibility
-```
-
-### 2. Labeling
-
-```bash
-# Always use descriptive labels
-sudo mkfs.ext4 -L "SystemData" /dev/sdb1
-sudo mkfs.xfs -L "MediaStorage" /dev/sdb2
-sudo mkfs.fat -F32 -n "BACKUP" /dev/sdb3
-```
-
-### 3. Documentation
-
-```bash
-# Document filesystem configuration
-echo "Created: $(date)" > /root/filesystem_log.txt
-echo "Device: /dev/sdb1" >> /root/filesystem_log.txt
-echo "Type: ext4" >> /root/filesystem_log.txt
-echo "Label: DataDrive" >> /root/filesystem_log.txt
-```
-
-## Important Notes
-
-- **Always backup data** before formatting
-- **Verify device name** carefully to avoid data loss
-- **Unmount filesystem** before formatting
-- **Choose appropriate filesystem** for your use case
-- **Consider performance requirements** when selecting options
-- **Test filesystem** after creation
-- **Document configuration** for future reference
-
-The `mkfs` command is fundamental for preparing storage devices and should be used with careful consideration of requirements and safety procedures.
-
-For more details, check the manual: `man mkfs`
+The new file system contains only the `lost+found` directory, which `fsck` uses for recovered files.
+
+## Going further
+
+- By default, ext4 reserves 5% of the space for `root`. On a large data disk you can lower this with `-m 1`, or later with `sudo tune2fs -m 1 /dev/sdb1`.
+- `mkfs.ext4 -T largefile` creates fewer inodes, for disks that store a few big files such as videos. `-T small` creates more inodes, for many small files.
+- To encrypt a disk, set up LUKS with `cryptsetup` first, then run `mkfs` on the opened device in `/dev/mapper/`.
+- `mkswap` prepares a partition for swap space. It is not a `mkfs` type.
+
+## Related commands
+
+- `lsblk`: lists disks and partitions, with `-f` for file system details.
+- `fdisk`, `parted`, `cfdisk`: create the partitions that you format with `mkfs`.
+- `mount`: attaches the new file system to a directory.
+- `fsck`: checks and repairs a file system.
+- `blkid`: shows the type, label and UUID of a file system.
+- `tune2fs`: changes settings of an existing ext4 file system.

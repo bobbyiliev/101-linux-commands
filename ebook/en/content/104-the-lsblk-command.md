@@ -1,118 +1,199 @@
-# The ``lsblk`` command
+# The `lsblk` command
 
-## Summary
-The ``lsblk`` command displays the block and loop devices on the system. It is especially useful when you want to format disks, write filesystems, check the filesystem and know the mount point of a device.
+The `lsblk` command lists the disks, partitions and other block devices on your system as a tree.
 
+## What it does
 
-## Examples 
+A block device is a storage device that the system reads and writes in blocks, such as a hard disk, an SSD, a USB stick or a partition on one of them. `lsblk` shows each device with its size, its type and the directory where it is mounted (attached to the file system tree).
 
-1. Basic usage is fairly simple - just execute 'lsblk' sans any option.
+Use `lsblk` before you partition, format or mount a disk. It shows the device names (such as `/dev/sda` or `/dev/nvme0n1`) so you can pick the right one.
+
+By default, `lsblk` shows all block devices as a tree: each disk, with its partitions indented below it. It does not need root rights, and it only reads information, so it is safe to run at any time.
+
+## Syntax
+
+```bash
+lsblk [OPTIONS] [DEVICE...]
 ```
+
+- `OPTIONS` change which columns and devices are shown.
+- `DEVICE` is a device to show, for example `/dev/sda`. If you leave it out, `lsblk` shows all devices.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-f` | `--fs` | Shows file system information: type, label, UUID and free space |
+| `-o` | `--output` | Shows only the columns you list, for example `-o NAME,SIZE` |
+| `-p` | `--paths` | Shows full device paths such as `/dev/sda1` |
+| `-d` | `--nodeps` | Shows only whole disks, without their partitions |
+| `-a` | `--all` | Also shows empty devices |
+| `-b` | `--bytes` | Shows sizes in bytes instead of `20G` or `512M` |
+| `-l` | `--list` | Shows a plain list instead of a tree |
+| `-m` | `--perms` | Shows the owner, group and permissions of each device |
+| `-n` | `--noheadings` | Leaves out the header line |
+| `-J` | `--json` | Prints the output in JSON format |
+| `-e` | `--exclude` | Hides devices by major number, for example `-e 7` hides loop devices |
+
+## Examples
+
+### 1. List all block devices
+
+```bash
 lsblk
 ```
 
-2. Make lsblk display empty devices as well
-```
-lsblk -a
+Example output:
+
+```text
+NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+sda      8:0    0 238.5G  0 disk 
+├─sda1   8:1    0   512M  0 part /boot/efi
+├─sda2   8:2    0     1G  0 part /boot
+└─sda3   8:3    0   237G  0 part /
+sdb      8:16   1  14.6G  0 disk 
+└─sdb1   8:17   1  14.6G  0 part /media/alex/USB
 ```
 
-3. Make lsblk print size info in bytes
-```
-lsblk -b
+The columns mean:
+
+- `NAME`: the device name. Add `/dev/` in front to get the path, for example `/dev/sda1`.
+- `MAJ:MIN`: the major and minor device numbers that the kernel uses.
+- `RM`: `1` if the device is removable, such as a USB stick.
+- `SIZE`: the size of the device.
+- `RO`: `1` if the device is read-only.
+- `TYPE`: `disk` for a whole disk, `part` for a partition, `loop` for a loop device (a file used as a disk).
+- `MOUNTPOINTS`: where the device is mounted. It is empty if the device is not mounted.
+
+### 2. Show one disk only
+
+```bash
+lsblk /dev/sdb
 ```
 
-4. Make lsblk print zone model for each device
-```
-lsblk -z
+Example output:
+
+```text
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+sdb      8:16   1 14.6G  0 disk 
+└─sdb1   8:17   1 14.6G  0 part /media/alex/USB
 ```
 
-5. Make lsblk skip entries for slaves
-```
-lsblk -d
-```
+### 3. Show file systems, labels and UUIDs
 
-6. Make lsblk use ascii characters for tree formatting
-```
-lsblk -i
+```bash
+lsblk -f
 ```
 
-7. Make lsblk display info about device owner, group, and mode
-```
-lsblk -m
-```
+Example output:
 
-8. Make lsblk output select columns
-
-```
-lsblk -o NAME,SIZE
-```
-
-## Syntax
-```
-lsblk [options] [<device> ...]
+```text
+NAME   FSTYPE FSVER LABEL UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+sda                                                                           
+├─sda1 vfat   FAT32       5A1B-2C3D                             505.8M     1% /boot/efi
+├─sda2 ext4   1.0         0f3c2a6e-5b1d-4c8e-9a7f-2e6d8b4c1a90  776.4M    13% /boot
+└─sda3 ext4   1.0         8d2e4f1a-3b6c-4e9d-a1f2-7c5b9e0d3a48  180.2G    18% /
+sdb                                                                           
+└─sdb1 vfat   FAT32 USB   1234-ABCD                              14.5G     1% /media/alex/USB
 ```
 
-## Reading information given by ``lsblk``
-On running ``lsblk`` with no flags or command-line arguments, it writes general disk information to the STDOUT.
-Here is a table that interpretes that information:
+The UUID is a unique ID for the file system. You can use it in `/etc/fstab` to mount a disk at boot, because it does not change when the device name changes.
 
-| Column Name | Meaning                           | Interpretation                                              |
-|:-----------:|:----------------------------------|:------------------------------------------------------------|
-| NAME        | Name of the device.               | Shows name of the device.                                   |
-| RM          | Removable.                        | Shows 1 if the device is removable, 0 if not.               |
-| SIZE        | Size of the device.               | Shows size of the device.                                   |
-| RO          | Read-Only.                        | Shows 1 if read-only, 0 if not.                             |
-| TYPE        | The type of block or loop device. | Shows ``disk`` for entire disk and ``part`` for partitions. |
-| MOUNTPOINTS | Where the device is mounted.      | Shows where the device is mounted. Empty if not mounted.    |
+### 4. Choose the columns
 
-## Reading information of a specific device
-``lsblk`` can display information of a specific device when the device's absolute path is passed to it.
-For example, ``lsblk`` command for displaying the information of the ``sda`` disk is:
-```
-lsblk /dev/sda
+```bash
+lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS
 ```
 
-## Useful flags for ``lsblk``
-Here is a table that show some of the useful flags that can be used with lsblk
+Example output:
 
-| **Short Flag**             | **Long Flag**          | **Description**                              |
-|:--------------------------:|:-----------------------|:---------------------------------------------|
-| ``-a``                     | ``--all``              | `lsblk` does not list empty devices by default. This option disables this restriction.      |
-| ``-b``                     | ``--bytes``            | Print the SIZE column in bytes rather than in human-readable format.      |
-| ``-d``                     | ``--nodeps``           | Don't print device holders or slaves.        |
-| ``-D``                     | ``--discard``          | Print information about the discard (TRIM, UNMAP) capabilities for each device.        |
-| ``-E``                     | ``--dedup column``     | Use column as a de-duplication key to de-duplicate output tree. If the key is not available for the device, or the device is a partition and parental whole-disk device provides the same key than the device is always printed.|
-| ``-e``                     | ``--exclude list``     | xclude the devices specified by a comma-separated list of major device numbers. Note that RAM disks (major=1) are excluded by default. The filter is applied to the top-level devices only.|
-| ``-f``                     | ``--fs``               | Displays information about filesystem.       |
-| ``-h``                     | ``--help``             | Print a help text and exit.|
-| ``-l``                     | ``--include list``     | Displays all the information in List Format. |
-| ``-J``                     | ``--json``             | Displays all the information in JSON Format. |
-| ``-l``                     | ``--list``             | Displays all the information in List Format. |
-| ``-m``                     | ``--perms``            | Displays info about device owner, group and mode.                 |
-| ``-M``                     | ``--merge``            | Group parents of sub-trees to provide more readable output for RAIDs and Multi-path devices. The tree-like output is required.|
-| ``-n``                     | ``--noheadings``       | Do not print a header line.                  |
-| ``-o``                     | ``--output list``      | Specify which output columns to print. Use `--help` to get a list of all supported columns.              |
-| ``-O``                     | ``--output-all``       | Displays all available columns.              |
-| ``-p``                     | ``--paths``            | Displays absolute device paths.              |
-| ``-P``                     | ``--pairs``            | Use key="value" output format. All potentially unsafe characters are hex-escaped (\x<code>)             |
-| ``-r``                     | ``--raw``              | Use the raw output format. All potentially unsafe characters are hex-escaped (\x<code>) in NAME, KNAME, LABEL, PARTLABEL and MOUNTPOINT columns.|
-| ``-S``                     | ``--scsi``             | Output info about SCSI devices only. All partitions, slaves and holder devices are ignored.|
-| ``-s``                     | ``--inverse``          | Print dependencies in inverse order.                   |
-| ``-t``                     | ``--topology``         | Output info about block device topology. This option is equivalent to "-o NAME,ALIGNMENT,MIN-IO,OPT-IO,PHY-SEC,LOG-SEC,ROTA,SCHED,RQ-SIZE".|
-| ``-T``                     | ``--tree[=column]``             | Displays all the information in Tree Format. |
-| ``-V``                     | ``--version``          | Output version information and exit.         |
-| ``-w``                     | ``--width``            |pecifies output width as a number of characters. The default is the number of the terminal columns, and if not executed ona terminal, then output width is not restricted at all by default.|
-| ``-x``                     | ``--sort [column]``    | Sort output lines by column. This option enables `--list` output format by default. It is possible to use the option `--tree` to force tree-like output and than the tree branches are sorted by the column.|
-| ``-z``                     | ``--zoned``            | Print the zone model for each device.   |
-| ``-``                      | ``--sysroot directory``| Gather data for a Linux instance other than the instance from which the lsblk command is issued. The specified directory is the system root of the Linux instance to be inspected.|
+```text
+NAME     SIZE TYPE MOUNTPOINTS
+sda    238.5G disk 
+├─sda1   512M part /boot/efi
+├─sda2     1G part /boot
+└─sda3   237G part /
+```
 
-## Exit Codes
-Like every Unix / Linux Program, ``lslbk`` returns an exit code to the environment.
-Here is a table of all the exit codes.
+Run `lsblk --help` to see all column names, such as `MODEL`, `SERIAL`, `UUID` and `ROTA` (`1` for a spinning disk, `0` for an SSD).
 
-| Exit Code | Meaning                                                    |
-|:---------:|:-----------------------------------------------------------|
-| 0         | Exit with success.                                         |
-| 1         | Exit with failure.                                         |
-| 32        | Specified device(s) not found.                             |
-| 64        | Some of the specified devices were found while some not.   |
+### 5. Show only whole disks
+
+```bash
+lsblk -d -o NAME,SIZE,MODEL
+```
+
+Example output:
+
+```text
+NAME   SIZE MODEL
+sda  238.5G Samsung SSD 860 EVO 250GB
+sdb   14.6G USB Flash Drive
+```
+
+### 6. Hide loop devices
+
+On Ubuntu, Snap packages create many `loop` devices. Loop devices have the major number `7`, so `-e 7` hides them.
+
+```bash
+lsblk -e 7
+```
+
+### 7. Find a USB stick you plugged in
+
+Run `lsblk` before and after you plug in the device. The new line is your USB stick.
+
+```bash
+lsblk -p -o NAME,SIZE,RM,TYPE,MOUNTPOINTS
+```
+
+Example output:
+
+```text
+NAME           SIZE RM TYPE MOUNTPOINTS
+/dev/sda     238.5G  0 disk 
+├─/dev/sda1    512M  0 part /boot/efi
+├─/dev/sda2      1G  0 part /boot
+└─/dev/sda3    237G  0 part /
+/dev/sdb      14.6G  1 disk 
+└─/dev/sdb1   14.6G  1 part 
+```
+
+The `RM` column shows `1` for the removable device.
+
+## Tips and common mistakes
+
+- Always check the device name with `lsblk` before you run `fdisk`, `parted`, `mkfs` or `dd`. Choosing the wrong disk can destroy your data.
+- Device names can change between reboots, especially for USB devices. Do not assume that `/dev/sdb` is always the same disk. Use the UUID or label from `lsblk -f` in scripts and in `/etc/fstab`.
+- NVMe SSDs use names like `nvme0n1` for the disk and `nvme0n1p1` for the first partition. SATA and USB disks use names like `sda` and `sda1`.
+- Some columns, such as `FSAVAIL` and `FSUSE%`, are only filled in for mounted file systems.
+
+## Try it yourself
+
+1. Run `lsblk` and find the partition that is mounted on `/`.
+2. Run `lsblk -f` and write down the file system type of that partition.
+3. Create a practice disk from a file and look at it:
+
+```bash
+truncate -s 100M disk.img
+sudo losetup --find --show disk.img
+lsblk /dev/loop0
+sudo losetup -d /dev/loop0
+```
+
+The `losetup` command prints the name of the loop device it used. It may be a different number, such as `/dev/loop8`. Use that name in the next two commands.
+
+## Going further
+
+- `lsblk -J` prints JSON, which is useful in scripts together with a tool such as `jq`.
+- `lsblk -t` shows topology information, such as the sector size and the I/O scheduler.
+- `lsblk -S` shows only SCSI devices (this includes most SATA and USB disks), with their vendor and model.
+- `lsblk` exits with code `32` if none of the devices you named exist, and `64` if only some of them exist.
+
+## Related commands
+
+- `blkid`: shows the type, label and UUID of each file system.
+- `df`: shows how much space is used on mounted file systems.
+- `mount`: attaches a file system to a directory.
+- `fdisk`: shows and changes the partition table of a disk.
+- `findmnt`: lists mounted file systems as a tree.
