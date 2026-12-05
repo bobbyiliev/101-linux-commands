@@ -1,337 +1,153 @@
 # The `ls` command
 
-The `ls` command lets you see the files and directories inside a specific directory *(current working directory by default)*.
-It normally lists the files and directories in ascending alphabetical order.
+The `ls` command lists the files and folders in a directory.
 
-### Examples:
+## What it does
 
-1. To show the files inside your current working directory:
+When you open a terminal, you are always inside a directory. Run `ls` to see what is in it. You can also give `ls` the path of another directory, and it lists that directory instead.
 
+By default, `ls` shows only the names, sorted alphabetically, and hides files whose names start with a dot (`.`). Options let you show hidden files, file sizes, owners, permissions and dates.
+
+## Syntax
+
+```bash
+ls [OPTIONS] [PATH...]
 ```
+
+- `OPTIONS` change what is shown and how it is sorted. You can combine short options, for example `ls -lah`.
+- `PATH` is the file or directory to list. If you leave it out, `ls` lists the current directory.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-l` | | Shows one entry per line with permissions, owner, size and date (long format) |
+| `-a` | `--all` | Shows hidden files, which are files whose names start with `.` |
+| `-A` | `--almost-all` | Like `-a`, but leaves out `.` (this directory) and `..` (the parent directory) |
+| `-h` | `--human-readable` | Shows sizes as `4.0K`, `12M` or `1.5G` instead of bytes. Use it with `-l` |
+| `-t` | | Sorts by modification time, newest first |
+| `-S` | | Sorts by size, largest first |
+| `-r` | `--reverse` | Reverses the sort order |
+| `-R` | `--recursive` | Also lists everything inside the subdirectories |
+| `-d` | `--directory` | Shows the directory itself instead of its contents |
+| `-1` | | Shows one name per line |
+| `-F` | `--classify` | Adds a symbol to each name to show its type, for example `/` for a directory |
+
+## Examples
+
+### 1. List the current directory
+
+```bash
 ls
 ```
 
-2. To show the files and directory inside a specific Directory:
+Example output:
 
-```
-ls {Directory_Path}
-```
-
-3. List all files including hidden ones in long format with human-readable sizes:
-
-```
-ls -lah
+```text
+Desktop  Documents  Downloads  notes.txt  script.sh
 ```
 
-4. Sort files by modification time, newest first:
+### 2. List another directory
 
-```
-ls -lt
-```
-
-5. List files by size, largest first:
-
-```
-ls -lhS
-```
-
-6. Show only directories in the current path:
-
-```
-ls -d */
-```
-
-7. List all text files with details:
-
-```
-ls -lh *.txt
-```
-
-8. Recursively list all files in subdirectories:
-
-```
-ls -R
-```
-
-### Syntax:
-
-```
-ls [-OPTION] [DIRECTORY_PATH]
-```
-
-### Interactive training
-
-In this interactive tutorial, you will learn the different ways to use the `ls` command:
-
-[The ls command by Tony](https://devdojo.com/tnylea/ls-command)
-
-### Additional Flags and their Functionalities:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
-|:---|:---|:---|
-|`-l`|<center>-</center>|Show results in long format|
-|`-S`|<center>-</center>|Sort results by file size|
-|`-t`|<center>-</center>|Sort results by modification time|
-|`-r`|`--reverse`|Show files and directories in reverse order *(descending alphabetical order)*|
-|`-a`|`--all`|Show all files, including hidden files *(file names which begin with a period `.`)*|
-|`-la`|<center>-</center>|Show long format files and directories including hidden files|
-|`-lh`|<center>-</center>|List long format files and directories with readable size|
-|`-A`|`--almost-all`|Shows all like `-a` but without showing `.`(current working directory) and `..` (parent directory)|
-|`-d`|`--directory`|Instead of listing the files and directories inside the directory, it shows any information about the directory itself, it can be used with `-l` to show long formatted information|
-|`-F`|`--classify`|Appends an indicator character to the end of each listed name, as an example: `/` character is appended after each directory name listed|
-|`-h`|`--human-readable`|like `-l` but displays file size in human-readable unit not in bytes|
-|`-i`|`--inode`|Display inode number for each file|
-|`-R`|`--recursive`|List subdirectories recursively|
-|`-1`|<center>-</center>|List one file per line|
-|`-c`|<center>-</center>|Sort by change time (when file metadata was last changed)|
-|`-u`|<center>-</center>|Sort by access time (when file was last accessed)|
-|`-X`|<center>-</center>|Sort alphabetically by file extension|
-|<center>-</center>|`--color=auto`|Colorize output to distinguish file types|
-|`-g`|<center>-</center>|Like `-l` but without showing owner|
-|`-o`|<center>-</center>|Like `-l` but without showing group|
-|`-C`|<center>-</center>|List entries by columns|
-|`-s`|<center>`--size`</center>|Print the allocated size of each file|
-|<center>-</center>|`--group-directories-first`|List directories before files|
-
-
-### File Type Indicators:
-
-When using the `-F` or `--classify` flag, `ls` appends special characters to filenames to indicate their type:
-
-|**Indicator**|**File Type**|**Example**|
-|:---|:---|:---|
-|`/`|Directory|`docs/`|
-|`*`|Executable file|`script.sh*`|
-|`@`|Symbolic link|`link@`|
-|`\|`|FIFO (named pipe)|`pipe\|`|
-|`=`|Socket|`socket=`|
-|No indicator|Regular file|`file.txt`|
-
-**Example:**
+Give `ls` a path to see what is inside it without moving there.
 
 ```bash
-ls -F
-documents/  script.sh*  link@  data.txt  pipe|  socket=
+ls /etc/ssh
 ```
 
+### 3. Show details about each file
 
-### SELinux Support on Red Hat-Based Systems:
-
-On Red Hat-based distributions (RHEL, CentOS, Fedora, Rocky Linux, AlmaLinux) that use SELinux, the `ls` command provides additional options to display SELinux security context information:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
-|:---|:---|:---|
-|`-Z`|`--context`|Display SELinux security context for files and directories|
-|`-lZ`|<center>-</center>|Show long format with SELinux security context|
-
-**Example Output:**
-
-```bash
-ls -Z
-unconfined_u:object_r:user_home_t:s0 file.txt
-unconfined_u:object_r:user_home_t:s0 directory
-```
-
-```bash
-ls -lZ
--rw-rw-r--. 1 user user unconfined_u:object_r:user_home_t:s0 1234 Jan 15 10:30 file.txt
-drwxrwxr-x. 2 user user unconfined_u:object_r:user_home_t:s0 4096 Jan 15 10:25 directory
-```
-
-The SELinux context format is: `user:role:type:level`
-
-**Note:** The `-Z` option is only functional on systems with SELinux enabled. On non-SELinux systems, this option may not be available or will show no additional information.
-
-
-### Understanding Long Format Output:
-
-When using `ls -l`, each line displays detailed information about a file or directory:
-
-```bash
--rw-r--r-- 1 user group 1234 Jan 15 10:30 file.txt
-```
-
-**Column breakdown:**
-
-1. **File Type and Permissions** (`-rw-r--r--`):
-   - First character: File type (`-` = regular file, `d` = directory, `l` = symlink, `b` = block device, `c` = character device, `p` = pipe, `s` = socket)
-   - Next 9 characters: Permissions in three groups (owner, group, others)
-     - `r` = read, `w` = write, `x` = execute, `-` = no permission
-
-2. **Link Count** (`1`): Number of hard links to the file
-
-3. **Owner** (`user`): Username of the file owner
-
-4. **Group** (`group`): Group name that owns the file
-
-5. **Size** (`1234`): File size in bytes (use `-h` flag for human-readable format like `1.2K`, `3.4M`)
-
-6. **Modification Time** (`Jan 15 10:30`): Date and time the file was last modified
-
-7. **Filename** (`file.txt`): Name of the file or directory
-
-**Example with human-readable sizes:**
+The `-l` option shows the long format, and `-h` makes the sizes easier to read.
 
 ```bash
 ls -lh
-drwxr-xr-x 2 user group 4.0K Jan 15 10:25 documents
--rwxr-xr-x 1 user group 2.3M Jan 14 09:15 script.sh
--rw-r--r-- 1 user group  15K Jan 16 14:30 data.csv
 ```
 
+Example output:
 
-### Using Wildcards and Patterns:
+```text
+total 12K
+drwxr-xr-x 2 alex alex 4.0K Mar  3 10:15 Documents
+-rw-r--r-- 1 alex alex  220 Mar  3 09:58 notes.txt
+-rwxr-xr-x 1 alex alex 1.2K Mar  2 17:40 script.sh
+```
 
-The `ls` command supports wildcards for pattern matching:
+Each line shows, from left to right:
 
-|**Wildcard**|**Description**|**Example**|**Matches**|
-|:---|:---|:---|:---|
-|`*`|Matches any number of characters|`ls *.txt`|All files ending with `.txt`|
-|`?`|Matches exactly one character|`ls file?.txt`|`file1.txt`, `file2.txt`, but not `file10.txt`|
-|`[]`|Matches any character within brackets|`ls file[123].txt`|`file1.txt`, `file2.txt`, `file3.txt`|
-|`[!]`|Matches any character NOT in brackets|`ls file[!3].txt`|`file1.txt`, `file2.txt`, but not `file3.txt`|
-|`{}`|Matches any of the comma-separated patterns|`ls *.{jpg,png,gif}`|All image files with these extensions|
+1. The file type and permissions. A `d` at the start means a directory, and `-` means a regular file.
+2. The number of links to the file.
+3. The owner and the group.
+4. The size.
+5. The date and time of the last change.
+6. The name.
 
-**Examples:**
+### 4. Show hidden files
+
+Configuration files such as `.bashrc` start with a dot, so `ls` hides them. Add `-a` to show them.
 
 ```bash
-# List all PDF and DOCX files
-ls *.{pdf,docx}
-
-# List files starting with 'test' followed by a single digit
-ls test?.log
-
-# List all files starting with uppercase letters
-ls [A-Z]*
-
-# List all hidden configuration files
-ls .config*
+ls -a
 ```
 
+Example output:
 
-### SELinux Support on Red Hat-Based Systems:
+```text
+.  ..  .bashrc  .profile  Documents  notes.txt
+```
 
-On Red Hat-based distributions (RHEL, CentOS, Fedora, Rocky Linux, AlmaLinux) that use SELinux, the `ls` command provides additional options to display SELinux security context information:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
-|:---|:---|:---|
-|`-Z`|`--context`|Display SELinux security context for files and directories|
-|`-lZ`|<center>-</center>|Show long format with SELinux security context|
-
-**Example Output:**
+### 5. Show the newest files first
 
 ```bash
-ls -Z
-unconfined_u:object_r:user_home_t:s0 file.txt
-unconfined_u:object_r:user_home_t:s0 directory
+ls -lt
 ```
+
+This is useful when you want to find the file you changed most recently, such as a log file or a download.
+
+### 6. Find the largest files
 
 ```bash
-ls -lZ
--rw-rw-r--. 1 user user unconfined_u:object_r:user_home_t:s0 1234 Jan 15 10:30 file.txt
-drwxrwxr-x. 2 user user unconfined_u:object_r:user_home_t:s0 4096 Jan 15 10:25 directory
+ls -lhS
 ```
 
-The SELinux context format is: `user:role:type:level`
+### 7. List only some files with a wildcard
 
-**Note:** The `-Z` option is only functional on systems with SELinux enabled. On non-SELinux systems, this option may not be available or will show no additional information.
-
-
-### Setting Persistent Options:
-
-
-Customizing command behavior in Linux is easy using the `alias` command. To make these changes permanent, follow these steps:
-
-1. **Create the Alias**: Define your alias with the desired options. For example, to enhance the `ls` command:
-
-    ```bash
-    alias ls="ls --color=auto -lh"
-    ```
-
-2. **Persistence**: This alias is effective only for the current session. To make it permanent, add the alias to your shell's configuration file:
-
-    - **Bash**: Append the alias to `~/.bashrc`:
-
-        ```bash
-        echo 'alias ls="ls --color=auto -lh"' >> ~/.bashrc
-        source ~/.bashrc
-        ```
-
-3. **Verification**: Open a new terminal session, and the `ls` command will display files as configured.
-
-
-### Performance Tips:
-
-**1. Avoid recursive listing on large directories:**
-   - The `-R` flag can be slow on directories with many subdirectories and files
-   - Consider using `find` command for more control: `find /path -type f`
-
-**2. Disable color output in scripts:**
-   - Use `--color=never` when piping output or in scripts to improve performance
-   - Example: `ls --color=never | grep pattern`
-
-**3. Limit output for large directories:**
-   - Combine with `head` to see only first few entries: `ls -1 | head -n 20`
-   - Or use `ls -1 | wc -l` to just count files without displaying them
-
-**4. Use specific paths instead of wildcards when possible:**
-   - `ls /var/log/syslog` is faster than `ls /var/log/sys*` when you know the exact filename
-
-
-### Common Use Cases:
-
-**1. Find the largest files in a directory:**
+The shell replaces `*.txt` with every name that ends in `.txt` before `ls` runs.
 
 ```bash
-ls -lhS | head -n 10
+ls -l *.txt
 ```
 
-**2. List only directories:**
+### 8. Show only the subdirectories
 
 ```bash
 ls -d */
 ```
 
-Or with full details:
+## Tips and common mistakes
 
-```bash
-ls -ld */
-```
+- Linux file names are case sensitive. `ls documents` and `ls Documents` are two different paths.
+- If a name contains spaces, put it in quotes: `ls "My Files"`.
+- `ls -l` shows the size of a directory entry (usually `4.0K`), not the size of everything inside it. Use `du -sh DIRECTORY` to see how much space a directory uses.
+- Many systems define the alias `ll` for `ls -l` or `ls -alF`. Run `alias ll` to check what it does on your system.
 
-**3. Count files in a directory:**
+## Try it yourself
 
-```bash
-ls -1 | wc -l
-```
+1. List your home directory with `ls ~`.
+2. Run `ls -la ~` and find a file that starts with a dot.
+3. Use `ls -lt` in a directory with several files, then change one file with `touch FILENAME` and run `ls -lt` again. The file you touched is now at the top.
 
-**4. List files modified in the last 24 hours:**
+## Going further
 
-```bash
-ls -lt | head
-```
+- `ls --group-directories-first` lists directories before files.
+- `ls -i` shows the inode number of each file. You need this when working with hard links.
+- On systems with SELinux, such as Fedora and Red Hat Enterprise Linux, `ls -Z` shows the security context of each file.
+- To always use the same options, add an alias to your `~/.bashrc` file, for example `alias ls='ls --color=auto -F'`.
+- [The ls command](https://devdojo.com/tnylea/ls-command) is an interactive tutorial on DevDojo.
 
-**5. Show files sorted by extension:**
+## Related commands
 
-```bash
-ls -lX
-```
-
-**6. List files with their inode numbers (useful for debugging):**
-
-```bash
-ls -li
-```
-
-**7. Display directory contents one per line (useful for scripting):**
-
-```bash
-ls -1
-```
-
-**8. Combine multiple sort options (size + reverse):**
-
-```bash
-ls -lhSr
-```
-
-
+- `cd`: moves to another directory.
+- `pwd`: shows which directory you are in.
+- `tree`: shows directories and files as a tree.
+- `du`: shows how much disk space files and directories use.
+- `stat`: shows detailed information about one file.
