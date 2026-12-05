@@ -1,69 +1,123 @@
 # The `scp` command
 
-SCP (secure copy) is a command-line utility that allows you to securely copy files and directories between two locations.
+The `scp` command copies files and directories between computers over a secure SSH connection.
 
-Both the files and passwords are encrypted so that anyone snooping on the traffic doesn't get anything sensitive.
+## What it does
 
-### Different ways to copy a file or directory:
+`scp` means secure copy. It works like `cp`, but the source or the destination (or both) can be on another computer. It uses SSH for the transfer, so the files and your password are encrypted on the way. You log in the same way as with `ssh`, with a password or an SSH key.
 
-- From local system to a remote system.
-- From a remote system to a local system.
-- Between two remote systems from the local system.
+A colon (`:`) tells `scp` that a path is on a remote computer. For example, `alex@server.example.com:/home/alex/notes.txt` is the file `/home/alex/notes.txt` on `server.example.com`. A path without a colon is on your own computer.
 
-### Examples:
+You can copy from your computer to a server, from a server to your computer, or between two servers. To copy files, you need read permission on the source and write permission on the destination. `scp` overwrites files with the same name at the destination without asking.
 
-1. To copy the files from a local system to a remote system:
+## Syntax
 
-```
-scp /home/documents/local-file root@{remote-ip-address}:/home/
+```bash
+scp [OPTIONS] SOURCE... DESTINATION
 ```
 
-2. To copy the files from a remote system to the local system:
-```
-scp root@{remote-ip-address}:/home/remote-file /home/documents/
-```
+- `SOURCE` is the file or directory to copy. You can give more than one.
+- `DESTINATION` is where the copy goes.
+- A remote path has the form `[USER@]HOST:PATH`. If you leave out `PATH`, `scp` uses the home directory of the remote user.
 
-3. To copy the files between two remote systems from the local system.
-```
-scp root@{remote1-ip-address}:/home/remote-file root@{remote2-ip-address}/home/
-```
-4. To copy file through a jump host server. 
-```
-scp /home/documents/local-file -oProxyJump=<jump-host-ip> root@{remote-ip-address}/home/
-```
-On newer version of scp on some machines you can use the above command with a `-J` flag.
-```
-scp /home/documents/local-file -J <jump-host-ip> root@{remote-ip-address}/home/
-```
+## Common options
 
-### Syntax:
-```
-scp [OPTION] [user@]SRC_HOST:]file1 [user@]DEST_HOST:]file2
-```
-- `OPTION` - scp options such as cipher, ssh configuration, ssh port, limit, recursive copy …etc.
-- `[user@]SRC_HOST:]file1` - Source file
-- `[user@]DEST_HOST:]file2` - Destination file
-
-Local files should be specified using an absolute or relative path, while remote file names should include a user and host specification.
-
-scp provides several that control every aspect of its behaviour. The most widely used options are:
-
-|**Short Flag**   |**Long Flag**   |**Description**   |
+| Option | Long form | What it does |
 |:---|:---|:---|
-|`-P`|<center>-</center>|Specifies the remote host ssh port.|
-|`-p`|<center>-</center>|Preserves files modification and access times.|
-|`-q`|<center>-</center>|Use this option if you want to suppress the progress meter and non-error messages.|
-|`-C`|<center>-</center>|This option forces scp to compresses the data as it is sent to the destination machine.|
-|`-r`|<center>-</center>|This option tells scp to copy directories recursively.|
+| `-r` | | Copies directories and everything inside them |
+| `-P PORT` | | Connects to `PORT` instead of port 22. Note the capital `P` |
+| `-p` | | Keeps the modification times and permissions of the original files |
+| `-i FILE` | | Uses the private key in `FILE` to log in |
+| `-C` | | Compresses the data, which can help on slow connections |
+| `-q` | | Hides the progress bar and other messages |
+| `-l LIMIT` | | Limits the speed, in Kbit/s |
+| `-J HOST` | | Connects through a jump host (a server in the middle) |
+| `-3` | | Copies between two remote hosts through your computer |
+| `-v` | | Shows debug messages, for troubleshooting |
 
-### Before you begin
+## Examples
 
-The `scp` command relies on `ssh` for data transfer, so it requires an `ssh key` or `password` to authenticate on the remote systems.
+### 1. Copy a file to a server
 
-The `colon (:)` is how scp distinguish between local and remote locations.
+```bash
+scp backup.tar.gz alex@server.example.com:/home/alex/
+```
 
-To be able to copy files, you must have at least read permissions on the source file and write permission on the target system.
+Example output:
 
-Be careful when copying files that share the same name and location on both systems, `scp` will overwrite files without warning.
+```text
+backup.tar.gz                                 100%   48MB  11.2MB/s   00:04
+```
 
-When transferring large files, it is recommended to run the scp command inside a `screen` or `tmux` session.
+The progress line shows the file name, how much is done, the size, the speed and the time.
+
+### 2. Copy a file from a server to your computer
+
+```bash
+scp alex@server.example.com:/var/log/nginx/access.log .
+```
+
+The dot (`.`) means the current directory on your computer.
+
+### 3. Copy a whole directory
+
+```bash
+scp -r ~/projects/website alex@server.example.com:/var/www/
+```
+
+Without `-r`, `scp` refuses to copy a directory.
+
+### 4. Use another SSH port
+
+```bash
+scp -P 2222 notes.txt alex@server.example.com:~/
+```
+
+### 5. Copy several files at once
+
+```bash
+scp report.pdf notes.txt alex@server.example.com:~/documents/
+```
+
+When you copy more than one file, the destination must be a directory.
+
+### 6. Copy between two servers
+
+```bash
+scp -3 alex@server1.example.com:/home/alex/data.csv alex@server2.example.com:/home/alex/
+```
+
+With `-3`, the data goes through your computer, so the two servers do not need to reach each other.
+
+### 7. Copy through a jump host
+
+```bash
+scp -J alex@bastion.example.com notes.txt alex@10.0.0.5:~/
+```
+
+`scp` first connects to `bastion.example.com` and from there to `10.0.0.5`.
+
+## Tips and common mistakes
+
+- Do not forget the colon. `scp notes.txt server.example.com` creates a local file called `server.example.com`. Write `server.example.com:` to copy to the server.
+- `scp` uses a capital `-P` for the port. `ssh` uses a small `-p`. In `scp`, `-p` keeps file times instead.
+- For large transfers, or when you copy the same files again and again, use `rsync`. It can resume and sends only what changed.
+- Start long transfers inside `screen` or `tmux` so they keep running if your terminal closes.
+
+## Try it yourself
+
+1. If the SSH server runs on your own computer, run `scp notes.txt localhost:/tmp/` and check the result with `ls -l /tmp/notes.txt`.
+2. Copy a directory to `/tmp` on `localhost` with `scp -r`.
+3. Copy a file back from `localhost:/tmp/notes.txt` to your current directory with a new name, such as `notes-copy.txt`.
+
+## Going further
+
+- Since OpenSSH 9.0, `scp` uses the SFTP protocol for the transfer. If an old server does not support it, add `-O` to use the old SCP protocol.
+- Settings in `~/.ssh/config` also work for `scp`. If you have a `Host web` entry, `scp notes.txt web:` is enough.
+
+## Related commands
+
+- `ssh`: opens a secure terminal on a remote computer.
+- `rsync`: copies and syncs files, sending only the changes.
+- `sftp`: transfers files over SSH with an interactive prompt.
+- `cp`: copies files on the same computer.

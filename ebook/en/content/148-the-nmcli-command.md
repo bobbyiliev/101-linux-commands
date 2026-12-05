@@ -1,172 +1,167 @@
 # The `nmcli` command
 
-The `nmcli` command is used for managing network connections by controlling the NetworkManager, a daemon that handles networking, through command line. 
-The command stands for Network Manager Command Line Interface. 
+The `nmcli` command shows and changes network settings through NetworkManager, including wired, Wi-Fi and VPN connections.
 
-### Installation:
+## What it does
 
-The `nmcli` command is already installed by default on most Linux distros. To check if it is installed on your system type: 
+NetworkManager is a service (a program that runs in the background) that manages network connections on most Linux desktops and on many servers, for example on Fedora, RHEL and Ubuntu Desktop. `nmcli` is its command-line tool. The name means NetworkManager Command Line Interface.
 
-```
-nmcli --version
-```
-If you don't have nmcli installed you can do it by using the package manager:
+NetworkManager works with two main things:
 
-Ubuntu or Debian:
+- A device is a network interface, such as `enp3s0` (wired) or `wlp2s0` (Wi-Fi).
+- A connection is a saved set of settings (a profile), such as a Wi-Fi network name and password, or a static IP address. A connection is used on a device.
 
-```
-sudo apt install network manager
-```
-This will install NetworkManageron in your system. 
-Now we have to start the network managing service.
+Changes you make with `nmcli` are saved, so they stay after a restart. This is the main difference from `ip`, whose changes are lost. With no arguments, `nmcli` prints a short overview of all devices and their addresses.
 
-```
-sudo systemctl start NetworkManager
+`nmcli` is part of NetworkManager. Install it with `sudo apt install network-manager` on Ubuntu and Debian, or `sudo dnf install NetworkManager` on Fedora and RHEL. Ubuntu Server uses Netplan with `systemd-networkd` by default, so `nmcli` may show its devices as `unmanaged` there.
+
+## Syntax
+
+```bash
+nmcli [OPTIONS] OBJECT [COMMAND] [ARGUMENTS]
 ```
 
-Red Hat-based System(such as Fedora, CentOS, REHL):
+- `OPTIONS` change the output, for example `-t` for script-friendly output.
+- `OBJECT` is what you work with. The most common ones are `general`, `device`, `connection`, `radio` and `networking`. You can shorten them, for example `nmcli d` for `nmcli device` and `nmcli c` for `nmcli connection`.
+- `COMMAND` is the action, such as `status`, `show`, `up`, `down` or `modify`.
+- `ARGUMENTS` give the details, such as a connection name.
 
-```
-sudo dnf install NetworkManager
-```
-This will install NetworkManager in your system.
-Now we have to start the network managing service.
+## Common options
 
-```
-sudo systemctl start NetworkManager
-```
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-f FIELDS` | `--fields FIELDS` | Shows only the listed fields (columns) |
+| `-g FIELDS` | `--get-values FIELDS` | Prints only the values of the listed fields, without headers |
+| `-t` | `--terse` | Prints short output for scripts, with fields separated by `:` |
+| `-p` | `--pretty` | Prints output with headers and aligned columns |
+| `-m MODE` | `--mode MODE` | Sets the output mode to `tabular` or `multiline` |
+| `-c WHEN` | `--colors WHEN` | Turns colors on (`yes`), off (`no`) or `auto` |
+| `-a` | `--ask` | Asks for missing values, such as a Wi-Fi password |
+| `-s` | `--show-secrets` | Shows passwords in the output |
+| `-w SECONDS` | `--wait SECONDS` | Waits at most `SECONDS` for an action to finish |
+| `-v` | `--version` | Shows the version |
 
-Arch Linux:
+## Examples
 
-```
-sudo pacman -S networkmanager
-```
-This will install NetworkManager in your system.
-Now we have to start the network managing service.
+### 1. Show the status of your devices
 
-```
-sudo systemctl start NetworkManager
-```
-
-### Examples:
-
-1. List all available Wifi networks
-
-```
-nmcli device wifi list
-```
-
-2. View Network Status
-
-```
+```bash
 nmcli device status
 ```
 
-3. Connect to a Wifi Network
+Example output:
 
-```
-nmcli device wifi connect "SSID_NAME" password "YOUR_PASSWORD"
-```
-
-4. Disconnect from a Wifi Network
-
-```
-nmcli connection down "CONNECTION_NAME"
+```text
+DEVICE  TYPE      STATE                   CONNECTION
+enp3s0  ethernet  connected               Wired connection 1
+wlp2s0  wifi      connected               HomeWiFi
+lo      loopback  connected (externally)  lo
 ```
 
-5. Turn Wifi On/Off
+Each line shows a device, its type, its state and the connection that uses it.
 
-```
-nmcli radio wifi on
-nmcli radio wifi off
-```
-, respectively.
+### 2. Show the saved connections
 
-6. Turn Bluetooth On/Off
-
-```
-nmcli radio bluetooth on
-nmcli radio bluetooth off
-```
-, respectively.
-
-7. To show all connections
-
-```
+```bash
 nmcli connection show
 ```
 
-8. To show detailed info about specific connections
+Example output:
 
-```
-nmcli connection show "CONNECTION_NAME"
-```
-
-### Syntax: 
-
-The general syntax for the nmcli command is as follows:
-
-```
-nmcli [OPTIONS...] { help | general | networking | radio | connection | device | agent | monitor } [COMMAND] [ARGUMENTS...]
+```text
+NAME                UUID                                  TYPE      DEVICE
+HomeWiFi            4b2c8d1e-6f3a-4a57-9c2e-1d7b8e0f5a21  wifi      wlp2s0
+Wired connection 1  a1f0c3d2-8b47-3e6c-b5a9-2f4e7d1c9b80  ethernet  enp3s0
+OfficeWiFi          7e9d1a3b-5c2f-4d86-a0b1-3c4d5e6f7a8b  wifi      --
 ```
 
-### Additional Flags and their Functionalities:
+A connection with `--` in the `DEVICE` column is saved but not in use. Add `--active` to see only the active connections.
 
-#### Options
+### 3. List the Wi-Fi networks around you
 
-| **Short Flag** | **Long Flag**          | **Description**                                                                                                |
-| :------------- | :--------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `-a`           | `--ask`                | nmcli will stop and ask for any missing required argument(do not use for non interactive options)              |
-| `-c`           | `--color`{yes/no}      | It controls color output. yes enables colors, while no disables colors                                         |
-| `-h`           | `--help`               | Prints help information                                                                                        |
-| `-p`           | `--pretty`             | This causes nmcli to produce more user friendly output, eg with headers, and values are aligned                |
-| `-v`           | `--version`            | Shows the nmcli version                                                                                        |
-| `-f`           | `--fields`{field1,...} | This option is used to specify what fields should be printed. Valid fields names differ for specific commands. |
-| `-g`           | `--get-value`{field1,.}| This option is used to print values from specific field.  It is a shortcut for --mode tabular --terse --fields |
+```bash
+nmcli device wifi list
+```
 
-#### General Commands
+Example output:
 
-| **Command**                    |**Description**                                                       |
-| :----------------------------- | :------------------------------------------------------------------- |
-| `nmcli general status`         | Show overall NetworkManager status                                   |
-| `nmcli general hostname`       | Display current hostname                                             |
+```text
+IN-USE  BSSID              SSID        MODE   CHAN  RATE        SIGNAL  BARS  SECURITY
+*       A4:2B:B0:12:34:56  HomeWiFi    Infra  36    540 Mbit/s  82      ▂▄▆█  WPA2
+        C8:3A:35:AB:CD:EF  OfficeWiFi  Infra  6     130 Mbit/s  54      ▂▄__  WPA2 WPA3
+```
 
-#### Networking Commands
+The `*` marks the network you are connected to. `SIGNAL` is the signal strength from 0 to 100.
 
-| **Command**                    | **Description**                                                      |
-| :----------------------------- | :------------------------------------------------------------------- |
-| `nmcli networking on`          | Enable all networking                                                |
-| `nmcli networking off`         | Disable all networking                                               |
-| `nmcli networking connectivity`| Check network connectivity status                                    |
+### 4. Connect to a Wi-Fi network
 
-#### Radio Commands
+```bash
+nmcli --ask device wifi connect "HomeWiFi"
+```
 
-| **Command**                    | **Description**                                                      |
-| :----------------------------- | :------------------------------------------------------------------- |
-| `nmcli radio wifi on`          | Enable Wi-Fi radio                                                   |
-| `nmcli radio wifi off`         | Disable Wi-Fi radio                                                  |
-| `nmcli radio all`              | Show status of all radio switches                                    |
-| `nmcli radio wifi`             | Show Wi-Fi radio status                                              |
+`nmcli` asks for the password and saves a new connection called `HomeWiFi`. You can also give the password on the command line with `password "PASSWORD"`, but then it is saved in your shell history.
 
-#### Connection Management Commands
+### 5. Turn a connection off and on
 
-| **Command**                                      | **Description**                                    |
-| :----------------------------------------------- | :------------------------------------------------- |
-| `nmcli connection show`                          | List all saved connection profiles                 |
-| `nmcli connection show --active`                 | List only active connections                       |
-| `nmcli connection show "NAME"`                   | Show detailed info about specific connection       |
-| `nmcli connection up "NAME"`                     | Activate a connection                              |
-| `nmcli connection down "NAME"`                   | Deactivate a connection                            |
-| `nmcli connection modify "NAME" [OPTIONS]`       | Modify connection settings                         |
-| `nmcli connection delete "NAME"`                 | Delete a connection profile                        |
-| `nmcli connection reload`                        | Reload all connection files from disk              |
+```bash
+nmcli connection down "HomeWiFi"
+nmcli connection up "HomeWiFi"
+```
 
-#### Device Management Commands
+### 6. Set a static IP address
 
-| **Command**                                      | **Description**                                    |
-| :----------------------------------------------- | :------------------------------------------------- |
-| `nmcli device status`                            | Show status of all devices                         |
-| `nmcli device show "DEVICE"`                     | Show detailed info for specific device             |
-| `nmcli device disconnect "DEVICE"`               | Disconnect from a device                           |
-| `nmcli device wifi list`                         | List all available Wi-Fi networks                  |
-| `nmcli device wifi connect "SSID" password "PWD"`| Connect to password-protected Wi-Fi                |
+```bash
+sudo nmcli connection modify "Wired connection 1" ipv4.method manual ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns "1.1.1.1 8.8.8.8"
+sudo nmcli connection up "Wired connection 1"
+```
+
+The first command changes the saved settings. The second command applies them. To go back to an address from the router (DHCP), set `ipv4.method auto` and clear the other values with `ipv4.addresses "" ipv4.gateway ""`.
+
+### 7. Turn Wi-Fi off and on
+
+```bash
+nmcli radio wifi off
+nmcli radio wifi on
+```
+
+Run `nmcli radio` to see the current state of the Wi-Fi and mobile radios.
+
+### 8. Show one value for a script
+
+```bash
+nmcli -g IP4.ADDRESS device show enp3s0
+```
+
+Example output:
+
+```text
+192.168.1.50/24
+```
+
+## Tips and common mistakes
+
+- Put connection names with spaces in quotes, for example `"Wired connection 1"`.
+- Be careful when you change the connection you use to reach a remote server over SSH. A wrong address or gateway cuts your connection, and you cannot fix it from there.
+- A change made with `nmcli connection modify` does not take effect until you run `nmcli connection up` for that connection again.
+- If a device shows `unmanaged`, NetworkManager does not control it. Another tool, such as Netplan or `systemd-networkd`, manages it.
+- Reading settings works as a normal user. Changing system-wide settings can need `sudo`, depending on your system's rules.
+
+## Try it yourself
+
+1. Run `nmcli` with no arguments and find your IP address and DNS servers.
+2. Run `nmcli device status` and `nmcli connection show` and match each device to its connection.
+3. Run `nmcli general status` to see whether NetworkManager reports full internet connectivity.
+
+## Going further
+
+- `nmcli connection show "NAME"` prints every setting of one connection, such as `ipv4.dns` and `connection.autoconnect`.
+- `nmcli connection add type ethernet ifname enp3s0 con-name office` creates a new connection.
+- `nmcli device wifi hotspot ssid MyHotspot password "PASSWORD"` turns your Wi-Fi card into a hotspot.
+- `nmcli monitor` shows changes to devices and connections as they happen.
+
+## Related commands
+
+- `nmtui`: a menu-based tool for NetworkManager in the terminal.
+- `ip`: shows and changes interfaces, addresses and routes (changes are not saved).
+- `ping`: checks whether a host answers.
+- `hostnamectl`: shows and changes the host name.
