@@ -1,645 +1,155 @@
 # The `dmesg` command
 
-The `dmesg` command displays messages from the kernel ring buffer. It shows boot messages, hardware detection, driver loading, and system events. This is essential for troubleshooting hardware issues, driver problems, and understanding system startup processes.
+The `dmesg` command shows the messages of the Linux kernel, such as hardware detection, driver events and errors.
+
+## What it does
+
+The kernel is the core of the operating system. It writes messages to a memory area called the kernel ring buffer. These messages tell you which hardware the kernel found at boot, which drivers it loaded, and what happens later, for example when you plug in a USB stick or when a disk reports an error.
+
+Run `dmesg` to print the whole buffer, oldest message first. By default, each line starts with the number of seconds since the system started, in square brackets. The buffer has a fixed size, so the oldest messages are removed when new ones arrive.
+
+On Ubuntu and many other distributions, normal users are not allowed to read the kernel messages. Run `sudo dmesg` instead. Without `sudo`, you see this error:
+
+```text
+dmesg: read kernel buffer failed: Operation not permitted
+```
 
 ## Syntax
 
+```bash
+dmesg [OPTIONS]
 ```
-dmesg [options]
-```
 
-## Key Features
+- `OPTIONS` change the time format, filter the messages, or follow new ones.
 
-- **Kernel Messages**: Shows kernel ring buffer contents
-- **Boot Information**: Hardware detection and driver loading
-- **Real-time Monitoring**: Can follow new messages
-- **Filtering Options**: Filter by facility, level, or time
-- **Multiple Formats**: Human-readable and raw formats
+## Common options
 
-## Basic Usage
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-T` | `--ctime` | Shows a readable date and time instead of seconds since boot |
+| `-H` | `--human` | Readable output with colors and a pager |
+| `-w` | `--follow` | Keeps running and prints new messages as they arrive |
+| `-W` | `--follow-new` | Like `-w`, but prints only messages that arrive after you start it |
+| `-l` | `--level=LIST` | Shows only messages of these levels, for example `err,warn` |
+| `-f` | `--facility=LIST` | Shows only messages from these sources, for example `kern` |
+| `-x` | `--decode` | Adds the facility and level to the start of each line |
+| `-k` | `--kernel` | Shows only messages from the kernel itself |
+| `-t` | `--notime` | Hides the time stamps |
+| `-L` | `--color[=WHEN]` | Turns colors on or off (`auto`, `always` or `never`) |
+| `-c` | `--read-clear` | Prints all messages and then clears the buffer |
+| `-C` | `--clear` | Clears the buffer without printing it |
 
-### Show All Messages
+## Examples
+
+### 1. Show all kernel messages
 
 ```bash
-# Display all kernel messages
-dmesg
-
-# Display with human-readable timestamps
-dmesg -T
-
-# Display last 20 lines
-dmesg | tail -20
-
-# Display first 20 lines (boot messages)
-dmesg | head -20
+sudo dmesg
 ```
 
-### Follow New Messages
+Example output:
+
+```text
+[    0.000000] Linux version 6.8.0-49-generic (buildd@lcy02-amd64-103) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #49-Ubuntu SMP PREEMPT_DYNAMIC Mon Nov  4 02:06:24 UTC 2024 (Ubuntu 6.8.0-49.49-generic 6.8.12)
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.8.0-49-generic root=/dev/vda1 ro console=ttyS0
+[    0.512304] Memory: 3962104K/4193784K available
+[    1.204117] virtio_net virtio1 ens3: renamed from eth0
+[    2.871022] EXT4-fs (vda1): mounted filesystem with ordered data mode.
+```
+
+The output is often thousands of lines long. Pipe it into `less` to scroll, or into `tail` to see only the newest messages: `sudo dmesg | tail -20`.
+
+### 2. Show readable time stamps
 
 ```bash
-# Follow new kernel messages (like tail -f)
-dmesg -w
-
-# Follow with timestamps
-dmesg -T -w
-
-# Follow last 10 lines and continue
-dmesg | tail -10 && dmesg -w
+sudo dmesg -T | tail -3
 ```
 
-## Message Levels and Facilities
+Example output:
 
-### Message Levels
+```text
+[Sat Dec  5 10:32:28 2026] eth0: renamed from veth2b8b859
+[Sat Dec  5 10:32:28 2026] docker0: port 3(veth9f11500) entered blocking state
+[Sat Dec  5 10:32:28 2026] docker0: port 3(veth9f11500) entered forwarding state
+```
+
+The time from `-T` can be wrong by a few minutes or more if the machine was suspended since the last boot.
+
+### 3. Show only errors and warnings
 
 ```bash
-# Emergency messages (level 0)
-dmesg -l emerg
-
-# Alert messages (level 1)
-dmesg -l alert
-
-# Critical messages (level 2)
-dmesg -l crit
-
-# Error messages (level 3)
-dmesg -l err
-
-# Warning messages (level 4)
-dmesg -l warn
-
-# Notice messages (level 5)
-dmesg -l notice
-
-# Info messages (level 6)
-dmesg -l info
-
-# Debug messages (level 7)
-dmesg -l debug
+sudo dmesg -l err,warn
 ```
 
-### Multiple Levels
+The levels are `emerg`, `alert`, `crit`, `err`, `warn`, `notice`, `info` and `debug`, from most to least serious. Start with `err` and `warn` when you look for hardware or driver problems.
+
+### 4. Watch what happens when you plug in a device
 
 ```bash
-# Show errors and warnings
-dmesg -l err,warn
-
-# Show critical and above (crit, alert, emerg)
-dmesg -l crit+
-
-# Show warnings and below (warn, notice, info, debug)
-dmesg -l warn-
+sudo dmesg -W
 ```
 
-### Facilities
+Leave the command running, then plug in a USB stick. Example output:
+
+```text
+[ 5123.441207] usb 1-2: new high-speed USB device number 5 using xhci_hcd
+[ 5123.590112] usb 1-2: New USB device found, idVendor=0781, idProduct=5581, bcdDevice= 1.00
+[ 5123.590125] usb 1-2: Product: Ultra
+[ 5123.590128] usb 1-2: Manufacturer: SanDisk
+[ 5124.612340] sd 2:0:0:0: [sdb] 60088320 512-byte logical blocks: (30.8 GB/28.7 GiB)
+[ 5124.640115]  sdb: sdb1
+[ 5124.641002] sd 2:0:0:0: [sdb] Attached SCSI removable disk
+```
+
+Now you know the device name (`/dev/sdb`) and the partition (`/dev/sdb1`). Press `Ctrl+C` to stop.
+
+### 5. Search for a device or driver
 
 ```bash
-# Kernel messages
-dmesg -f kern
-
-# User-space messages
-dmesg -f user
-
-# Mail system messages
-dmesg -f mail
-
-# System daemons
-dmesg -f daemon
-
-# Authorization messages
-dmesg -f auth
-
-# Syslog messages
-dmesg -f syslog
+sudo dmesg | grep -i usb
+sudo dmesg | grep -i -E 'sda|nvme'
 ```
 
-## Common Options
+`grep -i` ignores upper and lower case. This is a quick way to check if the kernel found a disk, a network card or a USB device.
 
-### Display Options
+### 6. Show the level and source of each message
 
 ```bash
-# -T: Human-readable timestamps
-dmesg -T
-
-# -t: Don't show timestamps
-dmesg -t
-
-# -x: Decode facility and level to human-readable
-dmesg -x
-
-# -H: Enable human-readable output
-dmesg -H
-
-# -k: Show kernel messages only
-dmesg -k
+sudo dmesg -x | tail -3
 ```
 
-### Buffer Options
+Example output:
 
-```bash
-# -c: Clear ring buffer after reading
-sudo dmesg -c
-
-# -C: Clear ring buffer
-sudo dmesg -C
-
-# -s: Buffer size
-dmesg -s 65536
-
-# -n: Set console log level
-sudo dmesg -n 1
+```text
+kern  :info  : [943347.665278] br-99aa43e50dbb: port 2(veth255a363) entered disabled state
+kern  :info  : [943347.692239] br-04219cae59c0: port 1(veth2910949) entered disabled state
+kern  :info  : [943347.692301] veth9717467: renamed from eth0
 ```
 
-## Practical Examples
+## Tips and common mistakes
 
-### 1. Hardware Detection
+- Use `sudo` if you see `Operation not permitted`.
+- The buffer only holds recent messages. On a system that has been running for weeks, the boot messages may already be gone. Use `journalctl -k -b` to read kernel messages that the journal saved.
+- `sudo dmesg -C` deletes the messages from the buffer. Only use it when you want a clean start before a test.
+- Messages about the out-of-memory killer (`Out of memory: Killed process`) explain why a program suddenly stopped. Search for them with `sudo dmesg | grep -i 'out of memory'`.
+- `dmesg` does not work inside most Docker containers without extra rights, because the buffer belongs to the host kernel.
 
-```bash
-# Check USB device detection
-dmesg | grep -i usb
+## Try it yourself
 
-# Check network interface detection
-dmesg | grep -i eth
+1. Run `sudo dmesg | head -20` and find the kernel version on the first line.
+2. Run `sudo dmesg -T -l err,warn` and read the most recent warnings.
+3. Run `sudo dmesg -W`, then plug in a USB device and watch the new lines.
 
-# Check disk detection
-dmesg | grep -i -E "(sda|sdb|sdc|nvme)"
+## Going further
 
-# Check memory detection
-dmesg | grep -i memory
+- Newer versions of `dmesg` (util-linux 2.39 and later, as in Ubuntu 24.04) accept `--since` and `--until`, for example `sudo dmesg --since "1 hour ago"`.
+- `dmesg -J` prints the messages as JSON.
+- The setting `kernel.dmesg_restrict` controls if normal users can read the buffer. Check it with `sysctl kernel.dmesg_restrict` (`1` means only root).
 
-# Check CPU detection
-dmesg | grep -i cpu
-```
+## Related commands
 
-### 2. Driver Loading
-
-```bash
-# Check loaded drivers
-dmesg | grep -i driver
-
-# Check specific driver (e.g., nvidia)
-dmesg | grep -i nvidia
-
-# Check wireless driver
-dmesg | grep -i wifi
-
-# Check bluetooth driver
-dmesg | grep -i bluetooth
-
-# Check sound driver
-dmesg | grep -i audio
-```
-
-### 3. Error Debugging
-
-```bash
-# Show only error messages
-dmesg -l err
-
-# Show errors and warnings
-dmesg -l err,warn
-
-# Search for specific errors
-dmesg | grep -i error
-
-# Search for failed operations
-dmesg | grep -i fail
-
-# Search for timeout issues
-dmesg | grep -i timeout
-```
-
-### 4. Boot Process Analysis
-
-```bash
-# Show boot messages with timestamps
-dmesg -T | head -50
-
-# Find boot completion time
-dmesg | grep -i "boot"
-
-# Check service startup
-dmesg | grep -i systemd
-
-# Check filesystem mounting
-dmesg | grep -i mount
-
-# Check network initialization
-dmesg | grep -i network
-```
-
-## Time-Based Filtering
-
-### Recent Messages
-
-```bash
-# Messages from last 10 minutes
-dmesg --since="10 minutes ago"
-
-# Messages from last hour
-dmesg --since="1 hour ago"
-
-# Messages from today
-dmesg --since="today"
-
-# Messages from specific time
-dmesg --since="2023-01-01 00:00:00"
-```
-
-### Time Ranges
-
-```bash
-# Messages between specific times
-dmesg --since="2023-01-01" --until="2023-01-02"
-
-# Messages from last boot
-dmesg --since="last boot"
-
-# Messages from specific duration
-dmesg --since="30 minutes ago" --until="10 minutes ago"
-```
-
-## Advanced Filtering
-
-### 1. Combining Filters
-
-```bash
-# Errors from last hour
-dmesg -l err --since="1 hour ago"
-
-# Kernel warnings with timestamps
-dmesg -T -l warn -f kern
-
-# USB-related errors
-dmesg -l err | grep -i usb
-
-# Network errors from today
-dmesg --since="today" | grep -i -E "(network|eth|wifi)"
-```
-
-### 2. Output Formatting
-
-```bash
-# JSON format
-dmesg --json
-
-# Raw format (no timestamp processing)
-dmesg -r
-
-# Colored output (if supported)
-dmesg --color=always
-
-# No pager
-dmesg --nopager
-```
-
-### 3. Custom Formatting
-
-```bash
-# Extract specific information
-extract_usb_devices() {
-    dmesg | grep -E "usb.*: New USB device" | \
-    sed -n 's/.*New USB device found, idVendor=\([^,]*\), idProduct=\([^ ]*\).*/Vendor: \1, Product: \2/p'
-}
-
-extract_usb_devices
-```
-
-## Monitoring and Alerting
-
-### 1. Real-time Monitoring
-
-```bash
-# Monitor for specific events
-monitor_errors() {
-    dmesg -w -l err | while read line; do
-        echo "$(date): $line"
-        # Send alert
-        echo "$line" | mail -s "Kernel Error Alert" admin@domain.com
-    done
-}
-
-# Monitor USB connections
-monitor_usb() {
-    dmesg -w | grep --line-buffered -i usb | while read line; do
-        echo "USB Event: $line"
-    done
-}
-```
-
-### 2. Log Analysis Scripts
-
-```bash
-#!/bin/bash
-# Analyze kernel messages for issues
-
-analyze_dmesg() {
-    echo "=== Kernel Message Analysis ==="
-    echo "Generated: $(date)"
-    echo
-
-    echo "Error Messages:"
-    dmesg -l err | tail -10
-    echo
-
-    echo "Warning Messages:"
-    dmesg -l warn | tail -10
-    echo
-
-    echo "Recent Hardware Events:"
-    dmesg --since="1 hour ago" | grep -i -E "(usb|disk|network|memory)" | tail -10
-    echo
-
-    echo "Driver Loading Issues:"
-    dmesg | grep -i -E "(failed|error|timeout)" | grep -i driver | tail -5
-}
-
-analyze_dmesg > kernel_analysis.txt
-```
-
-### 3. System Health Check
-
-```bash
-#!/bin/bash
-# Check system health using dmesg
-
-check_system_health() {
-    local issues=0
-
-    echo "=== System Health Check ==="
-
-    # Check for critical errors
-    critical_errors=$(dmesg -l crit,alert,emerg --since="24 hours ago" | wc -l)
-    if [ $critical_errors -gt 0 ]; then
-        echo "⚠️  $critical_errors critical errors found in last 24 hours"
-        ((issues++))
-    else
-        echo "✅ No critical errors in last 24 hours"
-    fi
-
-    # Check for hardware errors
-    hw_errors=$(dmesg --since="24 hours ago" | grep -i -c -E "(hardware error|machine check|MCE)")
-    if [ $hw_errors -gt 0 ]; then
-        echo "⚠️  $hw_errors hardware errors detected"
-        ((issues++))
-    else
-        echo "✅ No hardware errors detected"
-    fi
-
-    # Check for out of memory
-    oom_events=$(dmesg --since="24 hours ago" | grep -i -c "out of memory")
-    if [ $oom_events -gt 0 ]; then
-        echo "⚠️  $oom_events out of memory events"
-        ((issues++))
-    else
-        echo "✅ No out of memory events"
-    fi
-
-    # Check for filesystem errors
-    fs_errors=$(dmesg --since="24 hours ago" | grep -i -c -E "(filesystem error|ext[234] error|xfs error)")
-    if [ $fs_errors -gt 0 ]; then
-        echo "⚠️  $fs_errors filesystem errors"
-        ((issues++))
-    else
-        echo "✅ No filesystem errors"
-    fi
-
-    echo
-    if [ $issues -eq 0 ]; then
-        echo "🎉 System appears healthy!"
-    else
-        echo "⚠️  Found $issues types of issues - check details above"
-    fi
-}
-
-check_system_health
-```
-
-## Common Use Cases
-
-### 1. USB Device Troubleshooting
-
-```bash
-# Monitor USB device connections
-monitor_usb_debug() {
-    echo "Monitoring USB events (Ctrl+C to stop)..."
-    dmesg -w | grep --line-buffered -i usb | while read line; do
-        timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-        echo "[$timestamp] $line"
-    done
-}
-
-# Check USB device history
-usb_device_history() {
-    echo "USB Device Connection History:"
-    dmesg | grep -i "usb.*: New USB device" | tail -10
-    echo
-    echo "USB Device Disconnections:"
-    dmesg | grep -i "usb.*disconnect" | tail -10
-}
-```
-
-### 2. Network Interface Issues
-
-```bash
-# Check network interface events
-check_network_issues() {
-    echo "Network Interface Events:"
-    dmesg | grep -i -E "(eth[0-9]|wlan[0-9]|enp|wlp)" | tail -10
-    echo
-
-    echo "Network Driver Issues:"
-    dmesg | grep -i -E "network.*error|ethernet.*error" | tail -5
-    echo
-
-    echo "Link Status Changes:"
-    dmesg | grep -i "link" | tail -10
-}
-```
-
-### 3. Storage Device Monitoring
-
-```bash
-# Check disk health and errors
-check_storage_health() {
-    echo "Storage Device Detection:"
-    dmesg | grep -i -E "(sda|sdb|nvme)" | grep -i "sectors" | tail -5
-    echo
-
-    echo "Storage Errors:"
-    dmesg | grep -i -E "(I/O error|Medium Error|critical medium error)" | tail -5
-    echo
-
-    echo "Filesystem Events:"
-    dmesg | grep -i -E "(mounted|unmounted|remounted)" | tail -10
-}
-```
-
-## Integration with Other Tools
-
-### 1. Combining with journalctl
-
-```bash
-# Compare kernel messages
-echo "=== dmesg output ==="
-dmesg --since="1 hour ago" | head -5
-
-echo "=== journalctl kernel messages ==="
-journalctl -k --since="1 hour ago" | head -5
-```
-
-### 2. Log File Integration
-
-```bash
-# Save dmesg to file with rotation
-save_dmesg_log() {
-    local logfile="/var/log/dmesg.log"
-    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
-
-    echo "[$timestamp] === dmesg snapshot ===" >> "$logfile"
-    dmesg -T >> "$logfile"
-
-    # Rotate if file gets too large
-    if [ $(stat -f%z "$logfile" 2>/dev/null || stat -c%s "$logfile") -gt 10485760 ]; then
-        mv "$logfile" "$logfile.old"
-        echo "Log rotated at $timestamp" > "$logfile"
-    fi
-}
-```
-
-### 3. Monitoring System Integration
-
-```bash
-# Create metrics for monitoring systems
-create_dmesg_metrics() {
-    local errors=$(dmesg -l err --since="1 hour ago" | wc -l)
-    local warnings=$(dmesg -l warn --since="1 hour ago" | wc -l)
-    local timestamp=$(date +%s)
-
-    # Output in Prometheus format
-    echo "kernel_errors_total $errors $timestamp"
-    echo "kernel_warnings_total $warnings $timestamp"
-}
-```
-
-## Troubleshooting
-
-### 1. Buffer Size Issues
-
-```bash
-# Check current buffer size
-dmesg | wc -l
-
-# Increase buffer size (temporary)
-sudo dmesg -s 1048576
-
-# Make permanent (add to kernel parameters)
-# Add to GRUB: log_buf_len=1048576
-```
-
-### 2. Permission Issues
-
-```bash
-# Check if non-root can read dmesg
-dmesg >/dev/null 2>&1 && echo "Can read dmesg" || echo "Cannot read dmesg"
-
-# Check kernel parameter
-cat /proc/sys/kernel/dmesg_restrict
-
-# Allow non-root users (temporary)
-sudo sysctl kernel.dmesg_restrict=0
-
-# Make permanent
-echo "kernel.dmesg_restrict = 0" | sudo tee -a /etc/sysctl.conf
-```
-
-### 3. Message Filtering Issues
-
-```bash
-# Check available facilities and levels
-dmesg --help | grep -A 20 "supported facilities"
-
-# Test filtering
-dmesg -l err | head -5
-dmesg -f kern | head -5
-
-# Check if systemd is interfering
-systemctl status systemd-journald
-```
-
-## Performance Considerations
-
-### 1. Large Buffer Handling
-
-```bash
-# Process large buffers efficiently
-process_large_dmesg() {
-    # Use streaming instead of loading all into memory
-    dmesg | while IFS= read -r line; do
-        # Process line by line
-        echo "$line" | grep -q "error" && echo "Error: $line"
-    done
-}
-```
-
-### 2. Efficient Searching
-
-```bash
-# Use specific filters instead of post-processing
-dmesg -l err               # Better than dmesg | grep -i error
-dmesg --since="1 hour ago" # Better than dmesg | filtering by time
-```
-
-## Best Practices
-
-### 1. Regular Monitoring
-
-```bash
-# Create cron job for regular checks
-# 0 */4 * * * /usr/local/bin/check_dmesg_errors.sh
-
-# Create check script
-#!/bin/bash
-errors=$(dmesg -l err --since="4 hours ago" | wc -l)
-if [ $errors -gt 0 ]; then
-    dmesg -l err --since="4 hours ago" | mail -s "Kernel Errors Detected" admin@domain.com
-fi
-```
-
-### 2. Log Retention
-
-```bash
-# Save important messages
-save_important_messages() {
-    local date_str=$(date '+%Y%m%d')
-    dmesg -l err,crit,alert,emerg > "/var/log/kernel_errors_$date_str.log"
-}
-```
-
-### 3. Documentation
-
-```bash
-# Document system events
-document_system_event() {
-    local event="$1"
-    local logfile="/var/log/system_events.log"
-
-    echo "$(date): $event" >> "$logfile"
-    echo "=== dmesg at time of event ===" >> "$logfile"
-    dmesg -T | tail -20 >> "$logfile"
-    echo "=================================" >> "$logfile"
-}
-```
-
-## Important Notes
-
-- **Root Access**: Some distributions restrict dmesg to root users
-- **Buffer Size**: Ring buffer has limited size; old messages are overwritten
-- **Timestamps**: Use `-T` for human-readable timestamps
-- **Levels**: Understand message levels for effective filtering
-- **Real-time**: Use `-w` for monitoring new messages
-- **Performance**: Large buffers can impact performance
-- **Security**: Be cautious about exposing kernel messages
-
-The `dmesg` command is essential for system troubleshooting, hardware debugging, and understanding kernel behavior.
-
-For more details, check the manual: `man dmesg`
+- `journalctl`: shows all system logs; `journalctl -k` shows kernel messages.
+- `lsusb`: lists USB devices.
+- `lsblk`: lists disks and partitions.
+- `lspci`: lists PCI devices, such as network and graphics cards.
+- `grep`: filters the output of `dmesg`.

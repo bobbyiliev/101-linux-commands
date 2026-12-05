@@ -1,57 +1,120 @@
-# The `reboot` Command
+# The `reboot` command
 
-The `reboot` command is used to restart a Linux system. However, it requires elevated permission using the [sudo](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/051-the-sudo-command.md) command. Necessity to use this command usually arises after significant system or network updates have been made to the system.
+The `reboot` command restarts the computer right away.
+
+## What it does
+
+`reboot` stops all programs in a safe order, writes pending data to the disks, and starts the machine again. You often need a reboot after you install a new kernel or other important system updates.
+
+`reboot` acts at once and does not ask for confirmation. Everyone who is logged in loses their session, and you lose your SSH connection if you work on a remote server. To restart at a later time, or to warn users first, use `shutdown -r` instead.
+
+Only the root user can restart the system, so run it with [sudo](https://github.com/bobbyiliev/101-linux-commands/blob/main/ebook/en/content/051-the-sudo-command.md). On systemd systems, `reboot` is a short way to call `systemctl reboot`.
 
 ## Syntax
-```
-reboot [OPTIONS...]
+
+```bash
+reboot [OPTIONS]
 ```
 
-### Options
-- **–help** : This option prints a short help text and exit.
-- **-halt** : This command will stop the machine.
-- **-w**, **–wtmp-only** : This option only writes wtmp shutdown entry, it does not actually halt, power-off, reboot.
+- `OPTIONS` change what happens. With no options, the machine restarts.
 
-### Examples
-1. Basic Usage. Mainly used to restart without any further details
-```
-$ sudo reboot
-```
-However, alternatively the shutdown command with the `-r` option
-```
-$ sudo shutdown -r now
-```
+## Common options
 
-**Note** that the usage of the reboot, halt and power off is almost similar in syntax and effect. Run each of these commands with –-help to see the details.
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-p` | `--poweroff` | Powers off the machine instead of restarting it |
+| | `--halt` | Stops the system but does not power off the hardware |
+| `-f` | `--force` | Restarts at once without stopping services in order. Use only in an emergency |
+| `-w` | `--wtmp-only` | Only writes a reboot record to the login history, and does not restart |
+| `-d` | `--no-wtmp` | Restarts without writing a record to the login history |
+| | `--no-wall` | Does not send a message to logged-in users |
 
-2. The `reboot` command has limited usage, and the `shutdown` command is being used instead of reboot command to fulfill much more advanced reboot and shutdown requirements. One of those situations is a scheduled restart. Syntax is as follows
-```
-$ sudo shutdown –r [TIME] [MESSAGE]
-```
-Here the TIME has various formats. The simplest one is `now`, already been listed in the previous section, and tells the system to restart immediately. Other valid formats we have are +m, where m is the number of minutes we need to wait until restart and HH:MM which specifies the TIME in a 24hr clock.
+## Examples
 
-**Example to reboot the system in 2 minutes**
-```
-$ sudo shutdown –r +2
+### 1. Restart the system
+
+```bash
+sudo reboot
 ```
 
-**Example of a scheduled restart at 03:00 A.M**
-```
-$ sudo shutdown –r 03:00
-```
-3. Cancelling a Reboot. Usually happens in case one wants to cancel a scheduled restart
+Your terminal closes. If you are connected with SSH, wait a minute or two and then connect again.
 
-**Syntax**
-```
-$ sudo shutdown –c [MESSAGE]
-```
-**Usage**
-```
-$sudo shutdown -c "Scheduled reboot cancelled because the chicken crossed the road"
+### 2. Restart with the shutdown command
+
+```bash
+sudo shutdown -r now
 ```
 
-4. Shows a history of system reboots
-**Syntax**
+This has the same effect as `sudo reboot`.
+
+### 3. Schedule a restart for later
+
+```bash
+sudo shutdown -r +15 "Restarting in 15 minutes to install updates"
 ```
-$ last reboot
+
+Example output:
+
+```text
+Reboot scheduled for Sat 2026-12-05 11:05:00 UTC, use 'shutdown -c' to cancel.
 ```
+
+`reboot` itself cannot wait, so use `shutdown -r` with a time. Cancel it with `sudo shutdown -c`.
+
+### 4. Check if Ubuntu needs a restart after updates
+
+```bash
+cat /var/run/reboot-required
+```
+
+Example output:
+
+```text
+*** System restart required ***
+```
+
+On Ubuntu and Debian, this file exists when an installed update needs a restart. If the file does not exist, `cat` prints an error and no restart is needed. On Fedora, run `dnf needs-restarting` instead.
+
+### 5. See when the system was restarted
+
+```bash
+last reboot
+```
+
+Example output:
+
+```text
+reboot   system boot  6.8.0-49-generic Sat Dec  5 09:13   still running
+reboot   system boot  6.8.0-49-generic Mon Nov 30 08:01 - 18:44 (3+10:43)
+reboot   system boot  6.8.0-48-generic Fri Nov 20 07:58 - 08:00 (10+00:02)
+
+wtmp begins Sun Nov  1 07:57:46 2026
+```
+
+Each line shows one boot, the kernel version, and how long the system ran.
+
+## Tips and common mistakes
+
+- Save your work and tell other users before you reboot a shared machine.
+- On a remote server, make sure the services you need (such as SSH) are enabled to start at boot. Check with `systemctl is-enabled ssh` (or `sshd` on Fedora).
+- `reboot -f` skips the normal clean stop of services. Use it only when a normal reboot hangs.
+- `uptime` shows how long the system has been running since the last reboot.
+
+## Try it yourself
+
+1. Run `uptime` to see how long your system has been running.
+2. Run `last reboot` to see your recent restarts.
+3. On Ubuntu, check if `/var/run/reboot-required` exists with `ls /var/run/reboot-required`.
+
+## Going further
+
+- `systemctl reboot` does the same as `reboot`.
+- `journalctl --list-boots` lists past boots from the system journal, and `journalctl -b -1` shows the logs from the boot before the current one. This helps you find out why a machine restarted.
+
+## Related commands
+
+- `shutdown`: powers off or restarts the system, now or at a set time.
+- `poweroff` and `halt`: power off or stop the system right away.
+- `systemctl`: manages services and can reboot the system.
+- `last`: shows the login and reboot history.
+- `uptime`: shows how long the system has been running.
