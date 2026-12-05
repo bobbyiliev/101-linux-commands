@@ -1,195 +1,196 @@
-# The `find` Command
+# The `find` command
 
-The `find` command is one of the most powerful Linux utilities that lets you search for files and directories based on various conditions like name, size, modification time, permissions, and more.
+The `find` command searches a directory tree for files and directories that match conditions such as name, type, size or age.
 
-## Basic Syntax
+## What it does
 
-```
-find [path] [options] [expression]
-```
+`find` starts in the directory you give it and goes through every subdirectory below it. For each file it finds, it checks your conditions (called tests), such as "the name ends in `.log`" or "the file is larger than 100 MB". It prints the path of every file that matches all the tests.
 
-**In simple words:**  
-> “Search starting from `[path]`, apply `[options or filters]`, and then perform an `[action]` on the result.”
+If you run `find` with no arguments, it lists every file and directory below the current directory. Unlike `locate`, `find` looks at the disk each time you run it, so the results are always up to date. On large directories this can take some time.
 
-Example:
+`find` can also act on the files it finds. It can delete them or run another command on each one.
 
-```
-find /home/user -name "*.log"
-```
-This searches for all `.log` files under `/home/user`.
+## Syntax
 
-## Common Use Cases
-
-### 1. Search a File by Exact Name
-
-```
-find ./directory1 -name sample.txt
+```bash
+find [PATH...] [TESTS] [ACTIONS]
 ```
 
-Finds `sample.txt` inside `directory1` and all its subdirectories.
+- `PATH` is the directory where the search starts. If you leave it out, `find` uses the current directory (`.`).
+- `TESTS` are conditions, such as `-name "*.txt"` or `-type d`. When you give several tests, a file must match all of them.
+- `ACTIONS` say what to do with each match. The default action is `-print`, which prints the path.
 
-Case-insensitive search:
+## Common options
 
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-name PATTERN` | | Matches file names against `PATTERN`. Wildcards such as `*` are allowed |
+| `-iname PATTERN` | | Like `-name`, but ignores upper and lower case |
+| `-type TYPE` | | Matches a type of entry: `f` for a regular file, `d` for a directory, `l` for a symbolic link |
+| `-size N` | | Matches files of size `N`. Use `k`, `M` or `G` for units, `+` for "more than" and `-` for "less than" |
+| `-mtime N` | | Matches files changed `N` days ago. `-7` means "less than 7 days ago", `+7` means "more than 7 days ago" |
+| `-mmin N` | | Like `-mtime`, but counts minutes |
+| `-empty` | | Matches empty files and empty directories |
+| `-user NAME` | | Matches files owned by the user `NAME` |
+| `-perm MODE` | | Matches files with the permissions `MODE`, for example `644` |
+| `-maxdepth N` | | Goes at most `N` levels below the starting directory |
+| `-delete` | | Deletes each file that matches |
+| `-exec COMMAND {} \;` | | Runs `COMMAND` on each match. `{}` is replaced by the path of the file |
+
+## Examples
+
+The examples use a small project directory with this content:
+
+```text
+.
+./docs
+./docs/README.txt
+./docs/guide.TXT
+./src
+./src/main.py
+./src/utils.py
+./logs
+./logs/app.log
+./logs/old.log
+./empty
+./notes.txt
 ```
-find ./directory1 -iname "sample.txt"
+
+### 1. Find files by name
+
+```bash
+find . -name "*.txt"
 ```
 
-### 2. Search Files by Pattern (Wildcard)
+Example output:
 
-Find all `.txt` files under `directory1`.
-
-```
-find ./directory1 -name "*.txt"
-```
-
-More examples:
-```
-find /var/log -name "*.log"
-find /etc -name "conf*"
+```text
+./docs/README.txt
+./notes.txt
 ```
 
-### 3. Find Directories by Name
+Put the pattern in quotes. Without quotes, the shell may replace `*.txt` with the names in the current directory before `find` runs.
 
-```
-find / -type d -name test
-```
-Lists all directories named `test` from the root `/`.
+### 2. Ignore upper and lower case
 
-### 4. Find Empty Files and Directories
-
+```bash
+find . -iname "*.txt"
 ```
+
+Example output:
+
+```text
+./docs/README.txt
+./docs/guide.TXT
+./notes.txt
+```
+
+### 3. Find only directories
+
+```bash
+find . -type d
+```
+
+Example output:
+
+```text
+.
+./docs
+./src
+./logs
+./empty
+```
+
+Use `-type f` to find only regular files.
+
+### 4. Find large files
+
+This finds files larger than 100 MB anywhere on the system. `sudo` lets `find` read directories that belong to other users.
+
+```bash
+sudo find / -type f -size +100M
+```
+
+Use `-size -10k` for files smaller than 10 KB.
+
+### 5. Find files by age
+
+```bash
+find /var/log -name "*.log" -mtime -2
+```
+
+This shows `.log` files under `/var/log` that changed in the last 2 days. Use `-mtime +30` for files older than 30 days, and `-mmin -60` for files changed in the last hour.
+
+### 6. Find empty files and directories
+
+```bash
 find . -empty
 ```
-Finds both empty files and directories in the current folder.
 
-Only empty files:
-```
-find . -type f -empty
-```
+Example output:
 
-### 5. Find Files by Modification or Access Time
-
-| Option | Description |
-|--------|--------------|
-| `-mtime n` | Modified *n* days ago |
-| `-atime n` | Accessed *n* days ago |
-| `-ctime n` | Changed *n* days ago |
-| `-mmin n`  | Modified *n* minutes ago |
-
-Examples:
-
-Find files modified within the last 2 days.
-```
-find /var/log -mtime -2
+```text
+./src/main.py
+./src/utils.py
+./logs/old.log
+./empty
 ```
 
-Find files modified within the last hour.
-```
-find . -mmin -60
-```
+### 7. Run a command on each file
 
-### 6. Find Files by Size
-
-| Expression | Meaning |
-|-------------|----------|
-| `+n` | Greater than n |
-| `-n` | Less than n |
-| `n` | Exactly n |
-
-Examples:
-
-Find files larger than 100 MB.
-```
-find / -size +100M
+```bash
+find . -name "*.log" -exec ls -lh {} \;
 ```
 
-Find files smaller than 10 KB.
-```
-find . -size -10k
-```
+Example output:
 
-### 7. Find Files Modified More Recently than Another File
-
-```
-find . -newer reference.txt
-```
-Lists files modified after `reference.txt`.
-
-### 8. Find Files by Type
-
-| Type | Description |
-|------|--------------|
-| `f` | Regular file |
-| `d` | Directory |
-| `l` | Symbolic link |
-| `b` | Block device |
-| `c` | Character device |
-
-Example:
-
-Find all block devices.
-```
-find /dev -type b
+```text
+-rw-r--r-- 1 alex alex 2.0M Mar  3 10:32 ./logs/app.log
+-rw-r--r-- 1 alex alex    0 Feb 22 10:32 ./logs/old.log
 ```
 
-### 9. Find Files by Permission
-Find files with exactly 644 permissions.
-```
-find /var/www -type f -perm 644
-```
+`find` replaces `{}` with each path it finds. The `\;` marks the end of the command.
 
-Find files executable by anyone.
-```
-find /usr -type f -perm /111
-```
+### 8. Delete files that match
 
-### 10. Execute Commands on Found Files
+First run the command without `-delete` to see what it matches:
 
-You can use the `-exec` option to run a command on each file found:
-
-```
-find . -type f -name "*.log" -exec rm -f {} \;
-```
-Deletes all `.log` files under the current directory.
-
-**Alternative (faster):**
-
-```
-find . -type f -name "*.log" | xargs rm -f
+```bash
+find . -name "*.tmp"
 ```
 
-### 11. Combine Multiple Conditions
+When the list is correct, add `-delete`:
 
-You can combine filters together:
-
+```bash
+find . -name "*.tmp" -delete
 ```
-find /var/log -name "*.log" -size +50M -mtime -2
-```
-Finds `.log` files larger than 50 MB and modified within the last 2 days.
 
-### 12. Print Only File Names (Quiet Output)
-```
-find /etc -type f -name "*.conf" -print
-```
-The `-print` flag ensures output is displayed (it’s the default in most systems).
+## Tips and common mistakes
 
-## Quick Reference Table
+- Always test a search before you add `-delete` or `-exec rm`. There is no undo.
+- Put `-delete` at the end of the command. If you put it first, `find` deletes everything below the starting directory before it checks the other tests.
+- When you search from `/` as a normal user, you see many `Permission denied` messages. Add `2>/dev/null` to hide them, or use `sudo`.
+- `-name` matches only the last part of the path (the file name), not the directories.
+- Searching the whole disk is slow. Start from the smallest directory that makes sense, such as your home directory (`~`).
 
-| Task | Command |
-|------|----------|
-| Find files with specific name | `find . -name filename.txt` |
-| Case-insensitive search | `find . -iname filename.txt` |
-| Find directories only | `find . -type d` |
-| Find empty files | `find . -type f -empty` |
-| Find files > 1 GB | `find . -size +1G` |
-| Find modified in last day | `find . -mtime -1` |
-| Delete `.tmp` files | `find . -name "*.tmp" -delete` |
-| Search and execute | `find . -name "*.log" -exec gzip {} \;` |
+## Try it yourself
 
-## Getting Help
+1. Find all `.conf` files in `/etc` with `find /etc -name "*.conf" 2>/dev/null`.
+2. List only the directories in your home directory, one level deep, with `find ~ -maxdepth 1 -type d`.
+3. Find the files in your home directory that changed in the last 60 minutes with `find ~ -type f -mmin -60`.
 
-To view the complete guide for the `find` command, run:
+## Going further
 
-```
-man find
-```
+- Use `-o` for "or" and `!` for "not": `find . -name "*.py" -o -name "*.txt"` and `find . -type f ! -name "*.log"`.
+- `-exec COMMAND {} +` passes many files to one run of the command, which is faster than `\;`.
+- `-newer FILE` matches files that changed after `FILE`.
+- `-perm /111` matches files that anyone can run.
+- For file names with spaces, combine `find -print0` with `xargs -0`, for example `find . -name "*.tmp" -print0 | xargs -0 rm`.
+
+## Related commands
+
+- `locate`: finds files by name using a prebuilt database, which is faster than `find`.
+- `xargs`: builds and runs commands from a list of input.
+- `grep`: searches inside files for text.
+- `ls`: lists the files in a directory.
+- `du`: shows how much disk space files and directories use.
