@@ -13,6 +13,8 @@ on:
     paths-ignore:
       - 'cli/**'
       - '.github/workflows/cli.yml'
+  # Releases are cut by hand: Actions > eBook Build, Deploy & Release > Run workflow
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -72,7 +74,7 @@ jobs:
         fi
 
     - name: Commit and push changes (GitHub Pages)
-      if: steps.verify-changed-files.outputs.changed == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      if: steps.verify-changed-files.outputs.changed == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
       run: |
         git config --local user.email "bobby@bobbyiliev.com"
         git config --local user.name "Bobby Iliev"
@@ -81,9 +83,9 @@ jobs:
         git commit -m "🤖 Auto-update eBook files and GitHub Pages [skip ci]" || exit 0
         git push
 
-    - name: Create version tag (on main with changes)
+    - name: Create version tag (manual runs on main only)
       id: tag
-      if: steps.verify-changed-files.outputs.changed == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
       uses: anothrNick/github-tag-action@1.75.0
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -103,7 +105,7 @@ jobs:
 
   release:
     needs: build
-    if: needs.build.outputs.files-changed == 'true' && needs.build.outputs.tag-created != '' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: needs.build.outputs.new-tag != '' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
@@ -133,8 +135,8 @@ jobs:
           | 🌙 **PDF Dark** | Night Reading | `101-linux-commands-dark.pdf` |
           | 📱 **EPUB** | E-readers & Mobile | `101-linux-commands.epub` |
           | 🌐 **HTML** | Interactive Web | `101-linux-commands.html` |
-          | 📑 **Sample Light** | Quick Preview | `101-linux-commands-sample-light.pdf` |
-          | 📑 **Sample Dark** | Preview (Dark) | `101-linux-commands-sample-dark.pdf` |
+          | 📑 **Sample Light** | Quick Preview | `sample-101-linux-commands-light.pdf` |
+          | 📑 **Sample Dark** | Preview (Dark) | `sample-101-linux-commands-dark.pdf` |
           
           ### ✨ What's New
           - **101 Essential Commands** with practical examples
@@ -147,8 +149,7 @@ jobs:
           
           ### 🔗 Quick Links
           - 🌐 [**Read Online**](https://bobbyiliev.github.io/101-linux-commands/) 
-          - 🐛 [Report Issues](../../issues/new?template=bug_report.md)
-          - 💡 [Suggestions](../../issues/new?template=feature_request.md)
+          - 🐛 [Report an issue](../../issues/new/choose)
           - 📝 [Contribute](../../blob/main/CONTRIBUTING.md)
           
           ---
@@ -158,8 +159,8 @@ jobs:
           ebook/en/export/101-linux-commands-dark.pdf
           ebook/en/export/101-linux-commands.epub
           ebook/en/export/101-linux-commands.html
-          ebook/en/export/101-linux-commands-sample-light.pdf
-          ebook/en/export/101-linux-commands-sample-dark.pdf
+          ebook/en/export/sample-101-linux-commands-light.pdf
+          ebook/en/export/sample-101-linux-commands-dark.pdf
         draft: false
         prerelease: false
       env:
