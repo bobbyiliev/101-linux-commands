@@ -10,7 +10,7 @@ You need this information when you follow installation instructions, add a softw
 
 With no options, `lsb_release` prints nothing, or only a line about LSB modules on older versions. Use `-a` to see all information.
 
-`lsb_release` is installed on Ubuntu and most Debian systems. On Debian minimal installs, add it with `sudo apt install lsb-release`. On Fedora and RHEL, it is often not installed, and the package name changes between releases. The file `/etc/os-release` gives the same information on all modern distributions.
+`lsb_release` is installed on Ubuntu and most Debian systems. On Debian minimal installs, add it with `sudo apt install lsb-release`. On Fedora, it is often not installed. Add it with `sudo dnf install lsb_release`. On RHEL, the package name changes between releases. The file `/etc/os-release` gives the same information on all modern distributions.
 
 ## Syntax
 
