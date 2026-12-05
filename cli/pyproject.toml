@@ -1,95 +1,69 @@
 [project]
 name = "linux-commands-cli"
-version = "0.1.0"
-description = "Interactive CLI tool for 101 Linux Commands eBook."
-authors = [{name = "Bobby Iliev <bobby@bobbyiliev.com>"}]
+version = "0.2.0"
+description = "Read, search and practice the 101 Linux Commands ebook from your terminal."
+authors = [{ name = "Bobby Iliev", email = "bobby@bobbyiliev.com" }]
 readme = "README.md"
-requires-python = ">=3.8"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "typer>=0.12,<1",
+    "rich>=13",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
     "Intended Audience :: System Administrators",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: System :: Systems Administration",
     "Topic :: Education",
+    "Topic :: System :: Systems Administration",
 ]
+
+[project.urls]
+Repository = "https://github.com/bobbyiliev/101-linux-commands"
+Ebook = "https://bobbyiliev.github.io/101-linux-commands/"
+
+[project.scripts]
+l101 = "l101.app:main"
+linux-cli = "l101.app:main"
+
 [dependency-groups]
-main = [
-    "click==8.1.7",
-    "typer[all]==0.12.3"
-]
 dev = [
-    {include-group = "main"},
     "pytest",
     "pytest-cov",
     "flake8",
     "black",
     "isort",
-    "mypy"
+    "mypy",
 ]
-
-[project.urls]
-Repository = "https://github.com/seppzer0/101-linux-commands"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[project.scripts]
-linux-cli = "cli:main"
-l101 = "cli:main"
-
-[tool.uv]
-default-groups = ["main"]
-
 [tool.hatch.build.targets.wheel]
-packages = ["*/**.py"]
+packages = ["src/l101"]
 
-[[tool.uv.index]]
-name = "pypi"
-default = true
-url = "https://pypi.org/simple"
+# Ship the chapters inside the package, so the tool works after `pip install`
+[tool.hatch.build.targets.wheel.force-include]
+"../ebook/en/content" = "l101/chapters"
 
 [tool.isort]
 profile = "black"
-multi_line_output = 3
-line_length = 88
+line_length = 95
+
+[tool.black]
+line-length = 95
 
 [tool.mypy]
-python_version = 3.9
-warn_return_any = true
-warn_unused_configs = true
+python_version = "3.10"
 ignore_missing_imports = true
-disallow_untyped_defs = false
-show_error_codes = true
+mypy_path = "src"
 explicit_package_bases = true
 
-[[tool.mypy.overrides]]
-module = "__version__"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "commands"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "commands.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "typer.*"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "pytest.*"
-ignore_missing_imports = true
-
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib -vv"
+addopts = "-q"
 testpaths = ["tests"]
+pythonpath = ["src"]
