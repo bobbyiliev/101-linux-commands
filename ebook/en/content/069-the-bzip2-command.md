@@ -1,57 +1,151 @@
 # The `bzip2` command
 
-The `bzip2` command lets you compress and decompress the files i.e. it helps in binding the files into a single file which takes less storage space as the original file use to take.
+The `bzip2` command compresses files to make them smaller, and decompresses `.bz2` files.
 
-### Syntax:
+## What it does
 
+`bzip2` replaces each file you give it with a compressed version that has the extension `.bz2`. For example, `bzip2 access.log` creates `access.log.bz2` and deletes `access.log`. With `-d`, it does the opposite.
+
+`bzip2` usually makes smaller files than `gzip`, but it is slower. It is a good choice for large text files that you want to store or send, such as logs or database dumps. For files that are already compressed, such as JPEG images or ZIP files, it saves almost no space.
+
+Like `gzip`, `bzip2` compresses each file on its own. It does not combine several files into one. To compress a whole directory, use `tar` with the `-j` option, which creates a `.tar.bz2` file.
+
+## Syntax
+
+```bash
+bzip2 [OPTIONS] [FILE...]
 ```
-bzip2 [OPTIONS] filenames ...
-```
 
-#### Note : Each file is replaced by a compressed version of itself, with the name original name of the file followed by extension bz2.
+- `OPTIONS` choose between compressing and decompressing, and change how files are handled.
+- `FILE` is one or more files. If you give no file, `bzip2` reads standard input and writes to standard output.
 
-### Options and their Functionalities:
+## Common options
 
-|**Option**   |**Alias**   |**Description**   |
+| Option | Long form | What it does |
 |:---|:---|:---|
-|`-d`|`--decompress`|to decompress compressed file|
-|`-f`|`--force`|to force overwrite an existing output file|
-|`-h`|`--help`|to display the help message and exit|
-|`-k`|`--keep`|to enable file compression, doesn't deletes the original input file|
-|`-L`|`--license`|to display the license terms and conditions|
-|`-q`|`--quiet`|to suppress non-essential warning messages|
-|`-t`|`--test`|to check integrity of the specified .bz2 file, but don't want to decompress them|
-|`-v`|`--erbose`|to display details for each compression operation|
-|`-V`|`--version`|to display the software version|
-|`-z`|`--compress`|to enable file compression, but deletes the original input file|
+| `-z` | `--compress` | Compresses. This is the default |
+| `-d` | `--decompress` | Decompresses a `.bz2` file |
+| `-k` | `--keep` | Keeps the original file |
+| `-c` | `--stdout` | Writes the result to standard output and keeps the original file |
+| `-v` | `--verbose` | Shows the compression ratio and the space saved |
+| `-t` | `--test` | Checks that a `.bz2` file is not damaged, without decompressing it |
+| `-f` | `--force` | Overwrites existing output files |
+| `-q` | `--quiet` | Hides warnings that are not important |
+| `-1` to `-9` | `--fast`, `--best` | Sets the block size. `-9` is the default and compresses best |
 
+## Examples
 
-> #### By default, when bzip2 compresses a file, it deletes the original (or input) file. However, if you don't want that to happen, use the -k command line option.
+### 1. Compress a file
 
-### Examples:
-
-1. To force compression:
-```
-bzip2 -z input.txt
-```
-**Note: This option deletes the original file also**
-
-2. To force compression and also retain original input file:
-```
-bzip2 -k input.txt
+```bash
+bzip2 access.log
+ls -l access.log*
 ```
 
-3. To force decompression: 
-```
-bzip2 -d input.txt.bz2
+Example output:
+
+```text
+-rw-r--r-- 1 alex alex 25147 Mar  3 10:33 access.log.bz2
 ```
 
-4. To test integrity of compressed file: 
-```
-bzip2 -t input.txt.bz2
+The original file was 108894 bytes and is now deleted.
+
+### 2. Keep the original file
+
+```bash
+bzip2 -k report.txt
+ls report.txt*
 ```
 
-5. To show the compression ratio for each file processed:
-``` 
-bzip2 -v input.txt
+Example output:
+
+```text
+report.txt  report.txt.bz2
 ```
+
+### 3. See how much space you saved
+
+```bash
+bzip2 -v data.csv
+```
+
+Example output:
+
+```text
+  data.csv:  4.330:1,  1.847 bits/byte, 76.91% saved, 108894 in, 25147 out.
+```
+
+The file is now about four times smaller. It saved 76.91% of the space.
+
+### 4. Decompress a file
+
+```bash
+bzip2 -d access.log.bz2
+```
+
+This restores `access.log` and deletes `access.log.bz2`. The command `bunzip2 access.log.bz2` does the same thing.
+
+### 5. Test a compressed file
+
+```bash
+bzip2 -tv report.txt.bz2
+```
+
+Example output:
+
+```text
+  report.txt.bz2: ok
+```
+
+Without `-v`, `bzip2 -t` prints nothing when the file is fine.
+
+### 6. Read a compressed file without decompressing it
+
+```bash
+bzcat notes.txt.bz2
+```
+
+Example output:
+
+```text
+line one
+line two
+```
+
+`bzcat` prints the content and leaves the `.bz2` file as it is. It is the same as `bzip2 -dc`.
+
+### 7. Compress a directory with `tar`
+
+```bash
+tar -cjvf project.tar.bz2 project
+```
+
+The `j` option tells `tar` to use `bzip2`. Extract the archive with `tar -xjvf project.tar.bz2`.
+
+## Tips and common mistakes
+
+- `bzip2` deletes the original file by default. Use `-k` to keep it.
+- If the output file already exists, `bzip2` stops with `Output file access.log.bz2 already exists.` Use `-f` to overwrite it.
+- `bzip2 DIRECTORY` does not work, because `bzip2` only handles files. Use `tar -cjf`.
+- `bzip2` and `gzip` files are not compatible. Use `bunzip2` or `bzip2 -d` for `.bz2` files, and `gunzip` for `.gz` files.
+
+## Try it yourself
+
+1. Copy a text file with `cp /etc/services services.txt` and compress it with `bzip2 -kv services.txt`.
+2. Compress the same file with `gzip -k services.txt` and compare the sizes with `ls -l services.txt*`.
+3. Read the compressed file with `bzcat services.txt.bz2 | head`.
+
+## Going further
+
+- `bzip2 -c file.txt > other-name.bz2` saves the compressed data under a different name.
+- `-s` (`--small`) uses less memory when decompressing, which helps on very small machines.
+- `xz` usually compresses better than `bzip2`, and `zstd` is much faster. Many Linux distributions now use these tools for their packages.
+- `pbzip2` and `lbzip2` are compatible versions that use several CPU cores.
+
+## Related commands
+
+- `bunzip2`: decompresses `.bz2` files.
+- `bzcat`: prints the content of `.bz2` files.
+- `gzip`: a faster compression tool that makes slightly bigger files.
+- `xz`: a compression tool that usually makes the smallest files.
+- `tar`: puts many files into one archive. `tar -j` compresses it with `bzip2`.
