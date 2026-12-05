@@ -1,89 +1,164 @@
-#  The `kill` command
+# The `kill` command
 
-`kill` command in Linux (located in /bin/kill), is a built-in command which is used to terminate processes manually. The `kill` command sends a signal to a process which terminates the process. If the user doesn’t specify any signal which is to be sent along with kill command then default _TERM_ signal is sent that terminates the process.
+The `kill` command sends a signal to a process, usually to stop it.
 
-Signals can be specified in three ways:
--   **By number (e.g. -5)**
--   **With SIG prefix (e.g. -SIGkill)**
--   **Without SIG prefix (e.g. -kill)**
-  
-### Syntax
+## What it does
 
+A signal is a short message that the system sends to a process. Each signal has a name and a number, for example `SIGTERM` (15) or `SIGKILL` (9). The process reacts to the signal: it can stop, reload its settings, pause or continue.
+
+`kill` needs the process ID (PID) of the process. You can find the PID with `ps`, `pgrep` or `pidof`. To stop processes by name, use `killall` or `pkill` instead.
+
+If you do not choose a signal, `kill` sends `SIGTERM` (15). This asks the process to stop. The process can save its work, close its files and then exit. Most programs stop within a second or two.
+
+`SIGKILL` (9) is different. The process never receives it. The kernel stops the process at once, so the process cannot save data or clean up. Temporary files and lock files can stay behind, and data that was not written yet is lost. For this reason, always try `SIGTERM` first, wait a few seconds, and use `SIGKILL` only if the process does not stop.
+
+These are the signals you use most often:
+
+| Number | Name | What it does |
+|:---|:---|:---|
+| 1 | `SIGHUP` | "Hang up". Many services reload their settings when they get it |
+| 2 | `SIGINT` | Interrupts the process. This is what `Ctrl+C` sends |
+| 9 | `SIGKILL` | Stops the process at once. The process cannot catch or ignore it |
+| 15 | `SIGTERM` | Asks the process to stop cleanly. This is the default |
+| 18 | `SIGCONT` | Continues a process that was paused |
+| 19 | `SIGSTOP` | Pauses the process. It cannot be caught or ignored |
+
+## Syntax
+
+```bash
+kill [-SIGNAL] PID...
+kill -l [SIGNAL]
 ```
-kill [OPTIONS] [PID]...
+
+- `SIGNAL` is the signal to send. You can write it as a number (`-9`), a name (`-KILL`) or a name with the `SIG` prefix (`-SIGKILL`). If you leave it out, `kill` sends `SIGTERM`.
+- `PID` is the process ID. You can give several PIDs.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-SIGNAL` | | Sends this signal, for example `-9`, `-KILL` or `-HUP` |
+| `-s SIGNAL` | | Sends this signal. Same as `-SIGNAL` |
+| `-l` | | Lists the signal names. With a number, shows the name of that signal |
+| `-L` | | Lists the signal names and numbers in a table |
+
+## Examples
+
+### 1. Stop a process by its PID
+
+First find the PID, then send the default signal.
+
+```bash
+pgrep -a sleep
 ```
 
-###  Examples:
-1. To display all the available signals you can use below command option:
+Example output:
 
+```text
+4890 sleep 600
 ```
+
+```bash
+kill 4890
+```
+
+`kill` prints nothing when it works. If the process was started from your terminal, the shell shows a line like `[1]+  Terminated  sleep 600` the next time you press Enter.
+
+### 2. Force a process to stop
+
+If the process is still running a few seconds after `kill`, send `SIGKILL`.
+
+```bash
+kill -9 4890
+```
+
+These three commands do the same thing:
+
+```bash
+kill -9 4890
+kill -KILL 4890
+kill -SIGKILL 4890
+```
+
+### 3. List all signals
+
+```bash
 kill -l
 ```
 
-2. To show how to use a _PID_ with the _kill_ command.
+Example output:
 
-```
-$kill pid
-```
-
-3. To show how to send signal to processes.
-```
-kill {-signal | -s signal} pid
-```
-
-4. Specify Signal:
-	
-- using numbers as signals 
-```
-kill -9 pid
-```
-- using SIG prefix in signals
-```
-kill -SIGHUP pid
-```
-- without SIG prefix in signals
-```
-kill -HUP pid
+```text
+ 1) SIGHUP       2) SIGINT       3) SIGQUIT      4) SIGILL       5) SIGTRAP
+ 6) SIGABRT      7) SIGBUS       8) SIGFPE       9) SIGKILL     10) SIGUSR1
+11) SIGSEGV     12) SIGUSR2     13) SIGPIPE     14) SIGALRM     15) SIGTERM
+16) SIGSTKFLT   17) SIGCHLD     18) SIGCONT     19) SIGSTOP     20) SIGTSTP
+...
 ```
 
+### 4. Find the name of a signal number
 
-###  Arguments:
-The list of processes to be signaled can be a mixture of names and PIDs.
+```bash
+kill -l 9
+```
 
-       pid    Each pid can be expressed in one of the following ways:
+Example output:
 
-              n      where n is larger than 0.  The process with PID n is signaled.
+```text
+KILL
+```
 
-              0      All processes in the current process group are signaled.
+### 5. Tell a service to reload its settings
 
-              -1     All processes with a PID larger than 1 are signaled.
+Many services, such as `nginx`, reload their configuration when they get `SIGHUP`. The service keeps running.
 
-              -n     where n is larger than 1.  All processes in process group  n  are  signaled.
-                     When  an  argument  of  the  form '-n' is given, and it is meant to denote a
-                     process group, either a signal must be specified first, or the argument must
-                     be  preceded  by  a '--' option, otherwise it will be taken as the signal to
-                     send.
+```bash
+sudo kill -HUP 1021
+```
 
-       name   All processes invoked using this name will be signaled.
-###  Options:
-	   -s, --signal signal
-              The signal to send.  It may be given as a name or a number.
+You need `sudo` because the process belongs to `root`. You can only send signals to your own processes unless you are root.
 
-       -l, --list [number]
-              Print a list of signal names, or convert the given signal number to  a  name.   The
-              signals can be found in /usr/include/linux/signal.h.
+### 6. Pause and continue a process
 
-       -L, --table
-              Similar to -l, but it will print signal names and their corresponding numbers.
+```bash
+kill -STOP 4890
+kill -CONT 4890
+```
 
-       -a, --all
-              Do  not  restrict the command-name-to-PID conversion to processes with the same UID
-              as the present process.
+`SIGSTOP` pauses the process. It stays in memory but does not use the CPU. `SIGCONT` lets it run again.
 
-       -p, --pid
-              Only print the process ID (PID) of the named processes, do not send any signals.
+### 7. Stop several processes at once
 
-       --verbose
-              Print PID(s) that will be signaled with kill along with the signal.
+```bash
+kill 4890 4891 4892
+```
 
+## Tips and common mistakes
 
+- Always try `kill PID` (SIGTERM) first. Use `kill -9` only when the process does not react. A program stopped with `-9` cannot save its data.
+- Check the PID before you press Enter. Sending a signal to the wrong PID can stop another program or a system service.
+- `kill: (4890) - No such process` means the process has already ended or the PID is wrong.
+- `Operation not permitted` means the process belongs to another user. Use `sudo` if you are sure.
+- Never run `kill -9 -1`. The PID `-1` means "every process you are allowed to signal". As a normal user it ends your whole session, and as root it can stop the system.
+- A zombie process (state `Z` in `ps`) has already finished. `kill` has no effect on it. It goes away when its parent process cleans it up or exits.
+
+## Try it yourself
+
+1. Start a background process with `sleep 600 &`. The shell prints its PID.
+2. Stop it with `kill PID` and run `jobs` to see that it is gone.
+3. Run `kill -l 15` and `kill -l 9` to see the names of the two signals in this chapter.
+
+## Going further
+
+- In the shell, `kill %1` sends a signal to job number 1 (see the `jobs` command), so you do not need the PID.
+- The shell has its own built-in `kill`. There is also a `/bin/kill` program, which also accepts long options such as `--signal` and `--list`. Run `/bin/kill --help` to see them.
+- A program can catch `SIGTERM` and run its own cleanup code. That is why it sometimes takes a few seconds to stop.
+
+## Related commands
+
+- `ps`: lists processes and their PIDs.
+- `pgrep`: finds the PID of a process by name.
+- `pidof`: shows the PID of a running program.
+- `killall`: sends a signal to all processes with a given name.
+- `pkill`: sends a signal to processes that match a name or pattern.
+- `top` and `htop`: show processes and can also send signals to them.
