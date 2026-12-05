@@ -1,130 +1,137 @@
 # The `cd` command
 
-The `cd` command is used to change the current working directory *(i.e., the directory in which the current user is working)*. The "cd" stands for "**c**hange **d**irectory" and it is one of the most frequently used commands in the Linux terminal.
+The `cd` command moves you to another directory in the terminal.
 
-The `cd` command is often combined with the `ls` command (see chapter 1) when navigating through a system. You can also press the `TAB` key to auto-complete directory names, or press `TAB` twice to list available directories in the current location.
+## What it does
 
-### Syntax:
+The name `cd` stands for "change directory". When you work in a terminal, you are always inside one directory, called the current working directory. Use `cd` to move to another one. Commands such as `ls` then work on the new directory.
 
-```
-cd [OPTIONS] [directory]
-```
+If you run `cd` with no arguments, it takes you to your home directory (your personal folder, such as `/home/alex`). When the move works, `cd` prints nothing. Run `pwd` to see where you are.
 
-### Basic Examples:
+`cd` is built into the shell (the program that reads your commands, usually Bash). The shell runs it itself, because only the shell can change its own current directory.
 
-1. **Change to a specific directory:**
-```
-cd /path/to/directory
-```
+## Syntax
 
-2. **Change to your home directory:**
-```
-cd ~
-```
-OR simply:
-```
-cd
+```bash
+cd [OPTIONS] [DIRECTORY]
 ```
 
-3. **Change to the previous directory:**
-```
-cd -
-```
-This will also print the absolute path of the previous directory.
+- `OPTIONS` control how `cd` handles symbolic links (shortcuts to other directories). Most of the time you do not need them.
+- `DIRECTORY` is where you want to go. It can be an absolute path, which starts with `/` (for example `/var/log`), or a relative path, which starts from the current directory (for example `Documents/Projects`). If you leave it out, `cd` goes to your home directory.
 
-4. **Change to the system's root directory:**
-```
-cd /
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-L` | | Follows symbolic links. This is the default |
+| `-P` | | Uses the real directory path instead of the symbolic link |
+
+These special directory names are more useful than the options:
+
+- `~` is your home directory.
+- `.` is the current directory.
+- `..` is the parent directory (one level up).
+- `-` is the directory you were in before.
+
+## Examples
+
+### 1. Move to a directory with an absolute path
+
+```bash
+cd /var/log
 ```
 
-5. **Move up one directory level (parent directory):**
+An absolute path starts with `/` and works from any location.
+
+### 2. Move to a directory with a relative path
+
+```bash
+cd Documents/Projects
+pwd
 ```
+
+Example output:
+
+```text
+/home/alex/Documents/Projects
+```
+
+A relative path starts from where you are now. Here, `Documents` must be inside the current directory.
+
+### 3. Go up one level
+
+```bash
 cd ..
 ```
 
-6. **Move up multiple directory levels:**
-```
-cd ../../..
-```
-This example moves up three levels.
+To go up more than one level, join the `..` parts with `/`. For example, `cd ../..` goes up two levels.
 
-### Practical Examples:
+### 4. Go back to your home directory
 
-**Using relative paths:**
-```
-cd Documents/Projects/MyApp
+```bash
+cd
 ```
 
-**Using absolute paths:**
-```
-cd /usr/local/bin
-```
+`cd ~` does the same thing. You can also use `~` at the start of a longer path, for example `cd ~/Downloads`.
 
-**Combining with home directory shortcut:**
-```
-cd ~/Downloads
-```
+### 5. Switch between two directories
 
-**Navigate to a directory with spaces in the name:**
-```
-cd "My Documents"
-```
-OR
-```
-cd My\ Documents
-```
+`cd -` takes you back to the previous directory and prints its path.
 
-**Switch between two directories:**
-```
+```bash
 cd /var/log
 cd /etc
-cd -  # Returns to /var/log
-cd -  # Returns to /etc
+cd -
 ```
 
-### Additional Flags and Their Functionalities
+Example output:
 
-|**Short flag**   |**Long flag**   |**Description**   |
-|:---|:---|:---|
-|`-L`|<center>-</center>|Follow symbolic links (default behavior). The `cd` command will follow symlinks and update the working directory to the target location.|
-|`-P`|<center>-</center>|Use the physical directory structure without following symbolic links. Shows the actual path instead of the symlink path.|
-
-**Example of `-L` vs `-P` with symbolic links:**
-```
-# Assume /var/www is a symlink to /home/user/web
-cd -L /var/www      # Working directory shows as /var/www
-pwd                 # Outputs: /var/www
-
-cd -P /var/www      # Working directory resolves to actual path
-pwd                 # Outputs: /home/user/web
+```text
+/var/log
 ```
 
-### Common Errors and Troubleshooting
+Run `cd -` again to return to `/etc`.
 
-**Permission denied:**
-```
-cd /root
-# bash: cd: /root: Permission denied
-```
-Solution: You need appropriate permissions to access the directory. Try using `sudo` if necessary.
+### 6. Move to a directory with spaces in its name
 
-**No such file or directory:**
+```bash
+cd "My Documents"
 ```
-cd /invalid/path
-# bash: cd: /invalid/path: No such file or directory
-```
-Solution: Verify the path exists using `ls` or check for typos. Remember that paths are case-sensitive.
 
-**Not a directory:**
-```
-cd /etc/passwd
-# bash: cd: /etc/passwd: Not a directory
-```
-Solution: Ensure you're navigating to a directory, not a file.
+Without the quotes, the shell sees two separate words. You can also put a backslash before the space: `cd My\ Documents`.
 
-### Important Notes:
+### 7. Go to the root directory
 
-- **Case sensitivity:** Linux file systems are case-sensitive. `cd Documents` is different from `cd documents`.
-- **Special characters:** Directory names with spaces or special characters need to be quoted or escaped.
-- **The `cd` command is a shell built-in:** It's not an external program, which is why it can change the shell's current directory.
-- **No output on success:** By default, `cd` produces no output when successful (except `cd -` which prints the new path).
+```bash
+cd /
+```
+
+The root directory `/` is the top of the file system. Every other directory is inside it.
+
+## Tips and common mistakes
+
+- Press the `Tab` key while you type a directory name. The shell completes the name for you. Press `Tab` twice to see all possible matches.
+- Names are case sensitive. `cd documents` and `cd Documents` are different.
+- `cd: /etc/passwd: Not a directory` means you gave the name of a file. `cd` only works with directories.
+- `cd: /nope: No such file or directory` means the path does not exist. Check the spelling with `ls`.
+- `Permission denied` means your user is not allowed to enter the directory. `sudo cd` does not work, because `cd` is a shell built-in. Use `sudo -i` to open a root shell if you really need to enter it, or use `sudo ls /root` to look inside without moving there.
+
+## Try it yourself
+
+1. Run `cd /tmp`, then `pwd` to check where you are.
+2. Run `cd` with no arguments, then `pwd`. You are back in your home directory.
+3. Run `cd /etc`, then `cd /var`, then `cd -` twice. Watch the path that `cd -` prints.
+
+## Going further
+
+- `-L` and `-P` matter only when a directory is a symbolic link. If `/tmp/logs` is a link to `/var/log`, then after `cd /tmp/logs` the command `pwd` prints `/tmp/logs`. After `cd -P /tmp/logs`, it prints `/var/log`.
+- The shell keeps the current directory in the variable `$PWD` and the previous one in `$OLDPWD`.
+- The `CDPATH` variable lists directories that `cd` searches when you give a relative name. For example, `CDPATH=.:~/projects` lets you type `cd website` from anywhere to reach `~/projects/website`.
+- `pushd` and `popd` keep a stack of directories, so you can jump back through several locations.
+
+## Related commands
+
+- `pwd`: shows which directory you are in.
+- `ls`: lists the files in a directory.
+- `mkdir`: creates a new directory.
+- `tree`: shows directories and files as a tree.
