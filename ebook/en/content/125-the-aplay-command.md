@@ -1,55 +1,99 @@
 # The `aplay` command
 
-`aplay` is a command-line audio player for ALSA(Advanced Linux Sound Architecture) sound card drivers. It supports several file formats and multiple soundcards with multiple devices. It is basically used to play audio on command-line interface. aplay is much the same as arecord only it plays instead of recording. For supported soundfile formats, the sampling rate, bit depth, and so forth can be automatically determined from the soundfile header.
+The `aplay` command plays sound files from the command line.
 
-## Syntax:
+## What it does
 
-```
-$ aplay [flags] [filename [filename]] ...
-```
+`aplay` is a simple audio player for ALSA (Advanced Linux Sound Architecture), the part of Linux that talks to the sound card. It plays WAV files and a few other simple formats. It does not play MP3 or other compressed formats. For those, use a media player such as `mpv` or `ffplay`.
 
-## Options:
+You can use `aplay` to test if your speakers work, to play a sound at the end of a script, or to list the sound devices on your computer. Its partner command, `arecord`, records sound.
 
-```
--h, –help : Show the help information.
--d, –duration=# : Interrupt after # seconds.
--r, –rate=# : Sampling rate in Hertz. The default rate is 8000 Hertz.
-–version : Print current version.
--l, –list-devices : List all soundcards and digital audio devices.
--L, –list-pcms : List all PCMs(Pulse Code Modulation) defined.
--D, –device=NAME : Select PCM by name.
+`aplay` needs a sound card or other audio device. You hear the result, so this chapter cannot show it. On a server or virtual machine without sound, `aplay -l` reports `no soundcards found`.
+
+`aplay` is part of the `alsa-utils` package, which is installed on most desktop systems. If it is missing, install it with:
+
+```bash
+sudo apt install alsa-utils      # Ubuntu and Debian
+sudo dnf install alsa-utils      # Fedora and Red Hat
 ```
 
-Note: This command contain various other options that we normally don’t need. If you want to know more about you can simply run following command on your terminal.
+## Syntax
 
+```bash
+aplay [OPTIONS] [FILE...]
 ```
-aplay --help
+
+- `OPTIONS` choose the device, the duration and the audio format.
+- `FILE` is the sound file to play. You can give several files.
+
+## Common options
+
+| Option | Long form | What it does |
+|:---|:---|:---|
+| `-l` | `--list-devices` | Lists the sound cards and audio devices |
+| `-L` | `--list-pcms` | Lists the device names you can use with `-D` |
+| `-D NAME` | `--device=NAME` | Plays on this device |
+| `-d SECONDS` | `--duration=SECONDS` | Stops after this many seconds |
+| `-q` | `--quiet` | Does not print the information line |
+| `-f FORMAT` | `--format=FORMAT` | Sets the sample format for raw data, for example `S16_LE` or `cd` |
+| `-r RATE` | `--rate=RATE` | Sets the sample rate in Hz for raw data, for example `44100` |
+| `-c NUMBER` | `--channels=NUMBER` | Sets the number of channels for raw data (`1` mono, `2` stereo) |
+
+## Examples
+
+### 1. Play a test sound
+
+The `alsa-utils` package includes some test files.
+
+```bash
+aplay /usr/share/sounds/alsa/Front_Center.wav
 ```
 
-## Examples :
+Example output:
 
-1. To play audio for only 10 secs at 2500hz frequency.
+```text
+Playing WAVE '/usr/share/sounds/alsa/Front_Center.wav' : Signed 16 bit Little Endian, Rate 48000 Hz, Mono
+```
 
-   ```
-   $ aplay -d 10 -r 2500hz sample.mp3
-   ```
+You hear a voice that says "Front center". `aplay` reads the format from the header of the WAV file.
 
-   > Plays sample.mp3 file for only 10 secs at 2500hz frequency.
+### 2. Play only the first seconds of a file
 
-2. To play full audio clip at 2500hz frezuency.
+```bash
+aplay -d 5 notes.wav
+```
 
-   ```
-   $ aplay -r 2500hz sample.mp3
-   ```
+### 3. List the sound cards
 
-   > Plays sample.mp3 file at 2500hz frezuency.
+```bash
+aplay -l
+```
 
-3. To Display version information.
+The output shows each card and device with its number, for example `card 0` and `device 0`.
 
-   ```
-   $ aplay --version
-   ```
+### 4. Play on a specific device
 
-   > Displays version information. For me it shows aplay: vesrion 1.1.0
+```bash
+aplay -D plughw:1,0 notes.wav
+```
 
----
+This plays on card 1, device 0. `plughw` converts the sound to a format the device supports.
+
+### 5. Play a sound at the end of a script
+
+```bash
+./backup.sh; aplay -q /usr/share/sounds/alsa/Front_Center.wav
+```
+
+## Tips and common mistakes
+
+- If you play an MP3 or another unsupported file, `aplay` treats it as raw data and you hear loud noise. Convert the file to WAV first, or use another player.
+- If you hear nothing, check the volume and mute settings with `alsamixer`.
+- On desktops with PulseAudio or PipeWire, `aplay` plays through them by default, so the normal volume controls work.
+
+## Related commands
+
+- `arecord`: records sound from a microphone.
+- `alsamixer`: changes the volume in the terminal.
+- `speaker-test`: plays test tones on each speaker.
+- `spd-say`: reads text aloud.
