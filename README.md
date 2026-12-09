@@ -277,6 +277,8 @@ Thank you to the sponsors who support this book.
 - [Introduction to Bash Scripting](https://github.com/bobbyiliev/introduction-to-bash-scripting)
 - [Introduction to Git and GitHub](https://github.com/bobbyiliev/introduction-to-git-and-github-ebook)
 - [Introduction to SQL](https://github.com/bobbyiliev/introduction-to-sql)
+- [Introduction to Docker](https://github.com/bobbyiliev/introduction-to-docker-ebook)
+- [Introduction to Kubernetes](https://github.com/bobbyiliev/introduction-to-kubernetes-ebook)
 - [Laravel tips and tricks](https://github.com/bobbyiliev/laravel-tips-and-tricks-ebook)
 - [DevDojo](https://devdojo.com?ref=bobbyiliev), [Tails](http://devdojo.com/tails) and [Canva](https://www.canva.com/join/determined-cork-learn)
 
