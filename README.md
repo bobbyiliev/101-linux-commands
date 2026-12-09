@@ -279,7 +279,7 @@ Thank you to the sponsors who support this book.
 - [Introduction to SQL](https://github.com/bobbyiliev/introduction-to-sql)
 - [Introduction to Docker](https://github.com/bobbyiliev/introduction-to-docker-ebook)
 - [Introduction to Kubernetes](https://github.com/bobbyiliev/introduction-to-kubernetes-ebook)
-- [Laravel tips and tricks](https://github.com/bobbyiliev/laravel-tips-and-tricks-ebook)
+- [Introduction to Laravel Go](https://github.com/bobbyiliev/introduction-to-laravel-go-ebook)
 - [DevDojo](https://devdojo.com?ref=bobbyiliev), [Tails](http://devdojo.com/tails) and [Canva](https://www.canva.com/join/determined-cork-learn)
 
 ## Build the ebook
