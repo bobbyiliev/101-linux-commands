@@ -1,0 +1,32 @@
+{
+  "front": "../cover/cover.html",
+  "accent": "#e8a33d",
+  "front_replace": {
+    "OPEN-SOURCE EBOOK": "OPEN-SOURCE BOOK"
+  },
+  "spine": [
+    "101 Linux",
+    "Commands"
+  ],
+  "author": "Bobby Iliev",
+  "website": "bobbyiliev.com",
+  "headline": [
+    "The commands you",
+    "use every day."
+  ],
+  "blurb": [
+    "This book explains more than 100 Linux commands, one short chapter at a time. Each chapter shows what a command does, its most useful options and examples you can run in your own terminal.",
+    "It is written for people who are new to Linux and the command line: developers, system administrators, DevOps engineers and students."
+  ],
+  "learn": [
+    "Files and directories",
+    "Viewing and editing text",
+    "Users and permissions",
+    "Processes and services",
+    "Disks and system info",
+    "Networking and SSH",
+    "Archives and packages",
+    "Searching with grep and find"
+  ],
+  "author_bio": "Bobby Iliev has worked as a Linux DevOps Engineer since 2014. A Linux lover and a supporter of open source, he shares what he learns at bobbyiliev.com."
+}
