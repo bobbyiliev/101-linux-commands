@@ -66,6 +66,14 @@ jobs:
         composer run sample
         composer run sample-dark
 
+    - name: Build the paperback for Amazon KDP
+      uses: bobbyiliev/ibis-build-action@v2.1.1
+      with:
+        ibis_path: "./ebook/en"
+        formats: ""
+        skip_push: "true"
+        paperback_path: "./ebook/paperback"
+
     - name: Check for changes
       id: verify-changed-files
       run: |
@@ -85,7 +93,7 @@ jobs:
         git config --local user.email "bobby@bobbyiliev.com"
         git config --local user.name "Bobby Iliev"
         # Only add eBook-related files, explicitly excluding cli directory
-        git add ebook/en/export/ index.html
+        git add ebook/en/export/ ebook/paperback/export/ index.html
         git commit -m "🤖 Auto-update eBook files and GitHub Pages [skip ci]" || exit 0
         git pull --rebase --strategy-option=theirs origin main
         git push
@@ -106,6 +114,7 @@ jobs:
         path: |
           ebook/en/export/*.pdf
           ebook/en/export/*.epub
+          ebook/paperback/export/*.pdf
           ebook/en/export/*.html
           index.html
         retention-days: 90
@@ -144,6 +153,7 @@ jobs:
           | 🌐 **HTML** | Interactive Web | `101-linux-commands.html` |
           | 📑 **Sample Light** | Quick Preview | `sample-101-linux-commands-light.pdf` |
           | 📑 **Sample Dark** | Preview (Dark) | `sample-101-linux-commands-dark.pdf` |
+          | 📘 **Paperback** | Amazon KDP (8.5 x 11 in) | `101-linux-commands-paperback-interior.pdf` and `101-linux-commands-paperback-cover.pdf` |
           
           ### ✨ What's New
           - **101 Essential Commands** with practical examples
@@ -168,6 +178,8 @@ jobs:
           ebook/en/export/101-linux-commands.html
           ebook/en/export/sample-101-linux-commands-light.pdf
           ebook/en/export/sample-101-linux-commands-dark.pdf
+          ebook/paperback/export/101-linux-commands-paperback-interior.pdf
+          ebook/paperback/export/101-linux-commands-paperback-cover.pdf
         draft: false
         prerelease: false
       env:
