@@ -6,7 +6,7 @@ The `cmatrix` command fills your terminal with falling green characters, like th
 
 `cmatrix` is a fun program. It draws columns of characters that fall down the terminal until you press `q`. It does not do any useful work. People use it as a screen saver for a terminal, or to show how a program can draw on the whole screen.
 
-![The cmatrix command](https://imgur.com/h5ZKcKQ.png)
+![The cmatrix command](https://i.imgur.com/h5ZKcKQ.png)
 
 `cmatrix` is not installed by default. Install the `cmatrix` package (see the `apt` chapter for more about installing packages):
 
@@ -52,7 +52,7 @@ Press `q` to quit.
 cmatrix -C red
 ```
 
-![cmatrix in red](https://imgur.com/PwMXSVx.png)
+![cmatrix in red](https://i.imgur.com/PwMXSVx.png)
 
 ### 3. Make it slower and bold
 
